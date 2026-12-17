@@ -13,6 +13,8 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 import android.util.Base64
 import android.view.View
 import android.webkit.JavascriptInterface
@@ -30,6 +32,8 @@ import java.io.ByteArrayOutputStream
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,6 +47,9 @@ class MainActivity : AppCompatActivity() {
 
         webView = WebView(this)
         setContentView(webView)
+        tts = TextToSpeech(this) { status ->
+            ttsReady = (status == TextToSpeech.SUCCESS)
+        }
 
         with(webView.settings) {
             javaScriptEnabled = true
@@ -179,6 +186,57 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun speak(text: String, langTag: String, rate: Float, pitch: Float, gender: String): Boolean {
+            return try {
+                val engine = tts ?: return false
+                if (!ttsReady) return false
+                val locale = Locale.forLanguageTag(langTag)
+                val res = engine.setLanguage(locale)
+                if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    return false
+                }
+                val baseLang = locale.language.lowercase()
+                val pref = gender.lowercase()
+                val matches = engine.voices?.filter { v ->
+                    v.locale.language.lowercase() == baseLang
+                } ?: emptyList()
+                val ranked = matches.sortedByDescending { v ->
+                    var score = 0
+                    val nm = v.name.lowercase()
+                    if (pref == "female" && (nm.contains("female") || nm.contains("-tea") || nm.contains("-teb") || nm.contains("-hia") || nm.contains("-hic") || nm.contains("-tac") || nm.contains("-knc") || nm.contains("-mlc") || nm.contains("-bna") || nm.contains("-mra") || nm.contains("-gua") || nm.contains("-ena") || nm.contains("-enc") || nm.contains("-end"))) score += 10
+                    if (pref == "male" && (nm.contains("male") || nm.contains("-ted") || nm.contains("-hid") || nm.contains("-tad") || nm.contains("-knd") || nm.contains("-mld") || nm.contains("-bnd") || nm.contains("-mrd") || nm.contains("-gud") || nm.contains("-enb"))) score += 10
+                    if (v.quality >= 400) score += 4
+                    if (nm.contains("neural") || nm.contains("wavenet")) score += 3
+                    score
+                }
+                if (ranked.isNotEmpty()) engine.voice = ranked.first()
+                var adjPitch = pitch.coerceIn(0.65f, 1.45f)
+                val pickedName = ranked.firstOrNull()?.name?.lowercase() ?: ""
+                if (pref == "female" && !pickedName.contains("female") && !pickedName.contains("a") && !pickedName.contains("c")) {
+                    adjPitch = (adjPitch + 0.16f).coerceAtMost(1.42f)
+                }
+                if (pref == "male" && !pickedName.contains("male") && !pickedName.contains("b") && !pickedName.contains("d")) {
+                    adjPitch = (adjPitch - 0.14f).coerceAtLeast(0.70f)
+                }
+                engine.setSpeechRate(rate.coerceIn(0.70f, 1.30f))
+                engine.setPitch(adjPitch)
+                engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "morph_utt")
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun openTtsSettings() {
+            try {
+                startActivity(Intent("com.android.settings.TTS_SETTINGS").apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                })
+            } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
         fun getBatteryPercent(): Int {
             return try {
                 val ifilter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
@@ -190,6 +248,12 @@ class MainActivity : AppCompatActivity() {
                 85
             }
         }
+    }
+
+    override fun onDestroy() {
+        tts?.stop()
+        tts?.shutdown()
+        super.onDestroy()
     }
 
     private fun drawableToBase64(drawable: Drawable): String {
