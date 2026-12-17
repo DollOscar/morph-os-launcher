@@ -125,22 +125,22 @@
     #stage.font-bold .app-name, #stage.font-bold .hero-clock, #stage.font-bold .hero-date { font-weight: 800; }
 
     /* Icon Shape Kits */
-    #stage.icon-squircle { --icon-radius: 26%; }
-    #stage.icon-circle { --icon-radius: 50%; }
-    #stage.icon-teardrop { --icon-radius: 50% 50% 50% 10%; }
-    #stage.icon-square { --icon-radius: 10%; }
-    #stage.icon-hex .app-icon-wrap {
+    #stage.icon-squircle, #drawerOverlay.icon-squircle { --icon-radius: 26%; }
+    #stage.icon-circle, #drawerOverlay.icon-circle { --icon-radius: 50%; }
+    #stage.icon-teardrop, #drawerOverlay.icon-teardrop { --icon-radius: 50% 50% 50% 10%; }
+    #stage.icon-square, #drawerOverlay.icon-square { --icon-radius: 10%; }
+    #stage.icon-hex .app-icon-wrap, #drawerOverlay.icon-hex .app-icon-wrap {
       border-radius: 0 !important;
       clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0% 50%);
     }
 
     /* Custom Icon Packs (Original / Letters / Letter Outline / 8D Glass / Neon) */
-    #stage.pack-glass .app-icon-wrap {
+    #stage.pack-glass .app-icon-wrap, #drawerOverlay.pack-glass .app-icon-wrap {
       box-shadow: 0 12px 24px -6px rgba(0,0,0,0.62), 0 0 0 1.5px rgba(255,255,255,0.38) inset, 0 2px 6px rgba(255,255,255,0.28) inset;
       background: linear-gradient(155deg, rgba(255,255,255,0.28), rgba(255,255,255,0.06));
       backdrop-filter: blur(12px);
     }
-    #stage.pack-neon .app-icon-wrap {
+    #stage.pack-neon .app-icon-wrap, #drawerOverlay.pack-neon .app-icon-wrap {
       box-shadow: 0 0 0 2px var(--accent), 0 0 16px var(--accent-glow), 0 10px 20px rgba(0,0,0,0.55);
     }
     .letter-tile {
@@ -1034,6 +1034,199 @@
       border-color: rgba(255,255,255,0.24) !important;
     }
 
+  
+    /* Classic Mode Crisp Outlines & Dual-Tone Retro Framing */
+    .mode-nokia .card-8d,
+    .mode-nokia .cw-split-card,
+    .mode-nokia .dock-bar {
+      border: 2px solid var(--nokia-fg, #0b1409) !important;
+      outline: 1px solid var(--nokia-outline, rgba(255,255,255,0.45));
+      outline-offset: -4px;
+    }
+    .mode-nokia .app-icon-wrap {
+      border: 2px solid var(--nokia-fg, #0b1409) !important;
+      outline: 1px solid var(--nokia-outline, rgba(255,255,255,0.35));
+      outline-offset: -3px;
+    }
+    .mode-nokia .cw-clock-half,
+    .mode-nokia .cw-weather-half {
+      border: 1.5px solid var(--nokia-fg, #0b1409) !important;
+    }
+    .mode-nokia .note-widget-input {
+      border: 1.5px dashed var(--nokia-fg, #0b1409) !important;
+      border-radius: 10px;
+      padding: 5px 8px;
+    }
+    .mode-nokia.dark-classic .card-8d,
+    .mode-nokia.dark-classic .cw-split-card,
+    .mode-nokia.dark-classic .dock-bar,
+    .mode-nokia.dark-classic .app-icon-wrap {
+      border-color: rgba(248,250,252,0.72) !important;
+      outline-color: rgba(99,102,241,0.45);
+    }
+
+    /* Widget Move & Resize Controls (Layout Edit Mode) */
+    .w-box { position: relative; transition: transform 0.2s ease; }
+    .w-box.edit-on {
+      outline: 2px dashed #fde047;
+      outline-offset: 2px;
+      border-radius: 26px;
+    }
+    .w-edit-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 4px;
+      padding: 4px 8px;
+      border-radius: 12px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(253,224,71,0.55);
+      font-size: 10px;
+      color: #fef08a;
+    }
+    .w-box.edit-on .w-edit-bar { display: flex; }
+    .w-edit-bar button {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .w-edit-bar button.active { background: var(--accent, #6366f1); border-color: #fde047; }
+    .w-sz-s { transform-origin: top center; font-size: 0.92em; }
+    .w-sz-l { font-size: 1.06em; }
+    .w-sz-xl { font-size: 1.12em; }
+
+    /* Photo Gallery Autoplay Widget */
+    .gallery-widget-stage {
+      position: relative;
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      background: rgba(15,23,42,0.65);
+      border: 1px solid rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gallery-widget-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: opacity 0.45s ease;
+    }
+    .gal-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.62);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gal-badge {
+      position: absolute;
+      bottom: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.68);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    /* Custom 4K Wallpaper full coverage */
+    #stage.has-custom-wp {
+      background-size: cover !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
+    }
+    /* Add Widget Sheet */
+    .aw-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      margin-bottom: 8px;
+    }
+    .audio-clip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      font-size: 10.5px;
+      color: #fff;
+    }
+
+  
+    /* Floating Glowing Time-of-Day Inspiration Orb */
+    #quoteGlowOrb {
+      position: fixed;
+      right: 10px;
+      top: 44%;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.55);
+      color: #fff;
+      font-size: 19px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 62;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      animation: orbBreath 2.8s ease-in-out infinite;
+      transition: transform 0.16s ease, box-shadow 0.4s ease, background 0.4s ease;
+    }
+    #quoteGlowOrb.show { display: flex; }
+    #quoteGlowOrb:active { transform: scale(0.92); }
+    #quoteGlowOrb.tod-morning {
+      background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 65%, #b45309 100%);
+      box-shadow: 0 0 18px rgba(251,191,36,0.8), 0 0 36px rgba(245,158,11,0.45);
+    }
+    #quoteGlowOrb.tod-afternoon {
+      background: radial-gradient(circle at 35% 30%, #e0f2fe, #0ea5e9 65%, #0369a1 100%);
+      box-shadow: 0 0 18px rgba(56,189,248,0.8), 0 0 36px rgba(14,165,233,0.45);
+    }
+    #quoteGlowOrb.tod-evening {
+      background: radial-gradient(circle at 35% 30%, #fed7aa, #f97316 62%, #9f1239 100%);
+      box-shadow: 0 0 18px rgba(251,146,60,0.8), 0 0 36px rgba(244,63,94,0.45);
+    }
+    #quoteGlowOrb.tod-night {
+      background: radial-gradient(circle at 35% 30%, #e0e7ff, #6366f1 62%, #1e1b4b 100%);
+      box-shadow: 0 0 20px rgba(165,180,252,0.85), 0 0 42px rgba(99,102,241,0.55);
+    }
+    @keyframes orbBreath {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.08); filter: brightness(1.18); }
+    }
+
   </style>
 </head>
 <body>
@@ -1054,6 +1247,7 @@
 
   <!-- Draggable Floating All-Apps Drawer Button -->
   <button id="floatDrawerFab" title="All Apps Drawer">⊞</button>
+  <button id="quoteGlowOrb" title="Open Inspiration Quote">🌙</button>
 
   <!-- Hidden Sidebar Edge Handle -->
   <button id="edgeHandle" aria-label="Open Settings Sidebar"></button>
@@ -1138,6 +1332,11 @@
             <button class="sb-btn active" id="cvSaveBtn" type="button">+ Save Voice</button>
           </div>
           <div id="cvSavedList" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+          <label class="sb-btn" style="text-align:center;cursor:pointer;display:block;font-size:10.5px;margin-top:2px;">
+            + Upload Voice Audio (MP3/WAV/M4A/OGG)
+            <input id="cvAudioUpload" type="file" accept="audio/*" style="display:none;" />
+          </label>
+          <div id="cvAudioList" style="display:flex;flex-direction:column;gap:4px;"></div>
         </div>
         <div class="toggle-row">
           <span>Read Notifications / Brief</span>
@@ -1173,6 +1372,8 @@
       <div class="toggle-row"><span>Show Clock Widget</span><button class="switch on" id="tglClock"><span></span></button></div>
       <div class="toggle-row"><span>Show 4D Weather in Time Bar</span><button class="switch on" id="tglWeather"><span></span></button></div>
       <div class="toggle-row"><span>Show Quick Note Widget</span><button class="switch on" id="tglNote"><span></span></button></div>
+      <div class="toggle-row"><span>Show Photo Gallery Widget</span><button class="switch on" id="tglGallery"><span></span></button></div>
+      <div class="toggle-row"><span>Move / Resize Layout Mode</span><button class="switch" id="tglEditLayout"><span></span></button></div>
       <div class="toggle-row"><span>Show Seconds</span><button class="switch" id="tglSeconds"><span></span></button></div>
       <div class="toggle-row"><span>Show Battery Pill</span><button class="switch on" id="tglBattery"><span></span></button></div>
       <div class="toggle-row"><span>Floating Drawer Button</span><button class="switch on" id="tglFloatFab"><span></span></button></div>
@@ -1188,6 +1389,13 @@
     <div class="sb-section">
       <div class="sb-title">Free Wallpapers</div>
       <div class="sb-grid-3" id="sbWallpapers" style="grid-template-columns:repeat(4,1fr);"></div>
+      <div class="sb-grid-2" style="margin-top:8px;">
+        <label class="sb-btn active" style="text-align:center;cursor:pointer;display:block;font-size:10.5px;">
+          + 4K Custom Wallpaper
+          <input id="wp4kUpload" type="file" accept="image/*" style="display:none;" />
+        </label>
+        <button class="sb-btn" id="wp4kClearBtn" type="button" style="font-size:10.5px;">Reset WP</button>
+      </div>
       <button class="sb-btn" id="sbSysWpBtn" style="width:100%;margin-top:8px;">System Wallpaper Picker</button>
     </div>
 
@@ -1196,6 +1404,16 @@
       <div class="sb-grid-3" id="sbLangs"></div>
     </div>
   </aside>
+
+  <!-- Long-Press Add Widgets Sheet -->
+  <div id="addWidgetOverlay" class="overlay">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong style="font-size:16px;">Add & Arrange Widgets</strong>
+      <button class="sb-btn active" id="closeAddWidgetBtn" style="padding:7px 14px;">Done</button>
+    </div>
+    <div style="font-size:11px;color:#cbd5e1;margin-bottom:10px;">Long-press empty Home Screen anytime to open this panel.</div>
+    <div class="overlay-scroll" id="addWidgetList"></div>
+  </div>
 
   <!-- Floating All-Apps Drawer (ALL Installed Apps!) -->
   <div id="drawerOverlay" class="overlay">
@@ -1328,6 +1546,13 @@
     timeFormat: '12h',
     showClock: true,
     showNote: true,
+    showGallery: false,
+    editLayout: false,
+    widgetOrder: ['clock', 'morning', 'gallery', 'avatar', 'note'],
+    widgetSizes: { clock: 'm', morning: 'm', gallery: 'm', avatar: 'm', note: 'm' },
+    galleryIntervalSec: 4,
+    galleryAutoplay: true,
+    hasCustomWp: false,
     showAvatar: false,
     fullScreenAvatar: true,
     avatarDim: 52,
@@ -1340,6 +1565,7 @@
     showWeather: true,
     weatherCache: null,
     quoteIdx: 0,
+    quoteOrbMode: false,
     avatarImg: '',
     avatarMeta: '',
     avatarLine: 'Hello! I am your MORPH OS 8D companion. Have an amazing day!',
@@ -1399,7 +1625,8 @@
     stg.style.setProperty('--nokia-bg', `linear-gradient(180deg, ${col} 0%, ${isDark ? '#0f172a' : col}ee 100%)`);
     stg.style.setProperty('--nokia-fg', isDark ? '#f8fafc' : '#0b1409');
     stg.classList.toggle('dark-classic', isDark);
-    stg.style.setProperty('--nokia-border', isDark ? 'rgba(255,255,255,0.28)' : 'rgba(22,36,18,0.35)');
+    stg.style.setProperty('--nokia-border', isDark ? 'rgba(255,255,255,0.38)' : 'rgba(11,20,9,0.55)');
+    stg.style.setProperty('--nokia-outline', isDark ? 'rgba(99,102,241,0.45)' : 'rgba(255,255,255,0.48)');
   }
 
   function applyAccent() {
@@ -1546,13 +1773,35 @@
     if (ah) ah.setAttribute('transform', `rotate(${(n.getHours()%12)*30 + n.getMinutes()*0.5} 28 28)`);
     if (am) am.setAttribute('transform', `rotate(${n.getMinutes()*6 + n.getSeconds()*0.1} 28 28)`);
     if (as) as.setAttribute('transform', `rotate(${n.getSeconds()*6} 28 28)`);
+    const todNow = getTimeOfDayGreeting();
+    const mb = document.getElementById('morningBadge');
+    const mq = document.getElementById('morningQuoteText');
+    if (mb && mb.dataset.tod !== todNow.key) {
+      mb.dataset.tod = todNow.key;
+      mb.textContent = `${todNow.badge} • Tap to Listen`;
+      if (mq) mq.textContent = getCurrentQuote();
+      const go = document.getElementById('quoteGlowOrb');
+      if (go) { go.className = `${state.quoteOrbMode ? 'show ' : ''}tod-${todNow.key}`; go.textContent = todNow.icon; }
+    }
   }
 
   function renderHomeScreens() {
     applyAccent();
     const stage = document.getElementById('stage');
     stage.className = `mode-${state.mode} icon-${state.iconShape} pack-${state.iconPack} font-${state.fontKit}${state.is8D ? ' theme-8d' : ''}${state.showLabels ? '' : ' hide-labels'}`;
-    stage.style.background = WALLPAPERS[state.wp] || WALLPAPERS[0];
+    if (state.hasCustomWp && runtimeCustomWpUrl) {
+      stage.classList.add('has-custom-wp');
+      stage.style.backgroundImage = `url("${runtimeCustomWpUrl}")`;
+      stage.style.backgroundColor = '#090d16';
+    } else {
+      stage.classList.remove('has-custom-wp');
+      stage.style.backgroundImage = '';
+      stage.style.background = WALLPAPERS[state.wp] || WALLPAPERS[0];
+    }
+    const drOv = document.getElementById('drawerOverlay');
+    if (drOv) drOv.className = drOv.classList.contains('open')
+      ? `overlay open mode-${state.mode} icon-${state.iconShape} pack-${state.iconPack} font-${state.fontKit}${state.is8D ? ' theme-8d' : ''}`
+      : `overlay mode-${state.mode} icon-${state.iconShape} pack-${state.iconPack} font-${state.fontKit}${state.is8D ? ' theme-8d' : ''}`;
     const fsLayer = document.getElementById('fullAvatarLayer');
     const fsImg = document.getElementById('fullAvatarImg');
     const fsDim = document.getElementById('fullAvatarDim');
@@ -1653,41 +1902,73 @@
         <input id="quickNoteInput" class="note-widget-input" value="${escapeHtml(state.quickNote)}" placeholder="Write a note..." />
       </div>` : '';
 
+    const todInfo = getTimeOfDayGreeting();
+    const glowOrbEl = document.getElementById('quoteGlowOrb');
+    if (glowOrbEl) {
+      glowOrbEl.className = `${state.quoteOrbMode ? 'show ' : ''}tod-${todInfo.key}`;
+      glowOrbEl.textContent = todInfo.icon;
+    }
+    const morningCardHtml = state.quoteOrbMode ? '' : `
+      <div class="card-8d" id="morningCard" style="padding:11px 14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+          <span id="morningBadge" style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#fde68a;">${todInfo.badge} • Tap to Listen</span>
+          <div style="display:flex;gap:4px;">
+            <button class="sb-btn" id="nextQuoteBtn" style="padding:3px 7px;font-size:10px;">↻</button>
+            <button class="sb-btn active" id="speakBriefBtn" style="padding:3px 8px;font-size:10px;">🔊</button>
+            <button class="sb-btn" id="minQuoteOrbBtn" title="Hide to Glowing Orb" style="padding:3px 7px;font-size:10px;">●</button>
+          </div>
+        </div>
+        <div id="morningQuoteText" style="font-size:12.5px;font-weight:700;line-height:1.38;"></div>
+      </div>`;
+
+    const galSizePx = { s: 125, m: 180, l: 240, xl: 310 }[(state.widgetSizes && state.widgetSizes.gallery) || 'm'] || 180;
+    const curGalPhoto = runtimeGalleryPhotos.length ? runtimeGalleryPhotos[galleryIdx % runtimeGalleryPhotos.length] : null;
+    const galleryWidgetHtml = state.showGallery ? `
+      <div class="card-8d" id="galleryWidget" style="padding:10px 12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px;">
+          <span style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#fde68a;">🖼 Photo Gallery</span>
+          <div style="display:flex;gap:4px;">
+            <button class="sb-btn" id="galPlayBtn" style="padding:3px 7px;font-size:10px;">${state.galleryAutoplay ? '⏸' : '▶'}</button>
+            <button class="sb-btn" id="galSpeedBtn" style="padding:3px 7px;font-size:10px;">${state.galleryIntervalSec || 4}s</button>
+            <label class="sb-btn active" style="padding:3px 8px;font-size:10px;cursor:pointer;">+ Photos<input id="galUploadInput" type="file" accept="image/*" multiple style="display:none;" /></label>
+            ${curGalPhoto ? `<button class="sb-btn" id="galDelBtn" style="padding:3px 7px;font-size:10px;color:#fca5a5;">×</button>` : ''}
+          </div>
+        </div>
+        <div class="gallery-widget-stage" style="height:${galSizePx}px;">
+          ${curGalPhoto
+            ? `<img id="galActiveImg" src="${curGalPhoto.url}" alt="Gallery" />
+               ${runtimeGalleryPhotos.length > 1 ? `<button class="gal-nav-btn" id="galPrevBtn" style="left:6px;">‹</button><button class="gal-nav-btn" id="galNextBtn" style="right:6px;">›</button>` : ''}
+               <div class="gal-badge">${(galleryIdx % runtimeGalleryPhotos.length) + 1} / ${runtimeGalleryPhotos.length} • ${state.galleryAutoplay ? 'Auto' : 'Paused'}</div>`
+            : `<span style="font-size:11.5px;color:#cbd5e1;text-align:center;padding:12px;">Tap <b>+ Photos</b> to add multiple photos for autoplay slideshow.</span>`}
+        </div>
+      </div>` : '';
+
+    const avatarCardHtml = (state.showAvatar && state.avatarImg) ? `
+      <div class="card-8d avatar-8d-card" id="avatarCard">
+        <button type="button" id="avatarTapSpeak" style="background:none;border:none;padding:0;cursor:pointer;">
+          <div class="avatar-8d-frame" id="avatarFrame">
+            <img src="${state.avatarImg}" alt="8D Avatar" />
+          </div>
+        </button>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#e0e7ff;">8D Talking Avatar</span>
+            <span class="voice-waves" id="voiceWaves"><span></span><span></span><span></span><span></span></span>
+          </div>
+          <div style="font-size:10px;opacity:0.85;margin:2px 0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(state.avatarMeta || '8D Depth Enhanced • Accent Matched')}</div>
+          <input id="avatarLineInput" class="note-widget-input" style="background:rgba(255,255,255,0.1);padding:5px 9px;border-radius:10px;font-size:11px;" value="${escapeHtml(state.avatarLine)}" placeholder="Type what your avatar says..." />
+          <div style="display:flex;gap:5px;margin-top:6px;">
+            <button class="sb-btn active" id="avSpeakBtn" style="padding:4px 9px;font-size:10px;">▶ Speak</button>
+            <button class="sb-btn" id="avTimeBtn" style="padding:4px 8px;font-size:10px;">Time</button>
+            <button class="sb-btn" id="avBatBtn" style="padding:4px 8px;font-size:10px;">Battery</button>
+          </div>
+        </div>
+      </div>` : '';
+
     const pager = document.getElementById('pager');
     pager.innerHTML = `
-      <section class="home-page">
-        ${clockCard}
-        <div class="card-8d" id="morningCard" style="padding:11px 14px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
-            <span id="morningBadge" style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#fde68a;">☀ Morning Motivation • Tap to Listen</span>
-            <div style="display:flex;gap:5px;">
-              <button class="sb-btn" id="nextQuoteBtn" style="padding:3px 8px;font-size:10px;">↻ Next</button>
-              <button class="sb-btn active" id="speakBriefBtn" style="padding:3px 9px;font-size:10px;">🔊 Speak</button>
-            </div>
-          </div>
-          <div id="morningQuoteText" style="font-size:12.5px;font-weight:600;line-height:1.38;"></div>
-        </div>
-        ${(state.showAvatar && state.avatarImg) ? `
-          <div class="card-8d avatar-8d-card" id="avatarCard">
-            <button type="button" id="avatarTapSpeak" style="background:none;border:none;padding:0;cursor:pointer;">
-              <div class="avatar-8d-frame" id="avatarFrame">
-                <img src="${state.avatarImg}" alt="8D Avatar" />
-              </div>
-            </button>
-            <div style="flex:1;min-width:0;">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-                <span style="font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#e0e7ff;">8D Talking Avatar</span>
-                <span class="voice-waves" id="voiceWaves"><span></span><span></span><span></span><span></span></span>
-              </div>
-              <div style="font-size:10px;opacity:0.75;margin:2px 0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(state.avatarMeta || '8D Depth Enhanced • Accent Matched')}</div>
-              <input id="avatarLineInput" class="note-widget-input" style="background:rgba(255,255,255,0.1);padding:5px 9px;border-radius:10px;font-size:11px;" value="${escapeHtml(state.avatarLine)}" placeholder="Type what your avatar says..." />
-              <div style="display:flex;gap:5px;margin-top:6px;">
-                <button class="sb-btn active" id="avSpeakBtn" style="padding:4px 9px;font-size:10px;">▶ Speak</button>
-                <button class="sb-btn" id="avTimeBtn" style="padding:4px 8px;font-size:10px;">Time</button>
-                <button class="sb-btn" id="avBatBtn" style="padding:4px 8px;font-size:10px;">Battery</button>
-              </div>
-            </div>
-          </div>` : ''}
+      <section class="home-page" id="homePage1">
+        ${buildOrderedWidgetsHtml(clockCard, morningCardHtml, galleryWidgetHtml, avatarCardHtml, noteCard)}
         <div class="${gridCls}">
           ${s1Apps.length ? s1Apps.map(a => appTileHtml(a)).join('') : `<button class="empty-screen-cta" id="addS1Empty">+ Tap to add apps to Screen 1</button>`}
         </div>
@@ -1732,11 +2013,20 @@
       state.quoteIdx = (state.quoteIdx + 1) % getQuotesForLang().length;
       save(); renderHomeScreens();
     });
+    document.getElementById('minQuoteOrbBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.quoteOrbMode = true;
+      save(); renderHomeScreens();
+      showToast('Tucked aside as a glowing orb ✨');
+    });
     document.getElementById('speakBriefBtn')?.addEventListener('click', (e) => {
       e.stopPropagation();
       readFullMorningBrief();
     });
     document.getElementById('quickNoteInput')?.addEventListener('input', e => { state.quickNote = e.target.value; save(); });
+    bindWidgetEditControls();
+    bindGalleryControls();
+    bindHomeLongPress();
     document.getElementById('avatarLineInput')?.addEventListener('input', e => { state.avatarLine = e.target.value; save(); });
     document.getElementById('avatarTapSpeak')?.addEventListener('click', () => speakAvatar(state.avatarLine));
     document.getElementById('avSpeakBtn')?.addEventListener('click', () => speakAvatar(state.avatarLine));
@@ -1809,6 +2099,8 @@
     document.getElementById('tglClock').classList.toggle('on', state.showClock);
     const tW = document.getElementById('tglWeather'); if (tW) tW.classList.toggle('on', state.showWeather !== false);
     document.getElementById('tglNote').classList.toggle('on', state.showNote);
+    document.getElementById('tglGallery')?.classList.toggle('on', Boolean(state.showGallery));
+    document.getElementById('tglEditLayout')?.classList.toggle('on', Boolean(state.editLayout));
     document.getElementById('tglAvatarCard').classList.toggle('on', state.showAvatar);
     document.getElementById('tglFullAvatar').classList.toggle('on', state.fullScreenAvatar);
     document.getElementById('avDimSlider').value = state.avatarDim;
@@ -1869,7 +2161,8 @@
 
   function openDrawer() {
     closeSidebar();
-    document.getElementById('drawerOverlay').classList.add('open');
+    const dOv = document.getElementById('drawerOverlay');
+    dOv.className = `overlay open mode-${state.mode} icon-${state.iconShape} pack-${state.iconPack} font-${state.fontKit}${state.is8D ? ' theme-8d' : ''}`;
     const inp = document.getElementById('drawerSearch');
     inp.placeholder = (LANGS[state.lang] || LANGS.en).search;
     inp.value = '';
@@ -1973,7 +2266,7 @@
 
   function closeOverlays() {
     closeSidebar();
-    ['drawerOverlay','pickerOverlay','appMenuOverlay','hiddenOverlay'].forEach(id => document.getElementById(id).classList.remove('open'));
+    ['drawerOverlay','pickerOverlay','appMenuOverlay','hiddenOverlay','addWidgetOverlay'].forEach(id => document.getElementById(id).classList.remove('open'));
   }
 
   function renderAll() { renderSidebar(); renderHomeScreens(); }
@@ -2226,16 +2519,84 @@
     gu: "કેમ છો દોસ્ત! આજનો દિવસ એકદમ ધમાકેદાર બનાવવાનો છે!"
   };
 
-  function getQuotesForLang() { return QUOTES_BY_LANG[state.lang] || QUOTES_BY_LANG.en; }
-  function getCurrentQuote() { const q = getQuotesForLang(); return q[state.quoteIdx % q.length]; }
-  function getSlangGreeting() { return SLANG_GREET[state.lang] || SLANG_GREET.en; }
+  const TIME_QUOTES = {
+    morning: {
+      en: ["Rise strong! Every sunrise gives you a fresh chance to build your dream.", "Your energy introduces you before you even speak. Shine bright today!", "Small morning steps create unstoppable momentum. You've got this!"],
+      te: ["శుభోదయం మిత్రమా! ఈ రోజు నీ కలలను నిజం చేసుకునే కొత్త అవకాశం.", "చిన్న చిన్న అడుగులే పెద్ద విజయాలకు దారి తీస్తాయి. నీ వల్ల అవుతుంది!"],
+      hi: ["सुप्रभात यार! हर नई सुबह आपके सपनों की एक नई शुरुआत है।", "आपकी मुस्कान और सकारात्मक सोच ही आपकी सबसे बड़ी ताकत है।"],
+      ta: ["காலை வணக்கம் நண்பா! இன்று உங்கள் கனவை நோக்கி ஒரு புது அடி எடுத்து வையுங்கள்."],
+      kn: ["ಶುಭೋದಯ ಗುರು! ಈ ದಿನ ನಿನ್ನ ಕನಸನ್ನು ನನಸು ಮಾಡುವ ಹೊಸ ಅವಕಾಶ."],
+      ml: ["സുപ്രഭാതം സുഹൃത്തേ! ഇന്ന് നിങ്ങളുടെ സ്വപ്നങ്ങളിലേക്കുള്ള പുതിയ തുടക്കമാണ്."],
+      bn: ["সুপ্রভাত বন্ধু! প্রতিটি নতুন সকাল তোমার স্বপ্নের নতুন শুরু।"],
+      mr: ["शुभ सकाळ मित्रा! प्रत्येक नवी पहाट तुझ्या स्वप्नांची नवी सुरुवात आहे."],
+      gu: ["સુપ્રભાત મિત્ર! દરેક નવી સવાર તમારા સપનાની નવી શરૂઆત છે."]
+    },
+    afternoon: {
+      en: ["Stay focused and breathe. Half the day is yours—make the second half count!", "Progress beats perfection. Finish one meaningful thing this afternoon.", "Pause, drink water, and keep moving forward with calm confidence."],
+      te: ["మధ్యాహ్న శుభాకాంక్షలు! ప్రశాంతంగా ఉండి నీ పనిపై దృష్టి పెట్టు, విజయం నీదే.", "ఒక్క క్షణం విశ్రాంతి తీసుకుని మరింత ఉత్సాహంతో ముందుకు వెళ్ళు!"],
+      hi: ["दोपहर की नमस्ते दोस्त! थोड़ा पानी पियो, गहरी सांस लो और फोकस से आगे बढ़ो।", "आज का हर छोटा कदम तुम्हें बड़े लक्ष्य के करीब ले जा रहा है।"],
+      ta: ["மதிய வணக்கம்! சற்று நிதானமாக இருந்து உங்கள் இலக்கின் மீது கவனம் செலுத்துங்கள்."],
+      kn: ["ಮಧ್ಯಾಹ್ನದ ಶುಭಾಶಯಗಳು! ಶಾಂತವಾಗಿ ಕೆಲಸ ಮುಂದುವರಿಸು, ಗೆಲುವು ಖಚಿತ."],
+      ml: ["ഉച്ചയ്ക്ക് ഒരു ചെറിയ ഇടവേള എടുത്ത് കൂടുതൽ ഉന്മേഷത്തോടെ മുന്നോട്ട് പോകൂ!"],
+      bn: ["দুপুরের শুভেচ্ছা! শান্ত মনে এগিয়ে চলো, সাফল্য নিশ্চয় আসবে।"],
+      mr: ["दुपारच्या शुभेच्छा! शांत राहून तुझ्या ध्येयावर लक्ष केंद्रित कर."],
+      gu: ["બપોરની શુભેચ્છા! શાંત મનથી આગળ વધો, સફળતા ચોક્કસ મળશે."]
+    },
+    evening: {
+      en: ["You made it through the day. Be proud of every small win tonight.", "Slow down with the sunset—let go of stress and celebrate your effort.", "Evening brings perspective. Rest your mind and appreciate how far you've come."],
+      te: ["శుభ సాయంత్రం! ఈ రోజు నువ్వు చేసిన ప్రయత్నాలకు గర్వపడు, మనసును ప్రశాంతపరచుకో.", "ఒత్తిడిని వదిలిపెట్టి ఈ సాయంత్రం ఆనందంగా గడుపు మిత్రమా."],
+      hi: ["शुभ संध्या दोस्त! आज की सारी भागदौड़ छोड़कर थोड़ी शांति और सुकून महसूस करो।", "तुमने आज बहुत अच्छा किया—अपनी हर छोटी जीत पर गर्व करो।"],
+      ta: ["மாலை வணக்கம்! இன்றைய உழைப்புக்குப் பெருமைப்பட்டு மனதை அமைதிப்படுத்துங்கள்."],
+      kn: ["ಶುಭ ಸಂಜೆ! ಇಂದಿನ ಪ್ರಯತ್ನಗಳಿಗೆ ಹೆಮ್ಮೆ ಪಡು, ಮನಸ್ಸಿಗೆ ವಿಶ್ರಾಂತಿ ನೀಡು."],
+      ml: ["ശുഭ സായാഹ്നം! ഇന്നത്തെ എല്ലാ പ്രയത്നങ്ങൾക്കും അഭിമാനിക്കൂ, മനസ്സിന് വിശ്രമം നൽകൂ."],
+      bn: ["শুভ সন্ধ্যা বন্ধু! দিনের ক্লান্তি ভুলে এখন শান্তি অনুভব করো।"],
+      mr: ["शुभ संध्याकाळ! आजच्या प्रयत्नांचा अभिमान बाळग आणि मन शांत ठेव."],
+      gu: ["શુભ સાંજ! આજની મહેનત પર ગર્વ કરો અને મનને શાંત રાખો."]
+    },
+    night: {
+      en: ["Let the day rest. You did enough today—tomorrow brings fresh light and strength.", "Quiet mind, soft heart, peaceful sleep. Release every worry into the night.", "Even the stars rest behind the clouds. Breathe slowly and welcome calm sleep.", "Close today with gratitude and wake up renewed for what's ahead."],
+      te: ["శుభరాత్రి మిత్రమా! ఈ రోజుకు చాలు—రేపు కొత్త ఆశలు, కొత్త బలం నిన్ను ఎదురుచూస్తున్నాయి.", "మనసులోని చింతలన్నింటినీ వదిలి ప్రశాంతంగా నిద్రపో.", "నీ ప్రయాణంపై నమ్మకం ఉంచు. ప్రశాంతమైన నిద్ర నీకు కొత్త ఉత్సాహాన్ని ఇస్తుంది."],
+      hi: ["शुभ रात्रि दोस्त! आज की चिंताएँ यहीं छोड़ दो—कल एक नई रोशनी और नई उम्मीद लेकर आएगा।", "मन को शांत करो, गहरी सांस लो और सुकून भरी नींद का आनंद लो।", "तुमने आज अपना सर्वश्रेष्ठ दिया। अब आराम करो और कल के लिए तैयार हो जाओ।"],
+      ta: ["இனிய இரவு வணக்கம் நண்பா! கவலைகளை விட்டுவிட்டு அமைதியாக தூங்குங்கள்—நாளை புதிய நம்பிக்கை பிறக்கும்."],
+      kn: ["ಶುಭ ರಾತ್ರಿ ಗುರು! ಇಂದಿನ ಚಿಂತೆಗಳನ್ನು ಬಿಟ್ಟು ನೆಮ್ಮದಿಯಿಂದ ನಿದ್ರೆ ಮಾಡು, ನಾಳೆ ಹೊಸ ಭರವಸೆ ತರುತ್ತದೆ."],
+      ml: ["ശുഭരാത്രി സുഹൃത്തേ! ഇന്നത്തെ ആശങ്കകൾ മാറ്റിവെച്ച് സമാധാനമായി ഉറങ്ങൂ—നാളെ പുതിയ പ്രകാശം വരും."],
+      bn: ["শুভ রাত্রি বন্ধু! আজকের সব চিন্তা ভুলে শান্তিতে ঘুমাও—কাল নতুন আশা নিয়ে আসবে।"],
+      mr: ["शुभ रात्री मित्रा! आजची काळजी बाजूला ठेवून शांत झोप घे—उद्या नवी पहाट नवी ताकद आणेल."],
+      gu: ["શુભ રાત્રિ મિત્ર! આજની ચિંતા છોડીને શાંતિથી સૂઈ જાઓ—કાલે નવી આશા અને નવી શક્તિ આવશે."]
+    }
+  };
 
   function getTimeOfDayGreeting() {
     const h = new Date().getHours();
-    if (h < 12) return { badge: '☀ Early Morning Motivation', label: 'Good morning' };
-    if (h < 17) return { badge: '🌤 Afternoon Focus', label: 'Good afternoon' };
-    if (h < 21) return { badge: '🌆 Evening Reflection', label: 'Good evening' };
-    return { badge: '🌙 Late Night Calm', label: 'Good night' };
+    if (h >= 5 && h < 12) return { key: 'morning', icon: '☀', badge: '☀ Early Morning Motivation', label: 'Good morning' };
+    if (h >= 12 && h < 17) return { key: 'afternoon', icon: '🌤', badge: '🌤 Afternoon Focus', label: 'Good afternoon' };
+    if (h >= 17 && h < 21) return { key: 'evening', icon: '🌆', badge: '🌆 Evening Reflection', label: 'Good evening' };
+    return { key: 'night', icon: '🌙', badge: '🌙 Late Night Calm', label: 'Good night' };
+  }
+
+  function getQuotesForLang() {
+    const tod = getTimeOfDayGreeting().key;
+    const bucket = TIME_QUOTES[tod] || TIME_QUOTES.morning;
+    return bucket[state.lang] || bucket.en;
+  }
+  function getCurrentQuote() {
+    const q = getQuotesForLang();
+    return q[(state.quoteIdx || 0) % q.length];
+  }
+  const NIGHT_GREET = {
+    en: "Peaceful night, friend. Breathe slow and unwind.",
+    te: "ప్రశాంతమైన రాత్రి మిత్రమా. నెమ్మదిగా విశ్రాంతి తీసుకో.",
+    hi: "सुकून भरी रात दोस्त। मन को शांत करो और आराम करो।",
+    ta: "அமைதியான இரவு நண்பா. நிதானமாக ஓய்வெடுங்கள்.",
+    kn: "ಶಾಂತವಾದ ರಾತ್ರಿ ಗುರು. ನೆಮ್ಮದಿಯಿಂದ ವಿಶ್ರಾಂತಿ ಪಡೆಯಿರಿ.",
+    ml: "സമാധാനമുള്ള രാത്രി സുഹൃത്തേ. മനസ്സിന് വിശ്രമം നൽകൂ.",
+    bn: "শান্তিপূর্ণ রাত বন্ধু। ধীরে শ্বাস নাও, বিশ্রাম করো।",
+    mr: "शांत रात्र मित्रा. हळू श्वास घे आणि आराम कर.",
+    gu: "શાંત રાત્રિ મિત્ર. ધીમે શ્વાસ લો અને આરામ કરો."
+  };
+  function getSlangGreeting() {
+    if (getTimeOfDayGreeting().key === 'night') return NIGHT_GREET[state.lang] || NIGHT_GREET.en;
+    return SLANG_GREET[state.lang] || SLANG_GREET.en;
   }
 
   const LOC_MAP = { en:'en-IN', te:'te-IN', hi:'hi-IN', ta:'ta-IN', kn:'kn-IN', ml:'ml-IN', bn:'bn-IN', mr:'mr-IN', gu:'gu-IN' };
@@ -2807,7 +3168,351 @@
     f.style.transform = `perspective(500px) rotateY(${dx.toFixed(1)}deg) rotateX(${dy.toFixed(1)}deg)`;
   }, { passive: true });
 
+
+  /* =========================================================
+     INDEXEDDB MEDIA STORE (4K Wallpaper + Gallery + Voice Clips)
+     ========================================================= */
+  let mediaDbPromise = null;
+  let runtimeCustomWpUrl = '';
+  let runtimeGalleryPhotos = [];
+  let runtimeAudioClips = [];
+  let galleryIdx = 0;
+  let galleryTimer = null;
+  let activeAudioEl = null;
+
+  function openMediaDb() {
+    if (mediaDbPromise) return mediaDbPromise;
+    mediaDbPromise = new Promise((resolve, reject) => {
+      try {
+        const req = indexedDB.open('morphos_media_db', 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+        };
+        req.onsuccess = e => resolve(e.target.result);
+        req.onerror = () => reject(req.error);
+      } catch (err) { reject(err); }
+    });
+    return mediaDbPromise;
+  }
+  function idbSet(key, val) {
+    return openMediaDb().then(db => new Promise((res, rej) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(val, key);
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => rej(tx.error);
+    })).catch(() => false);
+  }
+  function idbGet(key) {
+    return openMediaDb().then(db => new Promise((res) => {
+      const tx = db.transaction('kv', 'readonly');
+      const r = tx.objectStore('kv').get(key);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => res(null);
+    })).catch(() => null);
+  }
+  function idbDel(key) {
+    return openMediaDb().then(db => new Promise((res) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').delete(key);
+      tx.oncomplete = () => res(true);
+    })).catch(() => false);
+  }
+
+  async function hydrateMediaFromDb() {
+    const wpData = await idbGet('custom_wp_4k');
+    if (wpData) { runtimeCustomWpUrl = wpData; state.hasCustomWp = true; }
+    const gal = await idbGet('gallery_photos');
+    if (Array.isArray(gal)) runtimeGalleryPhotos = gal;
+    const clips = await idbGet('custom_audio_clips');
+    if (Array.isArray(clips)) runtimeAudioClips = clips;
+    renderAudioClipList();
+    startGalleryAutoplay();
+    renderHomeScreens();
+  }
+
+  // Ordered, Moveable & Resizable Widgets Builder
+  function buildOrderedWidgetsHtml(clockCard, morningCardHtml, galleryWidgetHtml, avatarCardHtml, noteCard) {
+    const map = {
+      clock:   { label: 'Clock & Weather', html: clockCard },
+      morning: { label: 'Morning Quote',   html: morningCardHtml },
+      gallery: { label: 'Photo Gallery',   html: galleryWidgetHtml },
+      avatar:  { label: '8D Avatar Card',  html: avatarCardHtml },
+      note:    { label: 'Quick Note',      html: noteCard }
+    };
+    const defaultOrder = ['clock', 'morning', 'gallery', 'avatar', 'note'];
+    const order = Array.isArray(state.widgetOrder) && state.widgetOrder.length
+      ? [...state.widgetOrder, ...defaultOrder.filter(k => !state.widgetOrder.includes(k))]
+      : defaultOrder;
+    const sizes = state.widgetSizes || {};
+    const editCls = state.editLayout ? ' edit-on' : '';
+    return order.map((key, idx) => {
+      const item = map[key];
+      if (!item || !item.html) return '';
+      const sz = sizes[key] || 'm';
+      return `<div class="w-box w-sz-${sz}${editCls}" data-wkey="${key}">
+        <div class="w-edit-bar">
+          <span>${item.label}</span>
+          <div style="display:flex;gap:3px;align-items:center;">
+            <button type="button" data-wmove="up" data-wk="${key}">↑</button>
+            <button type="button" data-wmove="dn" data-wk="${key}">↓</button>
+            ${['s','m','l','xl'].map(s => `<button type="button" class="${sz===s?'active':''}" data-wsz="${s}" data-wk="${key}">${s.toUpperCase()}</button>`).join('')}
+          </div>
+        </div>
+        ${item.html}
+      </div>`;
+    }).join('');
+  }
+
+  function bindWidgetEditControls() {
+    document.querySelectorAll('[data-wmove]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const k = btn.dataset.wk;
+        const dir = btn.dataset.wmove === 'up' ? -1 : 1;
+        const arr = [...(state.widgetOrder || ['clock','morning','gallery','avatar','note'])];
+        const i = arr.indexOf(k);
+        if (i === -1) return;
+        const j = i + dir;
+        if (j < 0 || j >= arr.length) return;
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+        state.widgetOrder = arr;
+        save(); renderHomeScreens();
+      });
+    });
+    document.querySelectorAll('[data-wsz]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        state.widgetSizes = Object.assign({}, state.widgetSizes || {}, { [btn.dataset.wk]: btn.dataset.wsz });
+        save(); renderHomeScreens();
+      });
+    });
+  }
+
+  // Photo Gallery Autoplay Controls
+  function startGalleryAutoplay() {
+    clearInterval(galleryTimer);
+    if (!state.showGallery || !state.galleryAutoplay || runtimeGalleryPhotos.length < 2) return;
+    const ms = Math.max(2000, (Number(state.galleryIntervalSec) || 4) * 1000);
+    galleryTimer = setInterval(() => {
+      galleryIdx = (galleryIdx + 1) % runtimeGalleryPhotos.length;
+      const img = document.getElementById('galActiveImg');
+      const badge = document.querySelector('#galleryWidget .gal-badge');
+      if (img && runtimeGalleryPhotos[galleryIdx]) {
+        img.style.opacity = '0.2';
+        setTimeout(() => {
+          img.src = runtimeGalleryPhotos[galleryIdx].url;
+          img.style.opacity = '1';
+          if (badge) badge.textContent = `${galleryIdx + 1} / ${runtimeGalleryPhotos.length} • Auto`;
+        }, 180);
+      }
+    }, ms);
+  }
+
+  function bindGalleryControls() {
+    document.getElementById('galPlayBtn')?.addEventListener('click', () => {
+      state.galleryAutoplay = !state.galleryAutoplay;
+      save(); renderHomeScreens(); startGalleryAutoplay();
+    });
+    document.getElementById('galSpeedBtn')?.addEventListener('click', () => {
+      const cycle = [3, 4, 6, 8];
+      const cur = cycle.indexOf(Number(state.galleryIntervalSec) || 4);
+      state.galleryIntervalSec = cycle[(cur + 1) % cycle.length];
+      save(); renderHomeScreens(); startGalleryAutoplay();
+    });
+    document.getElementById('galPrevBtn')?.addEventListener('click', () => {
+      if (!runtimeGalleryPhotos.length) return;
+      galleryIdx = (galleryIdx - 1 + runtimeGalleryPhotos.length) % runtimeGalleryPhotos.length;
+      renderHomeScreens();
+    });
+    document.getElementById('galNextBtn')?.addEventListener('click', () => {
+      if (!runtimeGalleryPhotos.length) return;
+      galleryIdx = (galleryIdx + 1) % runtimeGalleryPhotos.length;
+      renderHomeScreens();
+    });
+    document.getElementById('galDelBtn')?.addEventListener('click', async () => {
+      if (!runtimeGalleryPhotos.length) return;
+      runtimeGalleryPhotos.splice(galleryIdx % runtimeGalleryPhotos.length, 1);
+      galleryIdx = 0;
+      await idbSet('gallery_photos', runtimeGalleryPhotos);
+      renderHomeScreens(); startGalleryAutoplay();
+      showToast('Photo removed from gallery widget');
+    });
+    document.getElementById('galUploadInput')?.addEventListener('change', async e => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      showToast(`Adding ${files.length} photo(s)...`);
+      for (const f of files) {
+        const dataUrl = await readAndScaleImage(f, 1280, 0.88);
+        runtimeGalleryPhotos.push({ id: 'g_' + Date.now() + Math.random(), url: dataUrl });
+      }
+      await idbSet('gallery_photos', runtimeGalleryPhotos);
+      state.showGallery = true;
+      save(); renderHomeScreens(); startGalleryAutoplay();
+      showToast(`${files.length} photo(s) added to Gallery!`);
+    });
+  }
+
+  function readAndScaleImage(file, maxSide, quality) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(maxSide / img.width, maxSide / img.height, 1);
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve(ev.target.result);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Custom 4K Wallpaper Upload (up to 3840px preserved in IndexedDB)
+  document.getElementById('wp4kUpload')?.addEventListener('change', async e => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    showToast('Processing 4K wallpaper...');
+    const dataUrl = await readAndScaleImage(f, 3840, 0.93);
+    runtimeCustomWpUrl = dataUrl;
+    state.hasCustomWp = true;
+    await idbSet('custom_wp_4k', dataUrl);
+    save(); renderHomeScreens();
+    showToast('4K Custom Wallpaper applied!');
+  });
+  document.getElementById('wp4kClearBtn')?.addEventListener('click', async () => {
+    runtimeCustomWpUrl = '';
+    state.hasCustomWp = false;
+    await idbDel('custom_wp_4k');
+    save(); renderHomeScreens();
+    showToast('Custom wallpaper reset');
+  });
+
+  // Custom Voice Audio File Upload (any audio format playable by Android/Browser)
+  function renderAudioClipList() {
+    const box = document.getElementById('cvAudioList');
+    if (!box) return;
+    if (!runtimeAudioClips.length) { box.innerHTML = ''; return; }
+    box.innerHTML = runtimeAudioClips.map(c => `
+      <div class="audio-clip-row">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">🎵 ${escapeHtml(c.name)}</span>
+        <button class="sb-btn" data-aplay="${escapeHtml(c.id)}" style="padding:2px 7px;font-size:10px;">▶</button>
+        <button class="sb-btn" data-adel="${escapeHtml(c.id)}" style="padding:2px 7px;font-size:10px;color:#fca5a5;">×</button>
+      </div>`).join('');
+    box.querySelectorAll('[data-aplay]').forEach(b => b.addEventListener('click', () => {
+      const clip = runtimeAudioClips.find(x => x.id === b.dataset.aplay);
+      if (!clip) return;
+      try {
+        if (activeAudioEl) activeAudioEl.pause();
+        activeAudioEl = new Audio(clip.dataUrl);
+        activeAudioEl.play().catch(() => showToast('Could not play audio clip'));
+      } catch (_) {}
+    }));
+    box.querySelectorAll('[data-adel]').forEach(b => b.addEventListener('click', async () => {
+      runtimeAudioClips = runtimeAudioClips.filter(x => x.id !== b.dataset.adel);
+      await idbSet('custom_audio_clips', runtimeAudioClips);
+      renderAudioClipList();
+      showToast('Audio clip deleted');
+    }));
+  }
+  document.getElementById('cvAudioUpload')?.addEventListener('change', e => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = async ev => {
+      const clip = { id: 'au_' + Date.now(), name: f.name.replace(/\.[^.]+$/, ''), dataUrl: ev.target.result };
+      runtimeAudioClips.push(clip);
+      await idbSet('custom_audio_clips', runtimeAudioClips);
+      renderAudioClipList();
+      showToast(`Uploaded voice clip "${clip.name}"!`);
+    };
+    reader.readAsDataURL(f);
+  });
+
+  // Long-press on empty Home Screen space -> Add & Arrange Widgets Sheet
+  function openAddWidgetSheet() {
+    closeSidebar();
+    const list = document.getElementById('addWidgetList');
+    const items = [
+      { key: 'showClock',   title: 'Clock & 4D Weather Tab', desc: '50/50 split live clock + weather-colored sky view' },
+      { key: 'showGallery', title: 'Photo Gallery Autoplay', desc: 'Add multiple photos with auto slideshow & sizes' },
+      { key: 'showNote',    title: 'Quick Note Widget',      desc: 'Inline sticky note right on your screen' },
+      { key: 'showAvatar',  title: '8D Talking Avatar Card', desc: 'Tap your photo companion to speak quotes/time' },
+      { key: 'editLayout',  title: 'Move / Resize Layout',   desc: 'Show ↑/↓ arrows and S/M/L/XL size controls' }
+    ];
+    list.innerHTML = items.map(it => `
+      <div class="aw-row">
+        <div>
+          <div style="font-size:13px;font-weight:800;">${it.title}</div>
+          <div style="font-size:10.5px;color:#cbd5e1;">${it.desc}</div>
+        </div>
+        <button class="switch ${state[it.key] ? 'on' : ''}" data-aw="${it.key}"><span></span></button>
+      </div>`).join('');
+    list.querySelectorAll('[data-aw]').forEach(sw => sw.addEventListener('click', () => {
+      const k = sw.dataset.aw;
+      state[k] = !state[k];
+      sw.classList.toggle('on', state[k]);
+      save(); renderHomeScreens(); renderSidebar(); startGalleryAutoplay();
+    }));
+    document.getElementById('addWidgetOverlay').classList.add('open');
+  }
+  document.getElementById('closeAddWidgetBtn')?.addEventListener('click', () => {
+    document.getElementById('addWidgetOverlay').classList.remove('open');
+  });
+  function bindHomeLongPress() {
+    const p1 = document.getElementById('homePage1');
+    if (!p1) return;
+    let lpTimer = null;
+    p1.addEventListener('pointerdown', e => {
+      if (e.target.closest('button, input, label, .app-tile, .card-8d, .cw-split-card, .w-edit-bar')) return;
+      lpTimer = setTimeout(() => { openAddWidgetSheet(); }, 550);
+    }, { passive: true });
+    const cancelLp = () => clearTimeout(lpTimer);
+    p1.addEventListener('pointerup', cancelLp, { passive: true });
+    p1.addEventListener('pointermove', cancelLp, { passive: true });
+    p1.addEventListener('pointercancel', cancelLp, { passive: true });
+  }
+
+  bindToggle('tglGallery', 'showGallery');
+  bindToggle('tglEditLayout', 'editLayout');
+
+
+  // Glowing Inspiration Orb: tap to expand, drag vertically along side edge
+  const gOrb = document.getElementById('quoteGlowOrb');
+  if (gOrb) {
+    let oDrag = null, oMoved = false;
+    gOrb.addEventListener('pointerdown', e => {
+      const r = gOrb.getBoundingClientRect();
+      oDrag = { y: e.clientY, top: r.top };
+      oMoved = false;
+      try { gOrb.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    gOrb.addEventListener('pointermove', e => {
+      if (!oDrag) return;
+      const dy = e.clientY - oDrag.y;
+      if (Math.abs(dy) > 4) oMoved = true;
+      gOrb.style.top = Math.max(48, Math.min(window.innerHeight - 108, oDrag.top + dy)) + 'px';
+    });
+    const endOrb = () => {
+      if (!oDrag) return;
+      if (!oMoved) {
+        state.quoteOrbMode = false;
+        save(); renderHomeScreens();
+      }
+      oDrag = null;
+    };
+    gOrb.addEventListener('pointerup', endOrb);
+    gOrb.addEventListener('pointercancel', endOrb);
+  }
+
   loadInstalledApps();
+  hydrateMediaFromDb();
   renderAll();
   fetchLiveWeather(false);
   setInterval(updateClocks, 1000);
