@@ -2,98 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MORPH OS — Mobile View Preview</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MORPH OS Launcher</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      padding: 18px 12px;
-      background: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #0f172a 55%, #020617 100%);
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      color: #f8fafc;
-    }
-    .top-note {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      font-size: 13px;
-      color: #cbd5e1;
-    }
-    .badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(99, 102, 241, 0.25);
-      border: 1px solid rgba(165, 180, 252, 0.4);
-      color: #e0e7ff;
-      font-weight: 700;
-      font-size: 12px;
-    }
-    .phone-frame {
-      position: relative;
-      width: 368px;
-      max-width: 100%;
-      height: 750px;
-      max-height: calc(100vh - 76px);
-      border-radius: 46px;
-      border: 10px solid #1e293b;
-      background: #020617;
-      box-shadow: 0 32px 80px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.16) inset;
-      overflow: hidden;
-    }
-    .notch {
-      position: absolute;
-      top: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 108px;
-      height: 24px;
-      border-radius: 999px;
-      background: #000;
-      z-index: 10;
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      padding-right: 10px;
-    }
-    .notch::after {
-      content: '';
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #1e293b;
-    }
-    iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
-  </style>
-</head>
-<body>
-  <div class="top-note">
-    <span class="badge">MORPH OS • Mobile View</span>
-    <span>Tap the <strong>right-edge handle</strong> (or <strong>☰</strong>) for Sidebar • Swipe left/right for multi-screens • Double-tap empty space for Zen Mode</span>
-  </div>
-  <div class="phone-frame">
-    <div class="notch"></div>
-    <iframe title="MORPH OS Launcher Mobile Preview" srcdoc="&lt;!DOCTYPE html&gt;
-&lt;html lang=&quot;en&quot;&gt;
-&lt;head&gt;
-  &lt;meta charset=&quot;UTF-8&quot; /&gt;
-  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover&quot; /&gt;
-  &lt;title&gt;MORPH OS Launcher&lt;/title&gt;
-  &lt;style&gt;
     :root {
       --icon-size: clamp(50px, 14vw, 60px);
       --icon-radius: 15px;
@@ -114,7 +25,7 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, &#x27;SF Pro Display&#x27;, &#x27;Segoe UI&#x27;, Roboto, &#x27;Noto Sans Telugu&#x27;, &#x27;Noto Sans Devanagari&#x27;, &#x27;Noto Sans Tamil&#x27;, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Tamil', sans-serif;
       background: #050816;
       color: #fff;
     }
@@ -128,7 +39,7 @@
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
-      /* Generous safe padding below Android&#x27;s REAL status bar &amp; above nav buttons */
+      /* Generous safe padding below Android's REAL status bar & above nav buttons */
       padding-top: max(36px, calc(env(safe-area-inset-top, 24px) + 14px));
       padding-bottom: max(56px, calc(env(safe-area-inset-bottom, 16px) + 14px));
       transition: background 0.35s ease, color 0.25s ease;
@@ -136,7 +47,7 @@
 
     /* Subtle dark scrim so icons/text stay readable on any wallpaper */
     #stage::before {
-      content: &#x27;&#x27;;
+      content: '';
       position: absolute;
       inset: 0;
       background: linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.34) 100%);
@@ -145,7 +56,7 @@
     }
     #stage.mode-nokia::before { display: none; }
 
-    /* Mesmerizing Live FX Canvas &amp; Portal Morph */
+    /* Mesmerizing Live FX Canvas & Portal Morph */
     #fxCanvas {
       position: absolute;
       inset: 0;
@@ -205,6 +116,28 @@
     #stage #pageDots {
       transition: opacity 0.3s ease, transform 0.3s ease;
     }
+
+    /* Icon Style Kits */
+    #stage.icon-squircle { --icon-radius: 26%; }
+    #stage.icon-circle { --icon-radius: 50%; }
+    #stage.icon-teardrop { --icon-radius: 50% 50% 50% 10%; }
+    #stage.icon-square { --icon-radius: 10%; }
+    #stage.icon-hex .app-icon-wrap {
+      border-radius: 0 !important;
+      clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
+    }
+    #stage.icon-mono .app-icon-wrap {
+      filter: grayscale(1) contrast(1.18) brightness(0.96);
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* Font Kits (100% offline-safe system stacks) */
+    #stage.font-system { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif; }
+    #stage.font-rounded { font-family: ui-rounded, 'SF Pro Rounded', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif; letter-spacing: 0.01em; }
+    #stage.font-serif { font-family: Georgia, 'Times New Roman', Cambria, serif; }
+    #stage.font-mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace; }
+    #stage.font-bold .app-name, #stage.font-bold .hero-clock, #stage.font-bold .hero-date { font-weight: 800; letter-spacing: 0.015em; }
 
     /* Horizontal Multi-Screen Pager */
     #pager {
@@ -372,7 +305,7 @@
       border: 1px solid rgba(255,255,255,0.22);
       box-shadow: none;
     }
-    .mode-nothing .hero-clock { font-family: &#x27;Courier New&#x27;, monospace; font-weight: 700; }
+    .mode-nothing .hero-clock { font-family: 'Courier New', monospace; font-weight: 700; }
     .mode-nothing .hero-chip { background: #18181b; border-color: #27272a; }
     .mode-nothing .page-dot.active { background: #ef4444; }
 
@@ -591,7 +524,7 @@
     .switch.on { background: #6366f1; justify-content: flex-end; }
     .switch span { width: 20px; height: 20px; border-radius: 50%; background: #fff; display: block; }
 
-    /* Fullscreen Search &amp; Favorites Overlay */
+    /* Fullscreen Search & Favorites Overlay */
     .overlay {
       position: fixed;
       inset: 0;
@@ -640,307 +573,346 @@
       transition: all 0.22s ease;
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  &lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-  &lt;div id=&quot;stage&quot; class=&quot;mode-ios&quot;&gt;
-    &lt;canvas id=&quot;fxCanvas&quot;&gt;&lt;/canvas&gt;
-    &lt;!-- Swipeable Multi-Screen Pages --&gt;
-    &lt;div id=&quot;pager&quot;&gt;&lt;/div&gt;
+  </style>
+</head>
+<body>
+  <div id="stage" class="mode-ios">
+    <canvas id="fxCanvas"></canvas>
+    <!-- Swipeable Multi-Screen Pages -->
+    <div id="pager"></div>
 
-    &lt;!-- Page Indicator Dots --&gt;
-    &lt;div id=&quot;pageDots&quot;&gt;&lt;/div&gt;
+    <!-- Page Indicator Dots -->
+    <div id="pageDots"></div>
 
-    &lt;!-- Clean Flagship Dock (Real Apps) --&gt;
-    &lt;div id=&quot;dockBar&quot; class=&quot;dock-bar&quot;&gt;&lt;/div&gt;
-  &lt;/div&gt;
+    <!-- Clean Flagship Dock (Real Apps) -->
+    <div id="dockBar" class="dock-bar"></div>
+  </div>
 
-  &lt;!-- Hidden Sidebar Edge Handle (Tap or Swipe from right edge) --&gt;
-  &lt;button id=&quot;edgeHandle&quot; aria-label=&quot;Open MORPH OS Sidebar&quot; title=&quot;MORPH OS Menu&quot;&gt;&lt;/button&gt;
+  <!-- Hidden Sidebar Edge Handle (Tap or Swipe from right edge) -->
+  <button id="edgeHandle" aria-label="Open MORPH OS Sidebar" title="MORPH OS Menu"></button>
 
-  &lt;!-- Slide-out Professional Sidebar --&gt;
-  &lt;div id=&quot;sidebarBackdrop&quot;&gt;&lt;/div&gt;
-  &lt;aside id=&quot;sidebar&quot; aria-label=&quot;Launcher Settings Sidebar&quot;&gt;
-    &lt;div style=&quot;display:flex;align-items:center;justify-content:space-between;&quot;&gt;
-      &lt;div&gt;
-        &lt;div style=&quot;font-size:18px;font-weight:800;letter-spacing:0.04em;&quot;&gt;MORPH OS&lt;/div&gt;
-        &lt;div style=&quot;font-size:11px;color:#94a3b8;&quot; id=&quot;sbAppCount&quot;&gt;Multi-Interface Launcher&lt;/div&gt;
-      &lt;/div&gt;
-      &lt;button class=&quot;sb-btn&quot; id=&quot;closeSidebarBtn&quot; style=&quot;padding:6px 12px;&quot;&gt;✕&lt;/button&gt;
-    &lt;/div&gt;
+  <!-- Slide-out Professional Sidebar -->
+  <div id="sidebarBackdrop"></div>
+  <aside id="sidebar" aria-label="Launcher Settings Sidebar">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-size:18px;font-weight:800;letter-spacing:0.04em;">MORPH OS</div>
+        <div style="font-size:11px;color:#94a3b8;" id="sbAppCount">Multi-Interface Launcher</div>
+      </div>
+      <button class="sb-btn" id="closeSidebarBtn" style="padding:6px 12px;">✕</button>
+    </div>
 
-    &lt;div class=&quot;sb-section&quot;&gt;
-      &lt;div class=&quot;sb-title&quot; id=&quot;lblInterface&quot;&gt;Phone Interface&lt;/div&gt;
-      &lt;div class=&quot;sb-grid-3&quot; id=&quot;sbModes&quot;&gt;&lt;/div&gt;
-    &lt;/div&gt;
+    <div class="sb-section">
+      <div class="sb-title" id="lblInterface">Phone Interface</div>
+      <div class="sb-grid-3" id="sbModes"></div>
+    </div>
 
-    &lt;div class=&quot;sb-section&quot;&gt;
-      &lt;div class=&quot;sb-title&quot; id=&quot;lblQuick&quot;&gt;Quick Actions&lt;/div&gt;
-      &lt;div class=&quot;sb-grid-2&quot;&gt;
-        &lt;button class=&quot;sb-btn&quot; id=&quot;sbFavBtn&quot;&gt;★ Favorites&lt;/button&gt;
-        &lt;button class=&quot;sb-btn&quot; id=&quot;sbSearchBtn&quot;&gt;⌕ Search&lt;/button&gt;
-        &lt;button class=&quot;sb-btn&quot; id=&quot;sbSysWpBtn&quot;&gt;System Wallpaper&lt;/button&gt;
-        &lt;button class=&quot;sb-btn active&quot; id=&quot;sbDefaultBtn&quot;&gt;Set Default Home&lt;/button&gt;
-        &lt;button class=&quot;sb-btn&quot; id=&quot;sbHiddenBtn&quot;&gt;Hidden Apps&lt;/button&gt;
-        &lt;button class=&quot;sb-btn&quot; id=&quot;sbSysSetBtn&quot;&gt;Phone Settings&lt;/button&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
+    <div class="sb-section">
+      <div class="sb-title" id="lblQuick">Quick Actions</div>
+      <div class="sb-grid-2">
+        <button class="sb-btn" id="sbFavBtn">★ Favorites</button>
+        <button class="sb-btn" id="sbSearchBtn">⌕ Search</button>
+        <button class="sb-btn" id="sbSysWpBtn">System Wallpaper</button>
+        <button class="sb-btn active" id="sbDefaultBtn">Set Default Home</button>
+        <button class="sb-btn" id="sbHiddenBtn">Hidden Apps</button>
+        <button class="sb-btn" id="sbSysSetBtn">Phone Settings</button>
+      </div>
+    </div>
 
-    &lt;div class=&quot;sb-section&quot;&gt;
-      &lt;div class=&quot;sb-title&quot; id=&quot;lblLayout&quot;&gt;Display &amp; Fit Any Phone&lt;/div&gt;
-      &lt;div class=&quot;toggle-row&quot;&gt;
-        &lt;span&gt;Show Clock Widget&lt;/span&gt;
-        &lt;button class=&quot;switch on&quot; id=&quot;tglClock&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;/button&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;toggle-row&quot;&gt;
-        &lt;span&gt;Show Search Bar&lt;/span&gt;
-        &lt;button class=&quot;switch on&quot; id=&quot;tglSearch&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;/button&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;toggle-row&quot;&gt;
-        &lt;span&gt;Compact 5-Column Grid&lt;/span&gt;
-        &lt;button class=&quot;switch&quot; id=&quot;tglDense&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;/button&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;toggle-row&quot;&gt;
-        &lt;span&gt;Show App Names&lt;/span&gt;
-        &lt;button class=&quot;switch on&quot; id=&quot;tglLabels&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;/button&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;toggle-row&quot;&gt;
-        &lt;span&gt;Live Aurora Particles&lt;/span&gt;
-        &lt;button class=&quot;switch on&quot; id=&quot;tglFx&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;/button&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;toggle-row&quot;&gt;
-        &lt;span&gt;Touch Glow Ripples&lt;/span&gt;
-        &lt;button class=&quot;switch on&quot; id=&quot;tglRipple&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;/button&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;toggle-row&quot; style=&quot;flex-direction:column;align-items:stretch;gap:6px;&quot;&gt;
-        &lt;div style=&quot;display:flex;justify-content:space-between;width:100%;&quot;&gt;
-          &lt;span&gt;Icon Size&lt;/span&gt;
-          &lt;span id=&quot;iconSizeVal&quot; style=&quot;color:#a5b4fc;font-weight:700;&quot;&gt;54px&lt;/span&gt;
-        &lt;/div&gt;
-        &lt;input id=&quot;iconSizeSlider&quot; type=&quot;range&quot; min=&quot;42&quot; max=&quot;66&quot; value=&quot;54&quot; style=&quot;width:100%;accent-color:#6366f1;&quot; /&gt;
-      &lt;/div&gt;
-      &lt;div class=&quot;toggle-row&quot; style=&quot;gap:6px;&quot;&gt;
-        &lt;span&gt;Sort&lt;/span&gt;
-        &lt;div style=&quot;display:flex;gap:4px;&quot;&gt;
-          &lt;button class=&quot;sb-btn&quot; id=&quot;sortAZ&quot; style=&quot;padding:4px 8px;font-size:10px;&quot;&gt;A-Z&lt;/button&gt;
-          &lt;button class=&quot;sb-btn&quot; id=&quot;sortZA&quot; style=&quot;padding:4px 8px;font-size:10px;&quot;&gt;Z-A&lt;/button&gt;
-          &lt;button class=&quot;sb-btn&quot; id=&quot;sortFav&quot; style=&quot;padding:4px 8px;font-size:10px;&quot;&gt;★&lt;/button&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
+    <div class="sb-section">
+      <div class="sb-title" id="lblLayout">Display & Fit Any Phone</div>
+      <div class="toggle-row">
+        <span>Show Clock Widget</span>
+        <button class="switch on" id="tglClock"><span></span></button>
+      </div>
+      <div class="toggle-row">
+        <span>Show Search Bar</span>
+        <button class="switch on" id="tglSearch"><span></span></button>
+      </div>
+      <div class="toggle-row">
+        <span>Compact 5-Column Grid</span>
+        <button class="switch" id="tglDense"><span></span></button>
+      </div>
+      <div class="toggle-row">
+        <span>Show App Names</span>
+        <button class="switch on" id="tglLabels"><span></span></button>
+      </div>
+      <div class="toggle-row">
+        <span>Live Aurora Particles</span>
+        <button class="switch on" id="tglFx"><span></span></button>
+      </div>
+      <div class="toggle-row">
+        <span>Touch Glow Ripples</span>
+        <button class="switch on" id="tglRipple"><span></span></button>
+      </div>
+      <div class="toggle-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+        <div style="display:flex;justify-content:space-between;width:100%;">
+          <span>Icon Size</span>
+          <span id="iconSizeVal" style="color:#a5b4fc;font-weight:700;">54px</span>
+        </div>
+        <input id="iconSizeSlider" type="range" min="42" max="66" value="54" style="width:100%;accent-color:#6366f1;" />
+      </div>
+      <div class="toggle-row" style="gap:6px;">
+        <span>Sort</span>
+        <div style="display:flex;gap:4px;">
+          <button class="sb-btn" id="sortAZ" style="padding:4px 8px;font-size:10px;">A-Z</button>
+          <button class="sb-btn" id="sortZA" style="padding:4px 8px;font-size:10px;">Z-A</button>
+          <button class="sb-btn" id="sortFav" style="padding:4px 8px;font-size:10px;">★</button>
+        </div>
+      </div>
+    </div>
 
-    &lt;div class=&quot;sb-section&quot;&gt;
-      &lt;div class=&quot;sb-title&quot; id=&quot;lblWallpapers&quot;&gt;Free Wallpapers&lt;/div&gt;
-      &lt;div class=&quot;sb-grid-3&quot; id=&quot;sbWallpapers&quot; style=&quot;grid-template-columns:repeat(4,1fr);&quot;&gt;&lt;/div&gt;
-    &lt;/div&gt;
+    <div class="sb-section">
+      <div class="sb-title">Icon Style Kits</div>
+      <div class="sb-grid-3" id="sbIconKits"></div>
+    </div>
 
-    &lt;div class=&quot;sb-section&quot;&gt;
-      &lt;div class=&quot;sb-title&quot; id=&quot;lblLanguages&quot;&gt;Indian Languages&lt;/div&gt;
-      &lt;div class=&quot;sb-grid-3&quot; id=&quot;sbLangs&quot;&gt;&lt;/div&gt;
-    &lt;/div&gt;
-  &lt;/aside&gt;
+    <div class="sb-section">
+      <div class="sb-title">Font Kits</div>
+      <div class="sb-grid-3" id="sbFontKits"></div>
+    </div>
 
-  &lt;!-- Search Overlay --&gt;
-  &lt;div id=&quot;searchOverlay&quot; class=&quot;overlay&quot;&gt;
-    &lt;div style=&quot;display:flex;gap:8px;align-items:center;&quot;&gt;
-      &lt;input id=&quot;searchInput&quot; class=&quot;search-field&quot; type=&quot;search&quot; placeholder=&quot;Search all installed apps...&quot; /&gt;
-      &lt;button class=&quot;sb-btn&quot; id=&quot;closeSearchBtn&quot; style=&quot;padding:12px 14px;&quot;&gt;✕&lt;/button&gt;
-    &lt;/div&gt;
-    &lt;div class=&quot;overlay-scroll&quot;&gt;
-      &lt;div id=&quot;searchResults&quot; class=&quot;app-grid&quot;&gt;&lt;/div&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
+    <div class="sb-section">
+      <div class="sb-title">Widget Options</div>
+      <div class="sb-grid-3" id="sbWidgetStyle" style="margin-bottom:8px;"></div>
+      <div class="toggle-row">
+        <span>Show Battery Pill</span>
+        <button class="switch on" id="tglBattery"><span></span></button>
+      </div>
+      <div class="toggle-row">
+        <span>Show Greeting</span>
+        <button class="switch on" id="tglGreeting"><span></span></button>
+      </div>
+    </div>
 
-  &lt;!-- Favorites Manager Overlay --&gt;
-  &lt;div id=&quot;favOverlay&quot; class=&quot;overlay&quot;&gt;
-    &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;&quot;&gt;
-      &lt;strong style=&quot;font-size:16px;&quot;&gt;Pin Favorite Apps to Dock &amp; Page 1&lt;/strong&gt;
-      &lt;button class=&quot;sb-btn&quot; id=&quot;closeFavBtn&quot; style=&quot;padding:7px 14px;&quot;&gt;Done&lt;/button&gt;
-    &lt;/div&gt;
-    &lt;div style=&quot;font-size:12px;color:#94a3b8;margin-bottom:8px;&quot;&gt;Tap any app to pin (★) or unpin. First 4 pinned apps appear on your Dock.&lt;/div&gt;
-    &lt;div class=&quot;overlay-scroll&quot;&gt;
-      &lt;div id=&quot;favPickerGrid&quot; class=&quot;app-grid&quot;&gt;&lt;/div&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
+    <div class="sb-section">
+      <div class="sb-title">Time Settings</div>
+      <div class="sb-grid-3" id="sbTimeFmt" style="margin-bottom:6px;"></div>
+      <div class="toggle-row">
+        <span>Show Seconds</span>
+        <button class="switch" id="tglSeconds"><span></span></button>
+      </div>
+    </div>
 
-  &lt;!-- App Control Action Sheet (Long-press any app) --&gt;
-  &lt;div id=&quot;appMenuOverlay&quot; class=&quot;overlay&quot; style=&quot;justify-content:flex-end;&quot;&gt;
-    &lt;div style=&quot;background:#0f172a;border:1px solid rgba(255,255,255,0.16);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:8px;&quot;&gt;
-      &lt;div style=&quot;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;&quot;&gt;
-        &lt;strong id=&quot;appMenuTitle&quot; style=&quot;font-size:16px;&quot;&gt;App&lt;/strong&gt;
-        &lt;button class=&quot;sb-btn&quot; id=&quot;closeAppMenuBtn&quot; style=&quot;padding:5px 11px;&quot;&gt;✕&lt;/button&gt;
-      &lt;/div&gt;
-      &lt;button class=&quot;sb-btn active&quot; id=&quot;amOpenBtn&quot;&gt;Open App&lt;/button&gt;
-      &lt;button class=&quot;sb-btn&quot; id=&quot;amFavBtn&quot;&gt;★ Pin / Unpin Favorite&lt;/button&gt;
-      &lt;button class=&quot;sb-btn&quot; id=&quot;amHideBtn&quot;&gt;Hide from Home Screen&lt;/button&gt;
-      &lt;button class=&quot;sb-btn&quot; id=&quot;amInfoBtn&quot;&gt;App Info (Storage / Permissions)&lt;/button&gt;
-      &lt;button class=&quot;sb-btn&quot; id=&quot;amUninstallBtn&quot; style=&quot;background:rgba(225,29,72,0.22);border-color:rgba(244,63,94,0.45);color:#fda4af;&quot;&gt;Uninstall App&lt;/button&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
+    <div class="sb-section">
+      <div class="sb-title" id="lblWallpapers">Free Wallpapers</div>
+      <div class="sb-grid-3" id="sbWallpapers" style="grid-template-columns:repeat(4,1fr);"></div>
+    </div>
 
-  &lt;!-- Hidden Apps Manager --&gt;
-  &lt;div id=&quot;hiddenOverlay&quot; class=&quot;overlay&quot;&gt;
-    &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;&quot;&gt;
-      &lt;strong style=&quot;font-size:16px;&quot;&gt;Hidden Apps&lt;/strong&gt;
-      &lt;button class=&quot;sb-btn&quot; id=&quot;closeHiddenBtn&quot; style=&quot;padding:7px 14px;&quot;&gt;Done&lt;/button&gt;
-    &lt;/div&gt;
-    &lt;div style=&quot;font-size:12px;color:#94a3b8;margin-bottom:8px;&quot;&gt;Tap any hidden app to restore it back to your Home Screen.&lt;/div&gt;
-    &lt;div class=&quot;overlay-scroll&quot;&gt;
-      &lt;div id=&quot;hiddenGrid&quot; class=&quot;app-grid&quot;&gt;&lt;/div&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
+    <div class="sb-section">
+      <div class="sb-title" id="lblLanguages">Indian Languages</div>
+      <div class="sb-grid-3" id="sbLangs"></div>
+    </div>
+  </aside>
 
-  &lt;div id=&quot;toast&quot;&gt;&lt;/div&gt;
+  <!-- Search Overlay -->
+  <div id="searchOverlay" class="overlay">
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input id="searchInput" class="search-field" type="search" placeholder="Search all installed apps..." />
+      <button class="sb-btn" id="closeSearchBtn" style="padding:12px 14px;">✕</button>
+    </div>
+    <div class="overlay-scroll">
+      <div id="searchResults" class="app-grid"></div>
+    </div>
+  </div>
 
-&lt;script&gt;
-(() =&gt; {
-  &#x27;use strict&#x27;;
+  <!-- Favorites Manager Overlay -->
+  <div id="favOverlay" class="overlay">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:16px;">Pin Favorite Apps to Dock & Page 1</strong>
+      <button class="sb-btn" id="closeFavBtn" style="padding:7px 14px;">Done</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">Tap any app to pin (★) or unpin. First 4 pinned apps appear on your Dock.</div>
+    <div class="overlay-scroll">
+      <div id="favPickerGrid" class="app-grid"></div>
+    </div>
+  </div>
+
+  <!-- App Control Action Sheet (Long-press any app) -->
+  <div id="appMenuOverlay" class="overlay" style="justify-content:flex-end;">
+    <div style="background:#0f172a;border:1px solid rgba(255,255,255,0.16);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+        <strong id="appMenuTitle" style="font-size:16px;">App</strong>
+        <button class="sb-btn" id="closeAppMenuBtn" style="padding:5px 11px;">✕</button>
+      </div>
+      <button class="sb-btn active" id="amOpenBtn">Open App</button>
+      <button class="sb-btn" id="amFavBtn">★ Pin / Unpin Favorite</button>
+      <button class="sb-btn" id="amHideBtn">Hide from Home Screen</button>
+      <button class="sb-btn" id="amInfoBtn">App Info (Storage / Permissions)</button>
+      <button class="sb-btn" id="amUninstallBtn" style="background:rgba(225,29,72,0.22);border-color:rgba(244,63,94,0.45);color:#fda4af;">Uninstall App</button>
+    </div>
+  </div>
+
+  <!-- Hidden Apps Manager -->
+  <div id="hiddenOverlay" class="overlay">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:16px;">Hidden Apps</strong>
+      <button class="sb-btn" id="closeHiddenBtn" style="padding:7px 14px;">Done</button>
+    </div>
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">Tap any hidden app to restore it back to your Home Screen.</div>
+    <div class="overlay-scroll">
+      <div id="hiddenGrid" class="app-grid"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
 
   const LANGS = {
-    en: { name: &#x27;English&#x27;, greet: &#x27;Hello&#x27;, search: &#x27;Search apps...&#x27;, iface: &#x27;Phone Interface&#x27;, quick: &#x27;Quick Actions&#x27;, layout: &#x27;Display &amp; Fit&#x27;, wp: &#x27;Free Wallpapers&#x27;, lang: &#x27;Indian Languages&#x27;, setHome: &#x27;Set Default Home&#x27; },
-    te: { name: &#x27;తెలుగు&#x27;, greet: &#x27;నమస్కారం&#x27;, search: &#x27;యాప్స్ వెతకండి...&#x27;, iface: &#x27;ఫోన్ ఇంటర్‌ఫేస్&#x27;, quick: &#x27;త్వరిత చర్యలు&#x27;, layout: &#x27;డిస్‌ప్లే &amp; ఫిట్&#x27;, wp: &#x27;ఉచిత వాల్‌పేపర్లు&#x27;, lang: &#x27;భారతీయ భాషలు&#x27;, setHome: &#x27;డిఫాల్ట్ హోమ్&#x27; },
-    hi: { name: &#x27;हिन्दी&#x27;, greet: &#x27;नमस्ते&#x27;, search: &#x27;ऐप्स खोजें...&#x27;, iface: &#x27;फ़ोन इंटरफ़ेस&#x27;, quick: &#x27;त्वरित विकल्प&#x27;, layout: &#x27;डिस्प्ले और फ़िट&#x27;, wp: &#x27;मुफ़्त वॉलपेपर&#x27;, lang: &#x27;भारतीय भाषाएँ&#x27;, setHome: &#x27;डिफ़ॉल्ट होम&#x27; },
-    ta: { name: &#x27;தமிழ்&#x27;, greet: &#x27;வணக்கம்&#x27;, search: &#x27;ஆப்ஸ் தேடு...&#x27;, iface: &#x27;போன் இடைமுகம்&#x27;, quick: &#x27;விரைவு செயல்கள்&#x27;, layout: &#x27;திரை அமைப்பு&#x27;, wp: &#x27;இலவச வால்பேப்பர்&#x27;, lang: &#x27;இந்திய மொழிகள்&#x27;, setHome: &#x27;இயல்புநிலை ஹோம்&#x27; },
-    kn: { name: &#x27;ಕನ್ನಡ&#x27;, greet: &#x27;ನಮಸ್ಕಾರ&#x27;, search: &#x27;ಆಪ್‌ ಹುಡುಕಿ...&#x27;, iface: &#x27;ಫೋನ್ ಶೈಲಿ&#x27;, quick: &#x27;ತ್ವರಿತ ಕ್ರಿಯೆ&#x27;, layout: &#x27;ಡಿಸ್‌ಪ್ಲೇ&#x27;, wp: &#x27;ಉಚಿತ ವಾಲ್‌ಪೇಪರ್&#x27;, lang: &#x27;ಭಾರತೀಯ ಭಾಷೆ&#x27;, setHome: &#x27;ಡಿಫಾಲ್ಟ್ ಹೋಮ್&#x27; },
-    ml: { name: &#x27;മലയാളം&#x27;, greet: &#x27;നമസ്കാരം&#x27;, search: &#x27;ആപ്പുകൾ തിരയുക...&#x27;, iface: &#x27;ഫോൺ ശൈലി&#x27;, quick: &#x27;ദ്രുത പ്രവർത്തനം&#x27;, layout: &#x27;ഡിസ്‌പ്ലേ&#x27;, wp: &#x27;സൗജന്യ വാൾപേപ്പർ&#x27;, lang: &#x27;ഇന്ത്യൻ ഭാഷകൾ&#x27;, setHome: &#x27;ഡിഫോൾട്ട് ഹോം&#x27; },
-    bn: { name: &#x27;বাংলা&#x27;, greet: &#x27;নমস্কার&#x27;, search: &#x27;অ্যাপ খুঁজুন...&#x27;, iface: &#x27;ফোন ইন্টারফেস&#x27;, quick: &#x27;দ্রুত কাজ&#x27;, layout: &#x27;ডিসপ্লে&#x27;, wp: &#x27;ফ্রি ওয়ালপেপার&#x27;, lang: &#x27;ভারতীয় ভাষা&#x27;, setHome: &#x27;ডিফল্ট হোম&#x27; },
-    mr: { name: &#x27;मराठी&#x27;, greet: &#x27;नमस्कार&#x27;, search: &#x27;अ‍ॅप्स शोधा...&#x27;, iface: &#x27;फोन शैली&#x27;, quick: &#x27;त्वरित कृती&#x27;, layout: &#x27;डिस्प्ले&#x27;, wp: &#x27;मोफत वॉलपेपर&#x27;, lang: &#x27;भारतीय भाषा&#x27;, setHome: &#x27;डीफॉल्ट होम&#x27; },
-    gu: { name: &#x27;ગુજરાતી&#x27;, greet: &#x27;નમસ્તે&#x27;, search: &#x27;એપ્સ શોધો...&#x27;, iface: &#x27;ફોન શૈલી&#x27;, quick: &#x27;ઝડપી ક્રિયા&#x27;, layout: &#x27;ડિસ્પ્લે&#x27;, wp: &#x27;મફત વૉલપેપર&#x27;, lang: &#x27;ભારતીય ભાષાઓ&#x27;, setHome: &#x27;ડિફોલ્ટ હોમ&#x27; }
+    en: { name: 'English', greet: 'Hello', search: 'Search apps...', iface: 'Phone Interface', quick: 'Quick Actions', layout: 'Display & Fit', wp: 'Free Wallpapers', lang: 'Indian Languages', setHome: 'Set Default Home' },
+    te: { name: 'తెలుగు', greet: 'నమస్కారం', search: 'యాప్స్ వెతకండి...', iface: 'ఫోన్ ఇంటర్‌ఫేస్', quick: 'త్వరిత చర్యలు', layout: 'డిస్‌ప్లే & ఫిట్', wp: 'ఉచిత వాల్‌పేపర్లు', lang: 'భారతీయ భాషలు', setHome: 'డిఫాల్ట్ హోమ్' },
+    hi: { name: 'हिन्दी', greet: 'नमस्ते', search: 'ऐप्स खोजें...', iface: 'फ़ोन इंटरफ़ेस', quick: 'त्वरित विकल्प', layout: 'डिस्प्ले और फ़िट', wp: 'मुफ़्त वॉलपेपर', lang: 'भारतीय भाषाएँ', setHome: 'डिफ़ॉल्ट होम' },
+    ta: { name: 'தமிழ்', greet: 'வணக்கம்', search: 'ஆப்ஸ் தேடு...', iface: 'போன் இடைமுகம்', quick: 'விரைவு செயல்கள்', layout: 'திரை அமைப்பு', wp: 'இலவச வால்பேப்பர்', lang: 'இந்திய மொழிகள்', setHome: 'இயல்புநிலை ஹோம்' },
+    kn: { name: 'ಕನ್ನಡ', greet: 'ನಮಸ್ಕಾರ', search: 'ಆಪ್‌ ಹುಡುಕಿ...', iface: 'ಫೋನ್ ಶೈಲಿ', quick: 'ತ್ವರಿತ ಕ್ರಿಯೆ', layout: 'ಡಿಸ್‌ಪ್ಲೇ', wp: 'ಉಚಿತ ವಾಲ್‌ಪೇಪರ್', lang: 'ಭಾರತೀಯ ಭಾಷೆ', setHome: 'ಡಿಫಾಲ್ಟ್ ಹೋಮ್' },
+    ml: { name: 'മലയാളം', greet: 'നമസ്കാരം', search: 'ആപ്പുകൾ തിരയുക...', iface: 'ഫോൺ ശൈലി', quick: 'ദ്രുത പ്രവർത്തനം', layout: 'ഡിസ്‌പ്ലേ', wp: 'സൗജന്യ വാൾപേപ്പർ', lang: 'ഇന്ത്യൻ ഭാഷകൾ', setHome: 'ഡിഫോൾട്ട് ഹോം' },
+    bn: { name: 'বাংলা', greet: 'নমস্কার', search: 'অ্যাপ খুঁজুন...', iface: 'ফোন ইন্টারফেস', quick: 'দ্রুত কাজ', layout: 'ডিসপ্লে', wp: 'ফ্রি ওয়ালপেপার', lang: 'ভারতীয় ভাষা', setHome: 'ডিফল্ট হোম' },
+    mr: { name: 'मराठी', greet: 'नमस्कार', search: 'अ‍ॅप्स शोधा...', iface: 'फोन शैली', quick: 'त्वरित कृती', layout: 'डिस्प्ले', wp: 'मोफत वॉलपेपर', lang: 'भारतीय भाषा', setHome: 'डीफॉल्ट होम' },
+    gu: { name: 'ગુજરાતી', greet: 'નમસ્તે', search: 'એપ્સ શોધો...', iface: 'ફોન શૈલી', quick: 'ઝડપી ક્રિયા', layout: 'ડિસ્પ્લે', wp: 'મફત વૉલપેપર', lang: 'ભારતીય ભાષાઓ', setHome: 'ડિફોલ્ટ હોમ' }
   };
 
   const MODES = [
-    { id: &#x27;ios&#x27;, name: &#x27;iPhone&#x27; },
-    { id: &#x27;android&#x27;, name: &#x27;Pixel&#x27; },
-    { id: &#x27;samsung&#x27;, name: &#x27;One UI&#x27; },
-    { id: &#x27;windows&#x27;, name: &#x27;Windows&#x27; },
-    { id: &#x27;nothing&#x27;, name: &#x27;Nothing&#x27; },
-    { id: &#x27;nokia&#x27;, name: &#x27;Classic&#x27; }
+    { id: 'ios', name: 'iPhone' },
+    { id: 'android', name: 'Pixel' },
+    { id: 'samsung', name: 'One UI' },
+    { id: 'windows', name: 'Windows' },
+    { id: 'nothing', name: 'Nothing' },
+    { id: 'nokia', name: 'Classic' }
   ];
 
   const WALLPAPERS = [
-    &#x27;radial-gradient(circle at 20% 15%, rgba(99,102,241,0.85) 0%, transparent 48%), radial-gradient(circle at 82% 72%, rgba(236,72,153,0.68) 0%, transparent 50%), linear-gradient(155deg, #0f172a 0%, #312e81 48%, #581c87 100%)&#x27;,
-    &#x27;radial-gradient(circle at 75% 18%, rgba(52,211,153,0.72) 0%, transparent 46%), radial-gradient(circle at 20% 80%, rgba(14,165,233,0.62) 0%, transparent 50%), linear-gradient(155deg, #022c22 0%, #065f46 50%, #0f172a 100%)&#x27;,
-    &#x27;radial-gradient(circle at 50% 22%, rgba(251,146,60,0.85) 0%, transparent 48%), radial-gradient(circle at 18% 85%, rgba(225,29,72,0.68) 0%, transparent 52%), linear-gradient(165deg, #431407 0%, #9a3412 45%, #881337 100%)&#x27;,
-    &#x27;radial-gradient(circle at 80% 14%, rgba(56,189,248,0.7) 0%, transparent 46%), radial-gradient(circle at 18% 68%, rgba(37,99,235,0.72) 0%, transparent 52%), linear-gradient(160deg, #082f49 0%, #0c4a6e 50%, #1e1b4b 100%)&#x27;,
-    &#x27;radial-gradient(circle at 15% 25%, rgba(34,211,238,0.72) 0%, transparent 44%), radial-gradient(circle at 85% 75%, rgba(217,70,239,0.78) 0%, transparent 48%), linear-gradient(150deg, #020617 0%, #1e1b4b 50%, #3b0764 100%)&#x27;,
-    &#x27;radial-gradient(circle at 50% 18%, rgba(244,114,182,0.72) 0%, transparent 45%), radial-gradient(circle at 80% 80%, rgba(168,85,247,0.7) 0%, transparent 50%), linear-gradient(165deg, #2e1065 0%, #701a75 55%, #4c0519 100%)&#x27;,
-    &#x27;radial-gradient(circle at 30% 20%, rgba(250,204,21,0.58) 0%, transparent 46%), radial-gradient(circle at 75% 75%, rgba(217,119,6,0.62) 0%, transparent 50%), linear-gradient(160deg, #1c1917 0%, #451a03 52%, #0c0a09 100%)&#x27;,
-    &#x27;radial-gradient(circle at 50% 0%, rgba(148,163,184,0.28) 0%, transparent 50%), linear-gradient(165deg, #09090b 0%, #18181b 55%, #020617 100%)&#x27;
+    'radial-gradient(circle at 20% 15%, rgba(99,102,241,0.85) 0%, transparent 48%), radial-gradient(circle at 82% 72%, rgba(236,72,153,0.68) 0%, transparent 50%), linear-gradient(155deg, #0f172a 0%, #312e81 48%, #581c87 100%)',
+    'radial-gradient(circle at 75% 18%, rgba(52,211,153,0.72) 0%, transparent 46%), radial-gradient(circle at 20% 80%, rgba(14,165,233,0.62) 0%, transparent 50%), linear-gradient(155deg, #022c22 0%, #065f46 50%, #0f172a 100%)',
+    'radial-gradient(circle at 50% 22%, rgba(251,146,60,0.85) 0%, transparent 48%), radial-gradient(circle at 18% 85%, rgba(225,29,72,0.68) 0%, transparent 52%), linear-gradient(165deg, #431407 0%, #9a3412 45%, #881337 100%)',
+    'radial-gradient(circle at 80% 14%, rgba(56,189,248,0.7) 0%, transparent 46%), radial-gradient(circle at 18% 68%, rgba(37,99,235,0.72) 0%, transparent 52%), linear-gradient(160deg, #082f49 0%, #0c4a6e 50%, #1e1b4b 100%)',
+    'radial-gradient(circle at 15% 25%, rgba(34,211,238,0.72) 0%, transparent 44%), radial-gradient(circle at 85% 75%, rgba(217,70,239,0.78) 0%, transparent 48%), linear-gradient(150deg, #020617 0%, #1e1b4b 50%, #3b0764 100%)',
+    'radial-gradient(circle at 50% 18%, rgba(244,114,182,0.72) 0%, transparent 45%), radial-gradient(circle at 80% 80%, rgba(168,85,247,0.7) 0%, transparent 50%), linear-gradient(165deg, #2e1065 0%, #701a75 55%, #4c0519 100%)',
+    'radial-gradient(circle at 30% 20%, rgba(250,204,21,0.58) 0%, transparent 46%), radial-gradient(circle at 75% 75%, rgba(217,119,6,0.62) 0%, transparent 50%), linear-gradient(160deg, #1c1917 0%, #451a03 52%, #0c0a09 100%)',
+    'radial-gradient(circle at 50% 0%, rgba(148,163,184,0.28) 0%, transparent 50%), linear-gradient(165deg, #09090b 0%, #18181b 55%, #020617 100%)'
   ];
 
   let state = {
-    mode: &#x27;ios&#x27;,
-    lang: &#x27;en&#x27;,
+    mode: 'ios',
+    lang: 'en',
     wp: 0,
     showClock: true,
     showSearch: true,
     dense: false,
     apps: [],
     showLabels: true,
+    iconKit: 'auto',
+    fontKit: 'system',
+    widgetStyle: 'digital',
+    showBattery: true,
+    showGreeting: true,
+    timeFormat: 'auto',
+    showSeconds: false,
     fxEnabled: true,
     rippleEnabled: true,
     iconSize: 54,
-    sortOrder: &#x27;az&#x27;,
+    sortOrder: 'az',
     hiddenApps: [],
     favorites: []
   };
 
   try {
-    const saved = JSON.parse(localStorage.getItem(&#x27;morphos_v2&#x27;) || &#x27;{}&#x27;);
+    const saved = JSON.parse(localStorage.getItem('morphos_v2') || '{}');
     state = { ...state, ...saved, apps: [] };
   } catch (e) {}
 
   function save() {
     try {
-      localStorage.setItem(&#x27;morphos_v2&#x27;, JSON.stringify({
+      localStorage.setItem('morphos_v2', JSON.stringify({
         mode: state.mode, lang: state.lang, wp: state.wp,
         showClock: state.showClock, showSearch: state.showSearch,
-        dense: state.dense, showLabels: state.showLabels, fxEnabled: state.fxEnabled, rippleEnabled: state.rippleEnabled, iconSize: state.iconSize, sortOrder: state.sortOrder, hiddenApps: state.hiddenApps, favorites: state.favorites
+        dense: state.dense, showLabels: state.showLabels, iconKit: state.iconKit, fontKit: state.fontKit, widgetStyle: state.widgetStyle, showBattery: state.showBattery, showGreeting: state.showGreeting, timeFormat: state.timeFormat, showSeconds: state.showSeconds, fxEnabled: state.fxEnabled, rippleEnabled: state.rippleEnabled, iconSize: state.iconSize, sortOrder: state.sortOrder, hiddenApps: state.hiddenApps, favorites: state.favorites
       }));
     } catch (e) {}
   }
 
   function showToast(msg) {
-    const el = document.getElementById(&#x27;toast&#x27;);
+    const el = document.getElementById('toast');
     el.textContent = msg;
-    el.classList.add(&#x27;show&#x27;);
+    el.classList.add('show');
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() =&gt; el.classList.remove(&#x27;show&#x27;), 1800);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
   }
 
   function loadInstalledApps() {
-    if (window.AndroidLauncher &amp;&amp; window.AndroidLauncher.getInstalledAppsJson) {
+    if (window.AndroidLauncher && window.AndroidLauncher.getInstalledAppsJson) {
       try {
         state.apps = JSON.parse(window.AndroidLauncher.getInstalledAppsJson());
       } catch (e) { state.apps = []; }
     } else {
       // Browser preview fallback
       state.apps = [
-        &#x27;Phone&#x27;,&#x27;Messages&#x27;,&#x27;Camera&#x27;,&#x27;Photos&#x27;,&#x27;WhatsApp&#x27;,&#x27;YouTube&#x27;,&#x27;Chrome&#x27;,&#x27;Maps&#x27;,
-        &#x27;Amazon&#x27;,&#x27;Flipkart&#x27;,&#x27;Paytm&#x27;,&#x27;BHIM&#x27;,&#x27;Airtel&#x27;,&#x27;Spotify&#x27;,&#x27;Calendar&#x27;,&#x27;Clock&#x27;,
-        &#x27;Notes&#x27;,&#x27;Files&#x27;,&#x27;Settings&#x27;,&#x27;Calculator&#x27;,&#x27;Drive&#x27;,&#x27;Gmail&#x27;,&#x27;Instagram&#x27;,&#x27;Telegram&#x27;
-      ].map((n, i) =&gt; ({
+        'Phone','Messages','Camera','Photos','WhatsApp','YouTube','Chrome','Maps',
+        'Amazon','Flipkart','Paytm','BHIM','Airtel','Spotify','Calendar','Clock',
+        'Notes','Files','Settings','Calculator','Drive','Gmail','Instagram','Telegram'
+      ].map((n, i) => ({
         label: n,
-        packageName: &#x27;demo.&#x27; + i,
+        packageName: 'demo.' + i,
         fallbackColor: `hsl(${(i * 37) % 360}, 65%, 45%)`
       }));
     }
-    if (!state.favorites.length &amp;&amp; state.apps.length) {
-      state.favorites = state.apps.slice(0, 4).map(a =&gt; a.packageName);
+    if (!state.favorites.length && state.apps.length) {
+      state.favorites = state.apps.slice(0, 4).map(a => a.packageName);
     }
   }
 
   function getBattery() {
     try {
-      if (window.AndroidLauncher &amp;&amp; window.AndroidLauncher.getBatteryPercent) {
-        return window.AndroidLauncher.getBatteryPercent() + &#x27;%&#x27;;
+      if (window.AndroidLauncher && window.AndroidLauncher.getBatteryPercent) {
+        return window.AndroidLauncher.getBatteryPercent() + '%';
       }
     } catch (e) {}
-    return &#x27;&#x27;;
+    return '';
   }
 
   function launchApp(pkg) {
-    if (window.AndroidLauncher &amp;&amp; window.AndroidLauncher.launchApp) {
+    if (window.AndroidLauncher && window.AndroidLauncher.launchApp) {
       window.AndroidLauncher.launchApp(pkg);
     } else {
-      showToast(&#x27;Opening &#x27; + (state.apps.find(a =&gt; a.packageName === pkg)?.label || pkg));
+      showToast('Opening ' + (state.apps.find(a => a.packageName === pkg)?.label || pkg));
     }
   }
 
   function appTileHtml(app, showStar = false) {
     const icon = app.icon
-      ? `&lt;img src=&quot;${app.icon}&quot; alt=&quot;&quot; loading=&quot;lazy&quot; /&gt;`
-      : `&lt;div style=&quot;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;background:${app.fallbackColor || &#x27;#4f46e5&#x27;}&quot;&gt;${(app.label || &#x27;?&#x27;)[0].toUpperCase()}&lt;/div&gt;`;
-    const pinned = showStar &amp;&amp; state.favorites.includes(app.packageName);
-    return `&lt;button class=&quot;app-tile&quot; data-pkg=&quot;${escapeAttr(app.packageName)}&quot; style=&quot;position:relative;&quot;&gt;
-      &lt;div class=&quot;app-icon-wrap&quot;&gt;${icon}&lt;/div&gt;
-      ${pinned ? &#x27;&lt;span style=&quot;position:absolute;top:-2px;right:8px;width:18px;height:18px;border-radius:50%;background:#6366f1;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:800;&quot;&gt;★&lt;/span&gt;&#x27; : &#x27;&#x27;}
-      &lt;span class=&quot;app-name&quot;&gt;${escapeHtml(app.label)}&lt;/span&gt;
-    &lt;/button&gt;`;
+      ? `<img src="${app.icon}" alt="" loading="lazy" />`
+      : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;background:${app.fallbackColor || '#4f46e5'}">${(app.label || '?')[0].toUpperCase()}</div>`;
+    const pinned = showStar && state.favorites.includes(app.packageName);
+    return `<button class="app-tile" data-pkg="${escapeAttr(app.packageName)}" style="position:relative;">
+      <div class="app-icon-wrap">${icon}</div>
+      ${pinned ? '<span style="position:absolute;top:-2px;right:8px;width:18px;height:18px;border-radius:50%;background:#6366f1;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:800;">★</span>' : ''}
+      <span class="app-name">${escapeHtml(app.label)}</span>
+    </button>`;
   }
 
   function escapeHtml(s) {
-    return String(s || &#x27;&#x27;).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g, m =&gt; ({&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;,&quot;&#x27;&quot;:&#x27;&amp;#39;&#x27;}[m]));
+    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   }
   function escapeAttr(s) { return escapeHtml(s); }
 
   let selectedPkg = null;
   function bindTiles(container, onTap, enableLongPress = false) {
-    container.querySelectorAll(&#x27;.app-tile&#x27;).forEach(btn =&gt; {
+    container.querySelectorAll('.app-tile').forEach(btn => {
       let timer = null, longPressed = false;
       const pkg = btn.dataset.pkg;
       if (enableLongPress) {
-        btn.addEventListener(&#x27;pointerdown&#x27;, () =&gt; {
+        btn.addEventListener('pointerdown', () => {
           longPressed = false;
-          timer = setTimeout(() =&gt; { longPressed = true; openAppMenu(pkg); }, 480);
+          timer = setTimeout(() => { longPressed = true; openAppMenu(pkg); }, 480);
         });
-        const cancel = () =&gt; clearTimeout(timer);
-        btn.addEventListener(&#x27;pointerup&#x27;, cancel);
-        btn.addEventListener(&#x27;pointermove&#x27;, cancel);
-        btn.addEventListener(&#x27;pointercancel&#x27;, cancel);
-        btn.addEventListener(&#x27;contextmenu&#x27;, e =&gt; { e.preventDefault(); openAppMenu(pkg); });
+        const cancel = () => clearTimeout(timer);
+        btn.addEventListener('pointerup', cancel);
+        btn.addEventListener('pointermove', cancel);
+        btn.addEventListener('pointercancel', cancel);
+        btn.addEventListener('contextmenu', e => { e.preventDefault(); openAppMenu(pkg); });
       }
-      btn.addEventListener(&#x27;click&#x27;, () =&gt; {
+      btn.addEventListener('click', () => {
         if (longPressed) return;
         onTap(pkg);
       });
@@ -949,136 +921,165 @@
 
   function formatClock() {
     const now = new Date();
-    const t = now.toLocaleTimeString([], { hour: &#x27;2-digit&#x27;, minute: &#x27;2-digit&#x27;, hour12: false });
-    const d = now.toLocaleDateString(undefined, { weekday: &#x27;short&#x27;, day: &#x27;numeric&#x27;, month: &#x27;short&#x27; });
+    const opts = { hour: '2-digit', minute: '2-digit' };
+    if (state.showSeconds) opts.second = '2-digit';
+    if (state.timeFormat === '12h') opts.hour12 = true;
+    else if (state.timeFormat === '24h') opts.hour12 = false;
+    const t = now.toLocaleTimeString(undefined, opts);
+    const d = now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
     return { t, d };
   }
 
   function updateClocks() {
     const { t, d } = formatClock();
-    const c = document.getElementById(&#x27;heroClock&#x27;);
-    const dt = document.getElementById(&#x27;heroDate&#x27;);
+    const c = document.getElementById('heroClock');
+    const dt = document.getElementById('heroDate');
     if (c) c.textContent = t;
     if (dt) dt.textContent = d;
+    const now = new Date();
+    const ah = document.getElementById('wAnalogH');
+    const am = document.getElementById('wAnalogM');
+    const as = document.getElementById('wAnalogS');
+    if (ah) ah.setAttribute('transform', `rotate(${(now.getHours()%12)*30 + now.getMinutes()*0.5} 28 28)`);
+    if (am) am.setAttribute('transform', `rotate(${now.getMinutes()*6 + now.getSeconds()*0.1} 28 28)`);
+    if (as) as.setAttribute('transform', `rotate(${now.getSeconds()*6} 28 28)`);
   }
 
   /* =========================================================
      MULTI-SCREEN RENDERING (Fits ANY Phone Screen!)
      ========================================================= */
   function renderScreens() {
-    const stage = document.getElementById(&#x27;stage&#x27;);
-    const pager = document.getElementById(&#x27;pager&#x27;);
-    const dotsEl = document.getElementById(&#x27;pageDots&#x27;);
-    const dockBar = document.getElementById(&#x27;dockBar&#x27;);
+    const stage = document.getElementById('stage');
+    const pager = document.getElementById('pager');
+    const dotsEl = document.getElementById('pageDots');
+    const dockBar = document.getElementById('dockBar');
     const tr = LANGS[state.lang] || LANGS.en;
 
-    stage.className = &#x27;mode-&#x27; + state.mode + (state.showLabels ? &#x27;&#x27; : &#x27; hide-labels&#x27;);
-    document.documentElement.style.setProperty(&#x27;--icon-size&#x27;, state.iconSize + &#x27;px&#x27;);
+    const iconCls = state.iconKit && state.iconKit !== 'auto' ? ' icon-' + state.iconKit : '';
+    const fontCls = ' font-' + (state.fontKit || 'system');
+    stage.className = 'mode-' + state.mode + iconCls + fontCls + (state.showLabels ? '' : ' hide-labels');
+    document.documentElement.style.setProperty('--icon-size', state.iconSize + 'px');
     stage.style.background = WALLPAPERS[state.wp] || WALLPAPERS[0];
 
     // Dock shows first 4 pinned favorites (or first 4 installed apps)
     const dockApps = state.favorites
-      .map(pkg =&gt; state.apps.find(a =&gt; a.packageName === pkg))
+      .map(pkg => state.apps.find(a => a.packageName === pkg))
       .filter(Boolean)
       .slice(0, 4);
-    if (dockApps.length &lt; 4) {
+    if (dockApps.length < 4) {
       for (const a of state.apps) {
-        if (!dockApps.some(d =&gt; d.packageName === a.packageName)) dockApps.push(a);
-        if (dockApps.length &gt;= 4) break;
+        if (!dockApps.some(d => d.packageName === a.packageName)) dockApps.push(a);
+        if (dockApps.length >= 4) break;
       }
     }
-    const dockPkgs = new Set(dockApps.map(a =&gt; a.packageName));
-    const visibleApps = state.apps.filter(a =&gt; !state.hiddenApps.includes(a.packageName));
-    const sortedApps = [...visibleApps].sort((a, b) =&gt; {
-      if (state.sortOrder === &#x27;za&#x27;) return b.label.localeCompare(a.label);
-      if (state.sortOrder === &#x27;fav&#x27;) {
+    const dockPkgs = new Set(dockApps.map(a => a.packageName));
+    const visibleApps = state.apps.filter(a => !state.hiddenApps.includes(a.packageName));
+    const sortedApps = [...visibleApps].sort((a, b) => {
+      if (state.sortOrder === 'za') return b.label.localeCompare(a.label);
+      if (state.sortOrder === 'fav') {
         const af = state.favorites.includes(a.packageName) ? 0 : 1;
         const bf = state.favorites.includes(b.packageName) ? 0 : 1;
         if (af !== bf) return af - bf;
       }
       return a.label.localeCompare(b.label);
     });
-    const gridApps = sortedApps.filter(a =&gt; !dockPkgs.has(a.packageName));
+    const gridApps = sortedApps.filter(a => !dockPkgs.has(a.packageName));
 
-    // Calculate how many apps fit cleanly per page based on mode &amp; screen height
+    // Calculate how many apps fit cleanly per page based on mode & screen height
     const h = window.innerHeight;
     let firstPageCap, otherPageCap;
-    if (state.mode === &#x27;windows&#x27;) {
+    if (state.mode === 'windows') {
       firstPageCap = state.showClock ? 6 : 8;
-      otherPageCap = h &gt; 760 ? 12 : 10;
-    } else if (state.mode === &#x27;nokia&#x27;) {
+      otherPageCap = h > 760 ? 12 : 10;
+    } else if (state.mode === 'nokia') {
       firstPageCap = state.showClock ? 9 : 12;
       otherPageCap = 12;
     } else {
       const cols = state.dense ? 5 : 4;
-      const rowsFirst = state.showClock ? (h &gt; 780 ? 4 : 3) : (h &gt; 780 ? 6 : 5);
-      const rowsOther = h &gt; 780 ? 6 : 5;
+      const rowsFirst = state.showClock ? (h > 780 ? 4 : 3) : (h > 780 ? 6 : 5);
+      const rowsOther = h > 780 ? 6 : 5;
       firstPageCap = cols * rowsFirst;
       otherPageCap = cols * rowsOther;
     }
 
     const pages = [];
     pages.push(gridApps.slice(0, firstPageCap));
-    for (let i = firstPageCap; i &lt; gridApps.length; i += otherPageCap) {
+    for (let i = firstPageCap; i < gridApps.length; i += otherPageCap) {
       pages.push(gridApps.slice(i, i + otherPageCap));
     }
 
     const { t, d } = formatClock();
     const bat = getBattery();
-    const gridClass = &#x27;app-grid&#x27; + (state.dense &amp;&amp; state.mode !== &#x27;windows&#x27; &amp;&amp; state.mode !== &#x27;nokia&#x27; ? &#x27; cols-5&#x27; : &#x27;&#x27;);
+    const gridClass = 'app-grid' + (state.dense && state.mode !== 'windows' && state.mode !== 'nokia' ? ' cols-5' : '');
 
-    pager.innerHTML = pages.map((items, idx) =&gt; {
-      let header = &#x27;&#x27;;
+    pager.innerHTML = pages.map((items, idx) => {
+      let header = '';
       if (idx === 0) {
         if (state.showClock) {
+          const dateLine = state.showGreeting ? `${d} • ${tr.greet}` : d;
+          const now = new Date();
+          const hDeg = (now.getHours() % 12) * 30 + now.getMinutes() * 0.5;
+          const mDeg = now.getMinutes() * 6;
+          const sDeg = now.getSeconds() * 6;
+          const analogSvg = `<svg viewBox="0 0 56 56" width="56" height="56" style="flex-shrink:0;">
+            <circle cx="28" cy="28" r="25" fill="rgba(15,23,42,0.5)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <line id="wAnalogH" x1="28" y1="28" x2="28" y2="16" stroke="#fff" stroke-width="2.6" stroke-linecap="round" transform="rotate(${hDeg} 28 28)"/>
+            <line id="wAnalogM" x1="28" y1="28" x2="28" y2="11" stroke="#fff" stroke-width="2" stroke-linecap="round" transform="rotate(${mDeg} 28 28)"/>
+            <line id="wAnalogS" x1="28" y1="31" x2="28" y2="9" stroke="#f97316" stroke-width="1.3" stroke-linecap="round" transform="rotate(${sDeg} 28 28)"/>
+            <circle cx="28" cy="28" r="2.2" fill="#f97316"/>
+          </svg>`;
+          const clockFontSize = state.widgetStyle === 'minimal' ? 'clamp(28px, 8vw, 36px)' : '';
           header += `
-            &lt;div class=&quot;hero-widget ${state.mode === &#x27;samsung&#x27; || state.mode === &#x27;nokia&#x27; ? &#x27;centered&#x27; : &#x27;&#x27;}&quot;&gt;
-              &lt;div&gt;
-                &lt;div class=&quot;hero-clock&quot; id=&quot;heroClock&quot;&gt;${t}&lt;/div&gt;
-                &lt;div class=&quot;hero-date&quot; id=&quot;heroDate&quot;&gt;${d} • ${tr.greet}&lt;/div&gt;
-              &lt;/div&gt;
-              &lt;button class=&quot;hero-chip&quot; id=&quot;openMenuChip&quot; type=&quot;button&quot;&gt;
-                ${bat ? `&lt;span&gt;${bat}&lt;/span&gt;` : &#x27;&#x27;}
-                &lt;span&gt;☰&lt;/span&gt;
-              &lt;/button&gt;
-            &lt;/div&gt;`;
+            <div class="hero-widget ${state.mode === 'samsung' || state.mode === 'nokia' ? 'centered' : ''}">
+              <div style="display:flex;align-items:center;gap:12px;">
+                ${state.widgetStyle === 'analog' ? analogSvg : ''}
+                <div>
+                  <div class="hero-clock" id="heroClock" style="${clockFontSize ? 'font-size:'+clockFontSize+';font-weight:700;' : ''}">${t}</div>
+                  <div class="hero-date" id="heroDate">${dateLine}</div>
+                </div>
+              </div>
+              <button class="hero-chip" id="openMenuChip" type="button">
+                ${(bat && state.showBattery) ? `<span>${bat}</span>` : ''}
+                <span>☰</span>
+              </button>
+            </div>`;
         }
         if (state.showSearch) {
           header += `
-            &lt;button class=&quot;quick-search&quot; id=&quot;heroSearchBtn&quot; type=&quot;button&quot;&gt;
-              &lt;span style=&quot;opacity:0.8;&quot;&gt;⌕&lt;/span&gt;
-              &lt;span&gt;${tr.search}&lt;/span&gt;
-            &lt;/button&gt;`;
+            <button class="quick-search" id="heroSearchBtn" type="button">
+              <span style="opacity:0.8;">⌕</span>
+              <span>${tr.search}</span>
+            </button>`;
         }
       }
-      return `&lt;section class=&quot;home-page&quot;&gt;
+      return `<section class="home-page">
         ${header}
-        &lt;div class=&quot;${gridClass}&quot;&gt;${items.map(a =&gt; appTileHtml(a)).join(&#x27;&#x27;)}&lt;/div&gt;
-      &lt;/section&gt;`;
-    }).join(&#x27;&#x27;);
+        <div class="${gridClass}">${items.map(a => appTileHtml(a)).join('')}</div>
+      </section>`;
+    }).join('');
 
-    // Wire page 1 chip &amp; search buttons
-    document.getElementById(&#x27;openMenuChip&#x27;)?.addEventListener(&#x27;click&#x27;, openSidebar);
-    document.getElementById(&#x27;heroSearchBtn&#x27;)?.addEventListener(&#x27;click&#x27;, openSearch);
+    // Wire page 1 chip & search buttons
+    document.getElementById('openMenuChip')?.addEventListener('click', openSidebar);
+    document.getElementById('heroSearchBtn')?.addEventListener('click', openSearch);
 
     // Dock bar
-    dockBar.innerHTML = dockApps.map(a =&gt; appTileHtml(a)).join(&#x27;&#x27;);
+    dockBar.innerHTML = dockApps.map(a => appTileHtml(a)).join('');
     bindTiles(pager, launchApp, true);
     bindTiles(dockBar, launchApp, true);
 
     // Page dots
-    dotsEl.innerHTML = pages.length &gt; 1
-      ? pages.map((_, i) =&gt; `&lt;button class=&quot;page-dot ${i === 0 ? &#x27;active&#x27; : &#x27;&#x27;}&quot; data-page=&quot;${i}&quot; aria-label=&quot;Page ${i + 1}&quot;&gt;&lt;/button&gt;`).join(&#x27;&#x27;)
-      : &#x27;&#x27;;
-    dotsEl.querySelectorAll(&#x27;.page-dot&#x27;).forEach(dot =&gt; {
-      dot.addEventListener(&#x27;click&#x27;, () =&gt; {
-        pager.scrollTo({ left: Number(dot.dataset.page) * pager.clientWidth, behavior: &#x27;smooth&#x27; });
+    dotsEl.innerHTML = pages.length > 1
+      ? pages.map((_, i) => `<button class="page-dot ${i === 0 ? 'active' : ''}" data-page="${i}" aria-label="Page ${i + 1}"></button>`).join('')
+      : '';
+    dotsEl.querySelectorAll('.page-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        pager.scrollTo({ left: Number(dot.dataset.page) * pager.clientWidth, behavior: 'smooth' });
       });
     });
 
-    pager.onscroll = () =&gt; {
+    pager.onscroll = () => {
       const idx = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth));
-      dotsEl.querySelectorAll(&#x27;.page-dot&#x27;).forEach((d, i) =&gt; d.classList.toggle(&#x27;active&#x27;, i === idx));
+      dotsEl.querySelectorAll('.page-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
     };
   }
 
@@ -1087,103 +1088,147 @@
      ========================================================= */
   function renderSidebar() {
     const tr = LANGS[state.lang] || LANGS.en;
-    document.getElementById(&#x27;sbAppCount&#x27;).textContent = `${state.apps.length} installed apps • ${state.mode.toUpperCase()}`;
-    document.getElementById(&#x27;lblInterface&#x27;).textContent = tr.iface;
-    document.getElementById(&#x27;lblQuick&#x27;).textContent = tr.quick;
-    document.getElementById(&#x27;lblLayout&#x27;).textContent = tr.layout;
-    document.getElementById(&#x27;lblWallpapers&#x27;).textContent = tr.wp;
-    document.getElementById(&#x27;lblLanguages&#x27;).textContent = tr.lang;
-    document.getElementById(&#x27;sbDefaultBtn&#x27;).textContent = tr.setHome;
+    document.getElementById('sbAppCount').textContent = `${state.apps.length} installed apps • ${state.mode.toUpperCase()}`;
+    document.getElementById('lblInterface').textContent = tr.iface;
+    document.getElementById('lblQuick').textContent = tr.quick;
+    document.getElementById('lblLayout').textContent = tr.layout;
+    document.getElementById('lblWallpapers').textContent = tr.wp;
+    document.getElementById('lblLanguages').textContent = tr.lang;
+    document.getElementById('sbDefaultBtn').textContent = tr.setHome;
 
-    const sbModes = document.getElementById(&#x27;sbModes&#x27;);
-    sbModes.innerHTML = MODES.map(m =&gt;
-      `&lt;button class=&quot;sb-btn ${m.id === state.mode ? &#x27;active&#x27; : &#x27;&#x27;}&quot; data-mode=&quot;${m.id}&quot;&gt;${m.name}&lt;/button&gt;`
-    ).join(&#x27;&#x27;);
-    sbModes.querySelectorAll(&#x27;button&#x27;).forEach(b =&gt; b.addEventListener(&#x27;click&#x27;, () =&gt; {
+    const sbModes = document.getElementById('sbModes');
+    sbModes.innerHTML = MODES.map(m =>
+      `<button class="sb-btn ${m.id === state.mode ? 'active' : ''}" data-mode="${m.id}">${m.name}</button>`
+    ).join('');
+    sbModes.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       state.mode = b.dataset.mode;
       save();
       renderAll();
-      const stg = document.getElementById(&#x27;stage&#x27;);
-      stg.classList.remove(&#x27;morph-flash&#x27;);
+      const stg = document.getElementById('stage');
+      stg.classList.remove('morph-flash');
       void stg.offsetWidth;
-      stg.classList.add(&#x27;morph-flash&#x27;);
-      const pg = document.getElementById(&#x27;pager&#x27;);
-      pg.classList.remove(&#x27;stagger-pop&#x27;);
+      stg.classList.add('morph-flash');
+      const pg = document.getElementById('pager');
+      pg.classList.remove('stagger-pop');
       void pg.offsetWidth;
-      pg.classList.add(&#x27;stagger-pop&#x27;);
-      setTimeout(() =&gt; pg.classList.remove(&#x27;stagger-pop&#x27;), 550);
+      pg.classList.add('stagger-pop');
+      setTimeout(() => pg.classList.remove('stagger-pop'), 550);
       showToast(`${b.textContent} mode`);
     }));
 
-    const sbWps = document.getElementById(&#x27;sbWallpapers&#x27;);
-    sbWps.innerHTML = WALLPAPERS.map((bg, i) =&gt;
-      `&lt;button class=&quot;wp-chip ${i === state.wp ? &#x27;active&#x27; : &#x27;&#x27;}&quot; data-wp=&quot;${i}&quot; style=&quot;background:${bg}&quot;&gt;&lt;/button&gt;`
-    ).join(&#x27;&#x27;);
-    sbWps.querySelectorAll(&#x27;button&#x27;).forEach(b =&gt; b.addEventListener(&#x27;click&#x27;, () =&gt; {
+    const sbWps = document.getElementById('sbWallpapers');
+    sbWps.innerHTML = WALLPAPERS.map((bg, i) =>
+      `<button class="wp-chip ${i === state.wp ? 'active' : ''}" data-wp="${i}" style="background:${bg}"></button>`
+    ).join('');
+    sbWps.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       state.wp = Number(b.dataset.wp);
       save();
       renderAll();
     }));
 
-    const sbLangs = document.getElementById(&#x27;sbLangs&#x27;);
-    sbLangs.innerHTML = Object.entries(LANGS).map(([k, v]) =&gt;
-      `&lt;button class=&quot;sb-btn ${k === state.lang ? &#x27;active&#x27; : &#x27;&#x27;}&quot; data-lang=&quot;${k}&quot;&gt;${v.name}&lt;/button&gt;`
-    ).join(&#x27;&#x27;);
-    sbLangs.querySelectorAll(&#x27;button&#x27;).forEach(b =&gt; b.addEventListener(&#x27;click&#x27;, () =&gt; {
+    const sbLangs = document.getElementById('sbLangs');
+    sbLangs.innerHTML = Object.entries(LANGS).map(([k, v]) =>
+      `<button class="sb-btn ${k === state.lang ? 'active' : ''}" data-lang="${k}">${v.name}</button>`
+    ).join('');
+    sbLangs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       state.lang = b.dataset.lang;
       save();
       renderAll();
     }));
 
-    document.getElementById(&#x27;tglClock&#x27;).classList.toggle(&#x27;on&#x27;, state.showClock);
-    document.getElementById(&#x27;tglSearch&#x27;).classList.toggle(&#x27;on&#x27;, state.showSearch);
-    document.getElementById(&#x27;tglDense&#x27;).classList.toggle(&#x27;on&#x27;, state.dense);
-    document.getElementById(&#x27;tglLabels&#x27;).classList.toggle(&#x27;on&#x27;, state.showLabels);
-    document.getElementById(&#x27;tglFx&#x27;).classList.toggle(&#x27;on&#x27;, state.fxEnabled);
-    document.getElementById(&#x27;tglRipple&#x27;).classList.toggle(&#x27;on&#x27;, state.rippleEnabled);
-    document.getElementById(&#x27;iconSizeSlider&#x27;).value = state.iconSize;
-    document.getElementById(&#x27;iconSizeVal&#x27;).textContent = state.iconSize + &#x27;px&#x27;;
-    document.getElementById(&#x27;sortAZ&#x27;).classList.toggle(&#x27;active&#x27;, state.sortOrder === &#x27;az&#x27;);
-    document.getElementById(&#x27;sortZA&#x27;).classList.toggle(&#x27;active&#x27;, state.sortOrder === &#x27;za&#x27;);
-    document.getElementById(&#x27;sortFav&#x27;).classList.toggle(&#x27;active&#x27;, state.sortOrder === &#x27;fav&#x27;);
+    document.getElementById('tglClock').classList.toggle('on', state.showClock);
+    document.getElementById('tglSearch').classList.toggle('on', state.showSearch);
+    const ICON_KITS = [
+      { id: 'auto', name: 'Auto' }, { id: 'squircle', name: 'Squircle' },
+      { id: 'circle', name: 'Circle' }, { id: 'teardrop', name: 'Teardrop' },
+      { id: 'hex', name: 'Hex' }, { id: 'mono', name: 'Mono' }
+    ];
+    const sbIconKits = document.getElementById('sbIconKits');
+    sbIconKits.innerHTML = ICON_KITS.map(k => `<button class="sb-btn ${state.iconKit === k.id ? 'active' : ''}" data-ikit="${k.id}">${k.name}</button>`).join('');
+    sbIconKits.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      state.iconKit = b.dataset.ikit; save(); renderAll(); showToast(`Icon kit: ${b.textContent}`);
+    }));
+
+    const FONT_KITS = [
+      { id: 'system', name: 'System' }, { id: 'rounded', name: 'Rounded' },
+      { id: 'serif', name: 'Serif' }, { id: 'mono', name: 'Mono' },
+      { id: 'bold', name: 'Bold' }
+    ];
+    const sbFontKits = document.getElementById('sbFontKits');
+    sbFontKits.innerHTML = FONT_KITS.map(k => `<button class="sb-btn ${state.fontKit === k.id ? 'active' : ''}" data-fkit="${k.id}">${k.name}</button>`).join('');
+    sbFontKits.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      state.fontKit = b.dataset.fkit; save(); renderAll(); showToast(`Font: ${b.textContent}`);
+    }));
+
+    const W_STYLES = [
+      { id: 'digital', name: 'Digital' }, { id: 'analog', name: 'Analog' }, { id: 'minimal', name: 'Minimal' }
+    ];
+    const sbWS = document.getElementById('sbWidgetStyle');
+    sbWS.innerHTML = W_STYLES.map(k => `<button class="sb-btn ${state.widgetStyle === k.id ? 'active' : ''}" data-ws="${k.id}">${k.name}</button>`).join('');
+    sbWS.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      state.widgetStyle = b.dataset.ws; save(); renderAll();
+    }));
+
+    const T_FMTS = [
+      { id: 'auto', name: 'Auto' }, { id: '12h', name: '12h AM/PM' }, { id: '24h', name: '24h' }
+    ];
+    const sbTF = document.getElementById('sbTimeFmt');
+    sbTF.innerHTML = T_FMTS.map(k => `<button class="sb-btn ${state.timeFormat === k.id ? 'active' : ''}" data-tf="${k.id}">${k.name}</button>`).join('');
+    sbTF.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      state.timeFormat = b.dataset.tf; save(); renderAll();
+    }));
+
+    document.getElementById('tglBattery').classList.toggle('on', state.showBattery);
+    document.getElementById('tglGreeting').classList.toggle('on', state.showGreeting);
+    document.getElementById('tglSeconds').classList.toggle('on', state.showSeconds);
+
+    document.getElementById('tglDense').classList.toggle('on', state.dense);
+    document.getElementById('tglLabels').classList.toggle('on', state.showLabels);
+    document.getElementById('tglFx').classList.toggle('on', state.fxEnabled);
+    document.getElementById('tglRipple').classList.toggle('on', state.rippleEnabled);
+    document.getElementById('iconSizeSlider').value = state.iconSize;
+    document.getElementById('iconSizeVal').textContent = state.iconSize + 'px';
+    document.getElementById('sortAZ').classList.toggle('active', state.sortOrder === 'az');
+    document.getElementById('sortZA').classList.toggle('active', state.sortOrder === 'za');
+    document.getElementById('sortFav').classList.toggle('active', state.sortOrder === 'fav');
   }
 
   function openSidebar() {
-    document.getElementById(&#x27;sidebar&#x27;).classList.add(&#x27;open&#x27;);
-    document.getElementById(&#x27;sidebarBackdrop&#x27;).classList.add(&#x27;open&#x27;);
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('sidebarBackdrop').classList.add('open');
   }
   function closeSidebar() {
-    document.getElementById(&#x27;sidebar&#x27;).classList.remove(&#x27;open&#x27;);
-    document.getElementById(&#x27;sidebarBackdrop&#x27;).classList.remove(&#x27;open&#x27;);
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarBackdrop').classList.remove('open');
   }
 
   function openSearch() {
     closeSidebar();
-    document.getElementById(&#x27;searchOverlay&#x27;).classList.add(&#x27;open&#x27;);
-    const inp = document.getElementById(&#x27;searchInput&#x27;);
+    document.getElementById('searchOverlay').classList.add('open');
+    const inp = document.getElementById('searchInput');
     inp.placeholder = (LANGS[state.lang] || LANGS.en).search;
-    inp.value = &#x27;&#x27;;
-    renderSearchResults(&#x27;&#x27;);
-    setTimeout(() =&gt; inp.focus(), 120);
+    inp.value = '';
+    renderSearchResults('');
+    setTimeout(() => inp.focus(), 120);
   }
   function renderSearchResults(q) {
     const query = q.trim().toLowerCase();
-    const list = state.apps.filter(a =&gt; !query || a.label.toLowerCase().includes(query));
-    const el = document.getElementById(&#x27;searchResults&#x27;);
-    el.innerHTML = list.map(a =&gt; appTileHtml(a)).join(&#x27;&#x27;);
-    bindTiles(el, pkg =&gt; { closeOverlays(); launchApp(pkg); });
+    const list = state.apps.filter(a => !query || a.label.toLowerCase().includes(query));
+    const el = document.getElementById('searchResults');
+    el.innerHTML = list.map(a => appTileHtml(a)).join('');
+    bindTiles(el, pkg => { closeOverlays(); launchApp(pkg); });
   }
 
   function openFavorites() {
     closeSidebar();
-    document.getElementById(&#x27;favOverlay&#x27;).classList.add(&#x27;open&#x27;);
+    document.getElementById('favOverlay').classList.add('open');
     renderFavPicker();
   }
   function renderFavPicker() {
-    const el = document.getElementById(&#x27;favPickerGrid&#x27;);
-    el.innerHTML = state.apps.map(a =&gt; appTileHtml(a, true)).join(&#x27;&#x27;);
-    bindTiles(el, pkg =&gt; {
-      if (state.favorites.includes(pkg)) state.favorites = state.favorites.filter(x =&gt; x !== pkg);
+    const el = document.getElementById('favPickerGrid');
+    el.innerHTML = state.apps.map(a => appTileHtml(a, true)).join('');
+    bindTiles(el, pkg => {
+      if (state.favorites.includes(pkg)) state.favorites = state.favorites.filter(x => x !== pkg);
       else state.favorites.unshift(pkg);
       save();
       renderFavPicker();
@@ -1193,40 +1238,40 @@
 
   function openAppMenu(pkg) {
     selectedPkg = pkg;
-    const app = state.apps.find(a =&gt; a.packageName === pkg);
+    const app = state.apps.find(a => a.packageName === pkg);
     if (!app) return;
-    document.getElementById(&#x27;appMenuTitle&#x27;).textContent = app.label;
-    document.getElementById(&#x27;amFavBtn&#x27;).textContent = state.favorites.includes(pkg) ? &#x27;★ Remove from Favorites&#x27; : &#x27;☆ Pin to Favorites / Dock&#x27;;
-    document.getElementById(&#x27;amHideBtn&#x27;).textContent = state.hiddenApps.includes(pkg) ? &#x27;Show on Home Screen&#x27; : &#x27;Hide from Home Screen&#x27;;
-    document.getElementById(&#x27;appMenuOverlay&#x27;).classList.add(&#x27;open&#x27;);
+    document.getElementById('appMenuTitle').textContent = app.label;
+    document.getElementById('amFavBtn').textContent = state.favorites.includes(pkg) ? '★ Remove from Favorites' : '☆ Pin to Favorites / Dock';
+    document.getElementById('amHideBtn').textContent = state.hiddenApps.includes(pkg) ? 'Show on Home Screen' : 'Hide from Home Screen';
+    document.getElementById('appMenuOverlay').classList.add('open');
   }
 
   function openHiddenManager() {
     closeSidebar();
-    document.getElementById(&#x27;hiddenOverlay&#x27;).classList.add(&#x27;open&#x27;);
+    document.getElementById('hiddenOverlay').classList.add('open');
     renderHiddenManager();
   }
   function renderHiddenManager() {
-    const el = document.getElementById(&#x27;hiddenGrid&#x27;);
-    const list = state.apps.filter(a =&gt; state.hiddenApps.includes(a.packageName));
+    const el = document.getElementById('hiddenGrid');
+    const list = state.apps.filter(a => state.hiddenApps.includes(a.packageName));
     if (!list.length) {
-      el.innerHTML = &#x27;&lt;div style=&quot;grid-column:1/-1;text-align:center;color:#94a3b8;padding:30px 10px;font-size:13px;&quot;&gt;No hidden apps. Long-press any app icon on Home to hide it.&lt;/div&gt;&#x27;;
+      el.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:30px 10px;font-size:13px;">No hidden apps. Long-press any app icon on Home to hide it.</div>';
       return;
     }
-    el.innerHTML = list.map(a =&gt; appTileHtml(a)).join(&#x27;&#x27;);
-    bindTiles(el, pkg =&gt; {
-      state.hiddenApps = state.hiddenApps.filter(x =&gt; x !== pkg);
+    el.innerHTML = list.map(a => appTileHtml(a)).join('');
+    bindTiles(el, pkg => {
+      state.hiddenApps = state.hiddenApps.filter(x => x !== pkg);
       save(); renderHiddenManager(); renderScreens();
-      showToast(&#x27;App restored to Home&#x27;);
+      showToast('App restored to Home');
     });
   }
 
   function closeOverlays() {
     closeSidebar();
-    document.getElementById(&#x27;searchOverlay&#x27;).classList.remove(&#x27;open&#x27;);
-    document.getElementById(&#x27;favOverlay&#x27;).classList.remove(&#x27;open&#x27;);
-    document.getElementById(&#x27;appMenuOverlay&#x27;).classList.remove(&#x27;open&#x27;);
-    document.getElementById(&#x27;hiddenOverlay&#x27;).classList.remove(&#x27;open&#x27;);
+    document.getElementById('searchOverlay').classList.remove('open');
+    document.getElementById('favOverlay').classList.remove('open');
+    document.getElementById('appMenuOverlay').classList.remove('open');
+    document.getElementById('hiddenOverlay').classList.remove('open');
   }
 
   function renderAll() {
@@ -1234,119 +1279,122 @@
     renderScreens();
   }
 
-  // Android hardware Back &amp; Home hooks
-  window.handleAndroidBack = () =&gt; closeOverlays();
-  window.handleAndroidHome = () =&gt; {
+  // Android hardware Back & Home hooks
+  window.handleAndroidBack = () => closeOverlays();
+  window.handleAndroidHome = () => {
     closeOverlays();
-    document.getElementById(&#x27;pager&#x27;)?.scrollTo({ left: 0, behavior: &#x27;smooth&#x27; });
+    document.getElementById('pager')?.scrollTo({ left: 0, behavior: 'smooth' });
   };
 
   // Wire global buttons
-  document.getElementById(&#x27;edgeHandle&#x27;).addEventListener(&#x27;click&#x27;, openSidebar);
-  document.getElementById(&#x27;sidebarBackdrop&#x27;).addEventListener(&#x27;click&#x27;, closeSidebar);
-  document.getElementById(&#x27;closeSidebarBtn&#x27;).addEventListener(&#x27;click&#x27;, closeSidebar);
-  document.getElementById(&#x27;sbFavBtn&#x27;).addEventListener(&#x27;click&#x27;, openFavorites);
-  document.getElementById(&#x27;sbSearchBtn&#x27;).addEventListener(&#x27;click&#x27;, openSearch);
-  document.getElementById(&#x27;sbSysWpBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
-    if (window.AndroidLauncher &amp;&amp; window.AndroidLauncher.openWallpaperPicker) {
+  document.getElementById('edgeHandle').addEventListener('click', openSidebar);
+  document.getElementById('sidebarBackdrop').addEventListener('click', closeSidebar);
+  document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
+  document.getElementById('sbFavBtn').addEventListener('click', openFavorites);
+  document.getElementById('sbSearchBtn').addEventListener('click', openSearch);
+  document.getElementById('sbSysWpBtn').addEventListener('click', () => {
+    if (window.AndroidLauncher && window.AndroidLauncher.openWallpaperPicker) {
       window.AndroidLauncher.openWallpaperPicker();
-    } else showToast(&#x27;System wallpaper picker opens on Android&#x27;);
+    } else showToast('System wallpaper picker opens on Android');
   });
-  document.getElementById(&#x27;sbDefaultBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
-    if (window.AndroidLauncher &amp;&amp; window.AndroidLauncher.openHomeSettings) {
+  document.getElementById('sbDefaultBtn').addEventListener('click', () => {
+    if (window.AndroidLauncher && window.AndroidLauncher.openHomeSettings) {
       window.AndroidLauncher.openHomeSettings();
-    } else showToast(&#x27;Default Home settings opens on Android&#x27;);
+    } else showToast('Default Home settings opens on Android');
   });
 
-  document.getElementById(&#x27;tglClock&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { state.showClock = !state.showClock; save(); renderAll(); });
-  document.getElementById(&#x27;tglSearch&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { state.showSearch = !state.showSearch; save(); renderAll(); });
-  document.getElementById(&#x27;tglDense&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { state.dense = !state.dense; save(); renderAll(); });
+  document.getElementById('tglClock').addEventListener('click', () => { state.showClock = !state.showClock; save(); renderAll(); });
+  document.getElementById('tglSearch').addEventListener('click', () => { state.showSearch = !state.showSearch; save(); renderAll(); });
+  document.getElementById('tglDense').addEventListener('click', () => { state.dense = !state.dense; save(); renderAll(); });
 
-  document.getElementById(&#x27;closeSearchBtn&#x27;).addEventListener(&#x27;click&#x27;, closeOverlays);
-  document.getElementById(&#x27;closeFavBtn&#x27;).addEventListener(&#x27;click&#x27;, closeOverlays);
-  document.getElementById(&#x27;searchInput&#x27;).addEventListener(&#x27;input&#x27;, e =&gt; renderSearchResults(e.target.value));
+  document.getElementById('closeSearchBtn').addEventListener('click', closeOverlays);
+  document.getElementById('closeFavBtn').addEventListener('click', closeOverlays);
+  document.getElementById('searchInput').addEventListener('input', e => renderSearchResults(e.target.value));
 
-  document.getElementById(&#x27;sbHiddenBtn&#x27;).addEventListener(&#x27;click&#x27;, openHiddenManager);
-  document.getElementById(&#x27;sbSysSetBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
-    if (window.AndroidLauncher &amp;&amp; window.AndroidLauncher.openSystemSettings) window.AndroidLauncher.openSystemSettings();
-    else showToast(&#x27;System settings opens on Android&#x27;);
+  document.getElementById('sbHiddenBtn').addEventListener('click', openHiddenManager);
+  document.getElementById('sbSysSetBtn').addEventListener('click', () => {
+    if (window.AndroidLauncher && window.AndroidLauncher.openSystemSettings) window.AndroidLauncher.openSystemSettings();
+    else showToast('System settings opens on Android');
   });
-  document.getElementById(&#x27;tglLabels&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { state.showLabels = !state.showLabels; save(); renderAll(); });
-  document.getElementById(&#x27;iconSizeSlider&#x27;).addEventListener(&#x27;input&#x27;, e =&gt; {
+  document.getElementById('tglBattery').addEventListener('click', () => { state.showBattery = !state.showBattery; save(); renderAll(); });
+  document.getElementById('tglGreeting').addEventListener('click', () => { state.showGreeting = !state.showGreeting; save(); renderAll(); });
+  document.getElementById('tglSeconds').addEventListener('click', () => { state.showSeconds = !state.showSeconds; save(); renderAll(); });
+  document.getElementById('tglLabels').addEventListener('click', () => { state.showLabels = !state.showLabels; save(); renderAll(); });
+  document.getElementById('iconSizeSlider').addEventListener('input', e => {
     state.iconSize = Number(e.target.value);
-    document.getElementById(&#x27;iconSizeVal&#x27;).textContent = state.iconSize + &#x27;px&#x27;;
-    document.documentElement.style.setProperty(&#x27;--icon-size&#x27;, state.iconSize + &#x27;px&#x27;);
+    document.getElementById('iconSizeVal').textContent = state.iconSize + 'px';
+    document.documentElement.style.setProperty('--icon-size', state.iconSize + 'px');
     save();
   });
-  document.getElementById(&#x27;sortAZ&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { state.sortOrder = &#x27;az&#x27;; save(); renderAll(); });
-  document.getElementById(&#x27;sortZA&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { state.sortOrder = &#x27;za&#x27;; save(); renderAll(); });
-  document.getElementById(&#x27;sortFav&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { state.sortOrder = &#x27;fav&#x27;; save(); renderAll(); });
+  document.getElementById('sortAZ').addEventListener('click', () => { state.sortOrder = 'az'; save(); renderAll(); });
+  document.getElementById('sortZA').addEventListener('click', () => { state.sortOrder = 'za'; save(); renderAll(); });
+  document.getElementById('sortFav').addEventListener('click', () => { state.sortOrder = 'fav'; save(); renderAll(); });
 
-  document.getElementById(&#x27;closeAppMenuBtn&#x27;).addEventListener(&#x27;click&#x27;, closeOverlays);
-  document.getElementById(&#x27;closeHiddenBtn&#x27;).addEventListener(&#x27;click&#x27;, closeOverlays);
-  document.getElementById(&#x27;amOpenBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { const p = selectedPkg; closeOverlays(); if (p) launchApp(p); });
-  document.getElementById(&#x27;amFavBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+  document.getElementById('closeAppMenuBtn').addEventListener('click', closeOverlays);
+  document.getElementById('closeHiddenBtn').addEventListener('click', closeOverlays);
+  document.getElementById('amOpenBtn').addEventListener('click', () => { const p = selectedPkg; closeOverlays(); if (p) launchApp(p); });
+  document.getElementById('amFavBtn').addEventListener('click', () => {
     if (!selectedPkg) return;
-    if (state.favorites.includes(selectedPkg)) state.favorites = state.favorites.filter(x =&gt; x !== selectedPkg);
+    if (state.favorites.includes(selectedPkg)) state.favorites = state.favorites.filter(x => x !== selectedPkg);
     else state.favorites.unshift(selectedPkg);
     save(); closeOverlays(); renderAll();
   });
-  document.getElementById(&#x27;amHideBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+  document.getElementById('amHideBtn').addEventListener('click', () => {
     if (!selectedPkg) return;
-    if (state.hiddenApps.includes(selectedPkg)) state.hiddenApps = state.hiddenApps.filter(x =&gt; x !== selectedPkg);
+    if (state.hiddenApps.includes(selectedPkg)) state.hiddenApps = state.hiddenApps.filter(x => x !== selectedPkg);
     else state.hiddenApps.push(selectedPkg);
-    save(); closeOverlays(); renderAll(); showToast(&#x27;Updated hidden apps&#x27;);
+    save(); closeOverlays(); renderAll(); showToast('Updated hidden apps');
   });
-  document.getElementById(&#x27;amInfoBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
-    if (window.AndroidLauncher &amp;&amp; window.AndroidLauncher.openAppInfo &amp;&amp; selectedPkg) window.AndroidLauncher.openAppInfo(selectedPkg);
-    else showToast(&#x27;App Info opens on Android&#x27;);
+  document.getElementById('amInfoBtn').addEventListener('click', () => {
+    if (window.AndroidLauncher && window.AndroidLauncher.openAppInfo && selectedPkg) window.AndroidLauncher.openAppInfo(selectedPkg);
+    else showToast('App Info opens on Android');
     closeOverlays();
   });
-  document.getElementById(&#x27;amUninstallBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
-    if (window.AndroidLauncher &amp;&amp; window.AndroidLauncher.uninstallApp &amp;&amp; selectedPkg) window.AndroidLauncher.uninstallApp(selectedPkg);
-    else showToast(&#x27;Uninstall prompt opens on Android&#x27;);
+  document.getElementById('amUninstallBtn').addEventListener('click', () => {
+    if (window.AndroidLauncher && window.AndroidLauncher.uninstallApp && selectedPkg) window.AndroidLauncher.uninstallApp(selectedPkg);
+    else showToast('Uninstall prompt opens on Android');
     closeOverlays();
   });
 
-  window.addEventListener(&#x27;resize&#x27;, () =&gt; renderScreens());
+  window.addEventListener('resize', () => renderScreens());
 
   /* =========================================================
      MESMERIZING LIVE PARTICLE CANVAS + TOUCH RIPPLES + ZEN MODE
      ========================================================= */
-  document.getElementById(&#x27;tglFx&#x27;)?.addEventListener(&#x27;click&#x27;, () =&gt; {
+  document.getElementById('tglFx')?.addEventListener('click', () => {
     state.fxEnabled = !state.fxEnabled; save(); renderSidebar();
   });
-  document.getElementById(&#x27;tglRipple&#x27;)?.addEventListener(&#x27;click&#x27;, () =&gt; {
+  document.getElementById('tglRipple')?.addEventListener('click', () => {
     state.rippleEnabled = !state.rippleEnabled; save(); renderSidebar();
   });
 
   // Touch glow ripple on every tap
-  document.addEventListener(&#x27;pointerdown&#x27;, e =&gt; {
-    if (!state.rippleEnabled || state.mode === &#x27;nokia&#x27;) return;
-    const r = document.createElement(&#x27;span&#x27;);
-    r.className = &#x27;touch-ripple&#x27;;
-    r.style.left = e.clientX + &#x27;px&#x27;;
-    r.style.top = e.clientY + &#x27;px&#x27;;
+  document.addEventListener('pointerdown', e => {
+    if (!state.rippleEnabled || state.mode === 'nokia') return;
+    const r = document.createElement('span');
+    r.className = 'touch-ripple';
+    r.style.left = e.clientX + 'px';
+    r.style.top = e.clientY + 'px';
     document.body.appendChild(r);
-    setTimeout(() =&gt; r.remove(), 540);
+    setTimeout(() => r.remove(), 540);
   }, { passive: true });
 
   // Double-tap empty space on stage for Zen Wallpaper Mode
   let lastTap = 0;
-  document.getElementById(&#x27;stage&#x27;).addEventListener(&#x27;click&#x27;, e =&gt; {
-    if (e.target.closest(&#x27;button, input, .hero-chip, .quick-search, .dock-bar, #sidebar&#x27;)) return;
+  document.getElementById('stage').addEventListener('click', e => {
+    if (e.target.closest('button, input, .hero-chip, .quick-search, .dock-bar, #sidebar')) return;
     const now = Date.now();
-    if (now - lastTap &lt; 300) {
-      const stg = document.getElementById(&#x27;stage&#x27;);
-      const zen = stg.classList.toggle(&#x27;zen-mode&#x27;);
-      showToast(zen ? &#x27;Zen Mode (double-tap to restore)&#x27; : &#x27;Home restored&#x27;);
+    if (now - lastTap < 300) {
+      const stg = document.getElementById('stage');
+      const zen = stg.classList.toggle('zen-mode');
+      showToast(zen ? 'Zen Mode (double-tap to restore)' : 'Home restored');
     }
     lastTap = now;
   });
 
   // Interactive Live Aurora Particle Engine
-  const canvas = document.getElementById(&#x27;fxCanvas&#x27;);
-  const ctx = canvas.getContext(&#x27;2d&#x27;);
+  const canvas = document.getElementById('fxCanvas');
+  const ctx = canvas.getContext('2d');
   let particles = [];
   let pointer = { x: -999, y: -999, active: false };
   let scrollParallax = 0;
@@ -1355,7 +1403,7 @@
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
     const count = Math.min(46, Math.max(24, Math.floor(window.innerWidth / 10)));
-    particles = Array.from({ length: count }, (_, i) =&gt; ({
+    particles = Array.from({ length: count }, (_, i) => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
       vx: (Math.random() - 0.5) * 0.42,
@@ -1367,15 +1415,15 @@
     }));
   }
 
-  window.addEventListener(&#x27;resize&#x27;, resizeFx);
-  document.addEventListener(&#x27;pointermove&#x27;, e =&gt; {
+  window.addEventListener('resize', resizeFx);
+  document.addEventListener('pointermove', e => {
     pointer.x = e.clientX;
     pointer.y = e.clientY;
     pointer.active = true;
   }, { passive: true });
-  document.addEventListener(&#x27;pointerup&#x27;, () =&gt; { pointer.active = false; }, { passive: true });
+  document.addEventListener('pointerup', () => { pointer.active = false; }, { passive: true });
 
-  document.getElementById(&#x27;pager&#x27;).addEventListener(&#x27;scroll&#x27;, e =&gt; {
+  document.getElementById('pager').addEventListener('scroll', e => {
     scrollParallax = e.target.scrollLeft * 0.12;
   }, { passive: true });
 
@@ -1383,27 +1431,27 @@
   function animateFx() {
     requestAnimationFrame(animateFx);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (!state.fxEnabled || state.mode === &#x27;nokia&#x27;) return;
+    if (!state.fxEnabled || state.mode === 'nokia') return;
 
     tick += 0.016;
-    const isNothing = state.mode === &#x27;nothing&#x27;;
-    const isWindows = state.mode === &#x27;windows&#x27;;
+    const isNothing = state.mode === 'nothing';
+    const isWindows = state.mode === 'windows';
 
-    for (let i = 0; i &lt; particles.length; i++) {
+    for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
       p.x += p.vx;
       p.y += p.vy;
-      if (p.x &lt; 0) p.x = canvas.width;
-      if (p.x &gt; canvas.width) p.x = 0;
-      if (p.y &lt; 0) p.y = canvas.height;
-      if (p.y &gt; canvas.height) p.y = 0;
+      if (p.x < 0) p.x = canvas.width;
+      if (p.x > canvas.width) p.x = 0;
+      if (p.y < 0) p.y = canvas.height;
+      if (p.y > canvas.height) p.y = 0;
 
       // Subtle magnetic drift toward touch
       if (pointer.active) {
         const dx = pointer.x - p.x;
         const dy = pointer.y - p.y;
         const d = Math.hypot(dx, dy);
-        if (d &lt; 130 &amp;&amp; d &gt; 1) {
+        if (d < 130 && d > 1) {
           p.x += (dx / d) * 0.85;
           p.y += (dy / d) * 0.85;
         }
@@ -1428,11 +1476,11 @@
       }
 
       // Delicate constellation links between nearby particles
-      for (let j = i + 1; j &lt; particles.length; j++) {
+      for (let j = i + 1; j < particles.length; j++) {
         const q = particles[j];
         const qx = (q.x - scrollParallax % canvas.width + canvas.width) % canvas.width;
         const dist = Math.hypot(drawX - qx, p.y - q.y);
-        if (dist &lt; 78) {
+        if (dist < 78) {
           ctx.beginPath();
           ctx.moveTo(drawX, p.y);
           ctx.lineTo(qx, q.y);
@@ -1452,11 +1500,8 @@
   // Init
   loadInstalledApps();
   renderAll();
-  setInterval(updateClocks, 15000);
+  setInterval(updateClocks, 1000);
 })();
-&lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;"></iframe>
-  </div>
+</script>
 </body>
 </html>
