@@ -150,6 +150,26 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun uninstallApp(pkgName: String) {
+            try {
+                val i = Intent(Intent.ACTION_DELETE).apply {
+                    data = Uri.fromParts("package", pkgName, null)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                startActivity(i)
+            } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun openSystemSettings() {
+            try {
+                startActivity(Intent(Settings.ACTION_SETTINGS).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                })
+            } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
         fun openWallpaperPicker() {
             try {
                 startActivity(Intent(Intent.ACTION_SET_WALLPAPER).apply {
