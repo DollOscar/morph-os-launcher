@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MORPH OS Launcher</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Tamil', sans-serif;
+      color: #fff; background: #050816;
+    }
+    .screen {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      background-size: cover; background-position: center;
+      padding: env(safe-area-inset-top, 28px) 14px env(safe-area-inset-bottom, 16px);
+      transition: background 0.35s ease;
+    }
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 700; padding: 4px 6px 10px;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.45);
+    }
+    .pill-btn {
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15,23,42,0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #fff; border-radius: 999px;
+      padding: 6px 11px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .pill-btn.active { background: #6366f1; border-color: #a5b4fc; }
+    .os-strip {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .os-strip::-webkit-scrollbar { display: none; }
+    .widget-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;
+    }
+    .widget-card {
+      border-radius: 22px; padding: 12px 14px;
+      background: rgba(15,23,42,0.48); border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.3);
+    }
+    .apps-scroll {
+      flex: 1; overflow-y: auto; scrollbar-width: none; padding-bottom: 72px;
+    }
+    .apps-scroll::-webkit-scrollbar { display: none; }
+    .app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; }
+    .app-item {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      background: none; border: none; color: inherit; cursor: pointer; padding: 2px;
+    }
+    .app-item:active { transform: scale(0.9); }
+    .app-icon {
+      width: 56px; height: 56px; object-fit: cover;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+    }
+    .ios .app-icon { border-radius: 15px; }
+    .android .app-icon { border-radius: 50%; }
+    .samsung .app-icon { border-radius: 20px; }
+    .nothing .app-icon { border-radius: 50%; filter: grayscale(1) contrast(1.2); border: 1.5px solid rgba(255,255,255,0.4); }
+    .windows .app-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .windows .app-item {
+      flex-direction: row; align-items: flex-end; justify-content: space-between;
+      padding: 12px; height: 84px; text-align: left;
+      background: rgba(0,164,239,0.88);
+    }
+    .windows .app-item:nth-child(3n) { background: rgba(0,163,0,0.88); }
+    .windows .app-item:nth-child(3n+2) { background: rgba(159,0,167,0.88); }
+    .windows .app-item:nth-child(5n) { background: rgba(218,83,44,0.88); }
+    .windows .app-icon { width: 38px; height: 38px; border-radius: 8px; box-shadow: none; }
+    .nokia { background: #8ea677 !important; color: #162312 !important; }
+    .nokia .widget-card { background: rgba(22,35,18,0.12); border-color: rgba(22,35,18,0.35); color: #162312; }
+    .nokia .app-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .nokia .app-item { border: 1px solid rgba(22,35,18,0.35); padding: 8px 4px; border-radius: 4px; }
+    .nokia .app-icon { width: 36px; height: 36px; filter: grayscale(1) contrast(1.3); border-radius: 4px; box-shadow: none; }
+    .app-label {
+      font-size: 11px; font-weight: 600; max-width: 78px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.55);
+    }
+    .nokia .app-label { text-shadow: none; }
+    .dock {
+      position: fixed; left: 14px; right: 14px; bottom: max(12px, env(safe-area-inset-bottom));
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 26px;
+      background: rgba(15,23,42,0.72); border: 1px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    }
+    .fab {
+      position: fixed; right: 14px; bottom: 86px; width: 52px; height: 52px;
+      border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.38);
+      background: linear-gradient(135deg,#6366f1,#ec4899); color: #fff;
+      font-size: 20px; font-weight: 800; box-shadow: 0 10px 26px rgba(0,0,0,0.55);
+      display: flex; align-items: center; justify-content: center; z-index: 20;
+    }
+    .modal {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.75); backdrop-filter: blur(8px);
+      display: none; align-items: flex-end; justify-content: center; z-index: 40; padding: 14px;
+    }
+    .modal.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 440px; max-height: 75vh; overflow-y: auto;
+      background: #0f172a; border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 28px; padding: 16px; color: #fff;
+    }
+    .wp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .wp-chip { height: 54px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; }
+    .wp-chip.active { border-color: #fff; }
+    .search-input {
+      width: 100%; padding: 9px 14px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18); background: rgba(15,23,42,0.58);
+      color: #fff; font-size: 13px; margin-bottom: 10px; outline: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="screen" class="screen ios">
+    <div class="top-bar">
+      <span id="statusTime">09:41</span>
+      <span id="modeBadge">MORPH OS • iPhone</span>
+      <span id="batteryText">86%</span>
+    </div>
+
+    <div class="os-strip" id="osStrip"></div>
+
+    <div class="widget-row">
+      <div class="widget-card">
+        <div id="bigClock" style="font-size:30px;font-weight:800;line-height:1;">09:41</div>
+        <div id="bigDate" style="font-size:11px;opacity:.85;margin-top:4px;">Thu, 17 Dec</div>
+      </div>
+      <div class="widget-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div id="greetText" style="font-size:12px;font-weight:700;">Hello! India</div>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <button class="pill-btn" style="padding:4px 8px;font-size:10px;" onclick="openModal('wpModal')">Wallpaper</button>
+          <button class="pill-btn" style="padding:4px 8px;font-size:10px;" onclick="openModal('langModal')">Lang</button>
+        </div>
+      </div>
+    </div>
+
+    <input id="searchBox" class="search-input" type="search" placeholder="Search apps..." />
+
+    <div class="apps-scroll">
+      <div id="appGrid" class="app-grid"></div>
+    </div>
+
+    <button class="fab" onclick="openModal('favModal')" title="Favorite Apps">★</button>
+
+    <div class="dock">
+      <button class="pill-btn active" id="setDefaultBtn" onclick="setAsDefaultHome()">Set Default Home</button>
+      <button class="pill-btn" onclick="openModal('wpModal')">Themes</button>
+      <button class="pill-btn" onclick="openModal('langModal')">A/అ</button>
+      <button class="pill-btn" onclick="openModal('favModal')">★</button>
+    </div>
+  </div>
+
+  <!-- Favorites Floating App Manager -->
+  <div id="favModal" class="modal" onclick="if(event.target===this)closeModals()">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>Floating Favorite Apps Manager</strong>
+        <button class="pill-btn" onclick="closeModals()">Close</button>
+      </div>
+      <div id="favGrid" class="app-grid"></div>
+    </div>
+  </div>
+
+  <!-- Wallpaper Picker -->
+  <div id="wpModal" class="modal" onclick="if(event.target===this)closeModals()">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Free Wallpapers</strong>
+        <button class="pill-btn" onclick="closeModals()">Close</button>
+      </div>
+      <div id="wpGrid" class="wp-grid"></div>
+      <button class="pill-btn" style="width:100%;margin-top:12px;" onclick="if(window.AndroidLauncher){window.AndroidLauncher.openWallpaperPicker();}">Open System Wallpaper Picker</button>
+    </div>
+  </div>
+
+  <!-- Indian Languages -->
+  <div id="langModal" class="modal" onclick="if(event.target===this)closeModals()">
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>Indian Languages</strong>
+        <button class="pill-btn" onclick="closeModals()">Close</button>
+      </div>
+      <div id="langList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+    </div>
+  </div>
+
+<script>
+const LANGS = {
+  en: { label: 'English', greet: 'Hello! India', search: 'Search apps...', setHome: 'Set Default Home' },
+  te: { label: 'తెలుగు', greet: 'నమస్కారం!', search: 'యాప్స్ వెతకండి...', setHome: 'డిఫాల్ట్ హోమ్‌గా సెట్ చేయి' },
+  hi: { label: 'हिन्दी', greet: 'नमस्ते!', search: 'ऐप्स खोजें...', setHome: 'डिफ़ॉल्ट होम सेट करें' },
+  ta: { label: 'தமிழ்', greet: 'வணக்கம்!', search: 'ஆப்ஸ் தேடு...', setHome: 'இயல்புநிலை ஹோம்' },
+  kn: { label: 'ಕನ್ನಡ', greet: 'ನಮಸ್ಕಾರ!', search: 'ಆಪ್‌ ಹುಡುಕಿ...', setHome: 'ಡಿಫಾಲ್ಟ್ ಹೋಮ್' },
+  ml: { label: 'മലയാളം', greet: 'നമസ്കാരം!', search: 'ആപ്പുകൾ തിരയുക...', setHome: 'ഡിഫോൾട്ട് ഹോം' },
+  bn: { label: 'বাংলা', greet: 'নমস্কার!', search: 'অ্যাপ খুঁজুন...', setHome: 'ডিফল্ট হোম' },
+  mr: { label: 'मराठी', greet: 'नमस्कार!', search: 'अ‍ॅप्स शोधा...', setHome: 'डीफॉल्ट होम' },
+  gu: { label: 'ગુજરાતી', greet: 'નમસ્તે!', search: 'એપ્સ શોધો...', setHome: 'ડિફોલ્ટ હોમ' }
+};
+
+const MODES = [
+  { id: 'ios', name: 'iPhone' },
+  { id: 'android', name: 'Android' },
+  { id: 'windows', name: 'Windows' },
+  { id: 'samsung', name: 'One UI' },
+  { id: 'nothing', name: 'Nothing' },
+  { id: 'nokia', name: 'Classic' }
+];
+
+const WPS = [
+  'linear-gradient(155deg,#0f172a 0%,#312e81 48%,#831843 100%)',
+  'linear-gradient(155deg,#022c22 0%,#065f46 50%,#0f172a 100%)',
+  'linear-gradient(165deg,#431407 0%,#9a3412 48%,#881337 100%)',
+  'linear-gradient(160deg,#082f49 0%,#0c4a6e 50%,#1e1b4b 100%)',
+  'linear-gradient(150deg,#020617 0%,#1e1b4b 50%,#3b0764 100%)',
+  'linear-gradient(165deg,#2e1065 0%,#701a75 55%,#4c0519 100%)',
+  'linear-gradient(160deg,#1c1917 0%,#451a03 52%,#0c0a09 100%)',
+  'linear-gradient(165deg,#09090b 0%,#18181b 55%,#020617 100%)'
+];
+
+let state = {
+  mode: 'ios',
+  lang: 'en',
+  wp: 0,
+  apps: [],
+  favorites: []
+};
+
+try {
+  const s = JSON.parse(localStorage.getItem('morphos_launcher_v1') || '{}');
+  state = { ...state, ...s };
+} catch (e) {}
+
+function save() {
+  try {
+    localStorage.setItem('morphos_launcher_v1', JSON.stringify({
+      mode: state.mode, lang: state.lang, wp: state.wp, favorites: state.favorites
+    }));
+  } catch (e) {}
+}
+
+function loadApps() {
+  if (window.AndroidLauncher && window.AndroidLauncher.getInstalledAppsJson) {
+    try {
+      state.apps = JSON.parse(window.AndroidLauncher.getInstalledAppsJson());
+    } catch (e) {
+      state.apps = [];
+    }
+    try {
+      document.getElementById('batteryText').textContent = window.AndroidLauncher.getBatteryPercent() + '%';
+    } catch (e) {}
+  } else {
+    state.apps = [
+      { label: 'Phone', packageName: 'demo.phone', emoji: '📞' },
+      { label: 'Messages', packageName: 'demo.msg', emoji: '💬' },
+      { label: 'Camera', packageName: 'demo.cam', emoji: '📷' },
+      { label: 'WhatsApp', packageName: 'demo.wa', emoji: '🟢' },
+      { label: 'YouTube', packageName: 'demo.yt', emoji: '▶️' },
+      { label: 'Chrome', packageName: 'demo.chr', emoji: '🌐' },
+      { label: 'Maps', packageName: 'demo.map', emoji: '🗺️' },
+      { label: 'Settings', packageName: 'demo.set', emoji: '⚙️' }
+    ];
+  }
+}
+
+function launch(pkg) {
+  if (window.AndroidLauncher && window.AndroidLauncher.launchApp) {
+    window.AndroidLauncher.launchApp(pkg);
+  }
+}
+
+function toggleFav(pkg) {
+  if (state.favorites.includes(pkg)) state.favorites = state.favorites.filter(x => x !== pkg);
+  else state.favorites.push(pkg);
+  save(); renderFavs();
+}
+
+function setAsDefaultHome() {
+  if (window.AndroidLauncher && window.AndroidLauncher.openHomeSettings) {
+    window.AndroidLauncher.openHomeSettings();
+  }
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
+
+window.handleAndroidBack = () => closeModals();
+window.handleAndroidHome = () => { closeModals(); document.getElementById('searchBox').value = ''; renderApps(); };
+
+function updateClock() {
+  const n = new Date();
+  const t = n.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  document.getElementById('statusTime').textContent = t;
+  document.getElementById('bigClock').textContent = t;
+  document.getElementById('bigDate').textContent = n.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+function renderApps() {
+  const q = document.getElementById('searchBox').value.trim().toLowerCase();
+  const list = state.apps.filter(a => !q || a.label.toLowerCase().includes(q));
+  document.getElementById('appGrid').innerHTML = list.map(a => `
+    <button class="app-item" onclick="launch('${a.packageName}')" oncontextmenu="toggleFav('${a.packageName}');return false;">
+      ${a.icon ? `<img class="app-icon" src="${a.icon}" alt="" />` : `<div class="app-icon" style="background:rgba(255,255,255,0.18);">${a.emoji || '📱'}</div>`}
+      <span class="app-label">${a.label}</span>
+    </button>
+  `).join('');
+}
+
+function renderFavs() {
+  const favs = state.apps.filter(a => state.favorites.includes(a.packageName));
+  const pool = favs.length ? favs : state.apps.slice(0, 8);
+  document.getElementById('favGrid').innerHTML = pool.map(a => `
+    <button class="app-item" onclick="launch('${a.packageName}')">
+      ${a.icon ? `<img class="app-icon" src="${a.icon}" alt="" />` : `<div class="app-icon" style="background:rgba(255,255,255,0.18);">${a.emoji || '📱'}</div>`}
+      <span class="app-label">${a.label}</span>
+    </button>
+  `).join('');
+}
+
+function renderAll() {
+  const scr = document.getElementById('screen');
+  scr.className = 'screen ' + state.mode;
+  scr.style.background = WPS[state.wp] || WPS[0];
+  const m = MODES.find(x => x.id === state.mode) || MODES[0];
+  const tr = LANGS[state.lang] || LANGS.en;
+  document.getElementById('modeBadge').textContent = 'MORPH OS • ' + m.name;
+  document.getElementById('greetText').textContent = tr.greet;
+  document.getElementById('searchBox').placeholder = tr.search;
+  document.getElementById('setDefaultBtn').textContent = tr.setHome;
+
+  document.getElementById('osStrip').innerHTML = MODES.map(x =>
+    `<button class="pill-btn ${x.id === state.mode ? 'active' : ''}" onclick="state.mode='${x.id}';save();renderAll();">${x.name}</button>`
+  ).join('');
+
+  document.getElementById('wpGrid').innerHTML = WPS.map((bg, i) =>
+    `<button class="wp-chip ${i === state.wp ? 'active' : ''}" style="background:${bg}" onclick="state.wp=${i};save();renderAll();"></button>`
+  ).join('');
+
+  document.getElementById('langList').innerHTML = Object.entries(LANGS).map(([k, v]) =>
+    `<button class="pill-btn ${k === state.lang ? 'active' : ''}" onclick="state.lang='${k}';save();renderAll();closeModals();">${v.label}</button>`
+  ).join('');
+
+  renderApps();
+  renderFavs();
+}
+
+document.getElementById('searchBox').addEventListener('input', renderApps);
+loadApps();
+updateClock();
+setInterval(updateClock, 1000);
+renderAll();
+</script>
+</body>
+</html>
