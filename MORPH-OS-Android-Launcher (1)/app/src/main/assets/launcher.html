@@ -2,361 +2,1461 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MORPH OS Launcher</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MORPH OS — Mobile View Preview</title>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-    html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Tamil', sans-serif;
-      color: #fff; background: #050816;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 18px 12px;
+      background: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: #f8fafc;
     }
-    .screen {
-      position: fixed; inset: 0; display: flex; flex-direction: column;
-      background-size: cover; background-position: center;
-      padding: env(safe-area-inset-top, 28px) 14px env(safe-area-inset-bottom, 16px);
-      transition: background 0.35s ease;
+    .top-note {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-size: 13px;
+      color: #cbd5e1;
     }
-    .top-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 12px; font-weight: 700; padding: 4px 6px 10px;
-      text-shadow: 0 1px 6px rgba(0,0,0,0.45);
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.25);
+      border: 1px solid rgba(165, 180, 252, 0.4);
+      color: #e0e7ff;
+      font-weight: 700;
+      font-size: 12px;
     }
-    .pill-btn {
-      border: 1px solid rgba(255,255,255,0.22);
-      background: rgba(15,23,42,0.58);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: #fff; border-radius: 999px;
-      padding: 6px 11px; font-size: 11px; font-weight: 700; cursor: pointer;
+    .phone-frame {
+      position: relative;
+      width: 368px;
+      max-width: 100%;
+      height: 750px;
+      max-height: calc(100vh - 76px);
+      border-radius: 46px;
+      border: 10px solid #1e293b;
+      background: #020617;
+      box-shadow: 0 32px 80px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.16) inset;
+      overflow: hidden;
     }
-    .pill-btn.active { background: #6366f1; border-color: #a5b4fc; }
-    .os-strip {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px;
-      scrollbar-width: none;
+    .notch {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 108px;
+      height: 24px;
+      border-radius: 999px;
+      background: #000;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
     }
-    .os-strip::-webkit-scrollbar { display: none; }
-    .widget-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;
+    .notch::after {
+      content: '';
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #1e293b;
     }
-    .widget-card {
-      border-radius: 22px; padding: 12px 14px;
-      background: rgba(15,23,42,0.48); border: 1px solid rgba(255,255,255,0.18);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 10px 26px rgba(0,0,0,0.3);
-    }
-    .apps-scroll {
-      flex: 1; overflow-y: auto; scrollbar-width: none; padding-bottom: 72px;
-    }
-    .apps-scroll::-webkit-scrollbar { display: none; }
-    .app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; }
-    .app-item {
-      display: flex; flex-direction: column; align-items: center; gap: 5px;
-      background: none; border: none; color: inherit; cursor: pointer; padding: 2px;
-    }
-    .app-item:active { transform: scale(0.9); }
-    .app-icon {
-      width: 56px; height: 56px; object-fit: cover;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 24px; box-shadow: 0 8px 18px rgba(0,0,0,0.35);
-    }
-    .ios .app-icon { border-radius: 15px; }
-    .android .app-icon { border-radius: 50%; }
-    .samsung .app-icon { border-radius: 20px; }
-    .nothing .app-icon { border-radius: 50%; filter: grayscale(1) contrast(1.2); border: 1.5px solid rgba(255,255,255,0.4); }
-    .windows .app-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .windows .app-item {
-      flex-direction: row; align-items: flex-end; justify-content: space-between;
-      padding: 12px; height: 84px; text-align: left;
-      background: rgba(0,164,239,0.88);
-    }
-    .windows .app-item:nth-child(3n) { background: rgba(0,163,0,0.88); }
-    .windows .app-item:nth-child(3n+2) { background: rgba(159,0,167,0.88); }
-    .windows .app-item:nth-child(5n) { background: rgba(218,83,44,0.88); }
-    .windows .app-icon { width: 38px; height: 38px; border-radius: 8px; box-shadow: none; }
-    .nokia { background: #8ea677 !important; color: #162312 !important; }
-    .nokia .widget-card { background: rgba(22,35,18,0.12); border-color: rgba(22,35,18,0.35); color: #162312; }
-    .nokia .app-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .nokia .app-item { border: 1px solid rgba(22,35,18,0.35); padding: 8px 4px; border-radius: 4px; }
-    .nokia .app-icon { width: 36px; height: 36px; filter: grayscale(1) contrast(1.3); border-radius: 4px; box-shadow: none; }
-    .app-label {
-      font-size: 11px; font-weight: 600; max-width: 78px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.55);
-    }
-    .nokia .app-label { text-shadow: none; }
-    .dock {
-      position: fixed; left: 14px; right: 14px; bottom: max(12px, env(safe-area-inset-bottom));
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 10px; border-radius: 26px;
-      background: rgba(15,23,42,0.72); border: 1px solid rgba(255,255,255,0.2);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    }
-    .fab {
-      position: fixed; right: 14px; bottom: 86px; width: 52px; height: 52px;
-      border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.38);
-      background: linear-gradient(135deg,#6366f1,#ec4899); color: #fff;
-      font-size: 20px; font-weight: 800; box-shadow: 0 10px 26px rgba(0,0,0,0.55);
-      display: flex; align-items: center; justify-content: center; z-index: 20;
-    }
-    .modal {
-      position: fixed; inset: 0; background: rgba(2,6,23,0.75); backdrop-filter: blur(8px);
-      display: none; align-items: flex-end; justify-content: center; z-index: 40; padding: 14px;
-    }
-    .modal.open { display: flex; }
-    .sheet {
-      width: 100%; max-width: 440px; max-height: 75vh; overflow-y: auto;
-      background: #0f172a; border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 28px; padding: 16px; color: #fff;
-    }
-    .wp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
-    .wp-chip { height: 54px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; }
-    .wp-chip.active { border-color: #fff; }
-    .search-input {
-      width: 100%; padding: 9px 14px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.18); background: rgba(15,23,42,0.58);
-      color: #fff; font-size: 13px; margin-bottom: 10px; outline: none;
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
     }
   </style>
 </head>
 <body>
-  <div id="screen" class="screen ios">
-    <div class="top-bar">
-      <span id="statusTime">09:41</span>
-      <span id="modeBadge">MORPH OS • iPhone</span>
-      <span id="batteryText">86%</span>
-    </div>
-
-    <div class="os-strip" id="osStrip"></div>
-
-    <div class="widget-row">
-      <div class="widget-card">
-        <div id="bigClock" style="font-size:30px;font-weight:800;line-height:1;">09:41</div>
-        <div id="bigDate" style="font-size:11px;opacity:.85;margin-top:4px;">Thu, 17 Dec</div>
-      </div>
-      <div class="widget-card" style="display:flex;flex-direction:column;justify-content:space-between;">
-        <div id="greetText" style="font-size:12px;font-weight:700;">Hello! India</div>
-        <div style="display:flex;gap:6px;margin-top:6px;">
-          <button class="pill-btn" style="padding:4px 8px;font-size:10px;" onclick="openModal('wpModal')">Wallpaper</button>
-          <button class="pill-btn" style="padding:4px 8px;font-size:10px;" onclick="openModal('langModal')">Lang</button>
-        </div>
-      </div>
-    </div>
-
-    <input id="searchBox" class="search-input" type="search" placeholder="Search apps..." />
-
-    <div class="apps-scroll">
-      <div id="appGrid" class="app-grid"></div>
-    </div>
-
-    <button class="fab" onclick="openModal('favModal')" title="Favorite Apps">★</button>
-
-    <div class="dock">
-      <button class="pill-btn active" id="setDefaultBtn" onclick="setAsDefaultHome()">Set Default Home</button>
-      <button class="pill-btn" onclick="openModal('wpModal')">Themes</button>
-      <button class="pill-btn" onclick="openModal('langModal')">A/అ</button>
-      <button class="pill-btn" onclick="openModal('favModal')">★</button>
-    </div>
+  <div class="top-note">
+    <span class="badge">MORPH OS • Mobile View</span>
+    <span>Tap the <strong>right-edge handle</strong> (or <strong>☰</strong>) for Sidebar • Swipe left/right for multi-screens • Double-tap empty space for Zen Mode</span>
   </div>
-
-  <!-- Favorites Floating App Manager -->
-  <div id="favModal" class="modal" onclick="if(event.target===this)closeModals()">
-    <div class="sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong>Floating Favorite Apps Manager</strong>
-        <button class="pill-btn" onclick="closeModals()">Close</button>
-      </div>
-      <div id="favGrid" class="app-grid"></div>
-    </div>
-  </div>
-
-  <!-- Wallpaper Picker -->
-  <div id="wpModal" class="modal" onclick="if(event.target===this)closeModals()">
-    <div class="sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>Free Wallpapers</strong>
-        <button class="pill-btn" onclick="closeModals()">Close</button>
-      </div>
-      <div id="wpGrid" class="wp-grid"></div>
-      <button class="pill-btn" style="width:100%;margin-top:12px;" onclick="if(window.AndroidLauncher){window.AndroidLauncher.openWallpaperPicker();}">Open System Wallpaper Picker</button>
-    </div>
-  </div>
-
-  <!-- Indian Languages -->
-  <div id="langModal" class="modal" onclick="if(event.target===this)closeModals()">
-    <div class="sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong>Indian Languages</strong>
-        <button class="pill-btn" onclick="closeModals()">Close</button>
-      </div>
-      <div id="langList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
-    </div>
-  </div>
-
-<script>
-const LANGS = {
-  en: { label: 'English', greet: 'Hello! India', search: 'Search apps...', setHome: 'Set Default Home' },
-  te: { label: 'తెలుగు', greet: 'నమస్కారం!', search: 'యాప్స్ వెతకండి...', setHome: 'డిఫాల్ట్ హోమ్‌గా సెట్ చేయి' },
-  hi: { label: 'हिन्दी', greet: 'नमस्ते!', search: 'ऐप्स खोजें...', setHome: 'डिफ़ॉल्ट होम सेट करें' },
-  ta: { label: 'தமிழ்', greet: 'வணக்கம்!', search: 'ஆப்ஸ் தேடு...', setHome: 'இயல்புநிலை ஹோம்' },
-  kn: { label: 'ಕನ್ನಡ', greet: 'ನಮಸ್ಕಾರ!', search: 'ಆಪ್‌ ಹುಡುಕಿ...', setHome: 'ಡಿಫಾಲ್ಟ್ ಹೋಮ್' },
-  ml: { label: 'മലയാളം', greet: 'നമസ്കാരം!', search: 'ആപ്പുകൾ തിരയുക...', setHome: 'ഡിഫോൾട്ട് ഹോം' },
-  bn: { label: 'বাংলা', greet: 'নমস্কার!', search: 'অ্যাপ খুঁজুন...', setHome: 'ডিফল্ট হোম' },
-  mr: { label: 'मराठी', greet: 'नमस्कार!', search: 'अ‍ॅप्स शोधा...', setHome: 'डीफॉल्ट होम' },
-  gu: { label: 'ગુજરાતી', greet: 'નમસ્તે!', search: 'એપ્સ શોધો...', setHome: 'ડિફોલ્ટ હોમ' }
-};
-
-const MODES = [
-  { id: 'ios', name: 'iPhone' },
-  { id: 'android', name: 'Android' },
-  { id: 'windows', name: 'Windows' },
-  { id: 'samsung', name: 'One UI' },
-  { id: 'nothing', name: 'Nothing' },
-  { id: 'nokia', name: 'Classic' }
-];
-
-const WPS = [
-  'linear-gradient(155deg,#0f172a 0%,#312e81 48%,#831843 100%)',
-  'linear-gradient(155deg,#022c22 0%,#065f46 50%,#0f172a 100%)',
-  'linear-gradient(165deg,#431407 0%,#9a3412 48%,#881337 100%)',
-  'linear-gradient(160deg,#082f49 0%,#0c4a6e 50%,#1e1b4b 100%)',
-  'linear-gradient(150deg,#020617 0%,#1e1b4b 50%,#3b0764 100%)',
-  'linear-gradient(165deg,#2e1065 0%,#701a75 55%,#4c0519 100%)',
-  'linear-gradient(160deg,#1c1917 0%,#451a03 52%,#0c0a09 100%)',
-  'linear-gradient(165deg,#09090b 0%,#18181b 55%,#020617 100%)'
-];
-
-let state = {
-  mode: 'ios',
-  lang: 'en',
-  wp: 0,
-  apps: [],
-  favorites: []
-};
-
-try {
-  const s = JSON.parse(localStorage.getItem('morphos_launcher_v1') || '{}');
-  state = { ...state, ...s };
-} catch (e) {}
-
-function save() {
-  try {
-    localStorage.setItem('morphos_launcher_v1', JSON.stringify({
-      mode: state.mode, lang: state.lang, wp: state.wp, favorites: state.favorites
-    }));
-  } catch (e) {}
-}
-
-function loadApps() {
-  if (window.AndroidLauncher && window.AndroidLauncher.getInstalledAppsJson) {
-    try {
-      state.apps = JSON.parse(window.AndroidLauncher.getInstalledAppsJson());
-    } catch (e) {
-      state.apps = [];
+  <div class="phone-frame">
+    <div class="notch"></div>
+    <iframe title="MORPH OS Launcher Mobile Preview" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot; /&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover&quot; /&gt;
+  &lt;title&gt;MORPH OS Launcher&lt;/title&gt;
+  &lt;style&gt;
+    :root {
+      --icon-size: clamp(50px, 14vw, 60px);
+      --icon-radius: 15px;
+      --gap-y: clamp(14px, 2.2vh, 22px);
+      --text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+      --accent: #6366f1;
     }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, &#x27;SF Pro Display&#x27;, &#x27;Segoe UI&#x27;, Roboto, &#x27;Noto Sans Telugu&#x27;, &#x27;Noto Sans Devanagari&#x27;, &#x27;Noto Sans Tamil&#x27;, sans-serif;
+      background: #050816;
+      color: #fff;
+    }
+
+    /* Fullscreen Edge-to-Edge Wallpaper Stage */
+    #stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      /* Generous safe padding below Android&#x27;s REAL status bar &amp; above nav buttons */
+      padding-top: max(36px, calc(env(safe-area-inset-top, 24px) + 14px));
+      padding-bottom: max(56px, calc(env(safe-area-inset-bottom, 16px) + 14px));
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    /* Subtle dark scrim so icons/text stay readable on any wallpaper */
+    #stage::before {
+      content: &#x27;&#x27;;
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.34) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    #stage.mode-nokia::before { display: none; }
+
+    /* Mesmerizing Live FX Canvas &amp; Portal Morph */
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    @keyframes morphPortal {
+      0% { opacity: 0.85; transform: scale(0.92); filter: brightness(1.35) blur(1px); }
+      100% { opacity: 1; transform: scale(1); filter: brightness(1) blur(0); }
+    }
+    .morph-flash { animation: morphPortal 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes iconPopIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.86); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .stagger-pop .app-tile {
+      animation: iconPopIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    @keyframes rippleExpand {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 0.7; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+    }
+    .touch-ripple {
+      position: fixed;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.48) 0%, rgba(99,102,241,0.28) 45%, transparent 72%);
+      pointer-events: none;
+      z-index: 999;
+      animation: rippleExpand 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(99,102,241,0.0), 0 10px 26px rgba(0,0,0,0.35); }
+      50% { box-shadow: 0 0 22px 2px rgba(129,140,248,0.45), 0 10px 26px rgba(0,0,0,0.35); }
+    }
+    .hero-chip { animation: glowPulse 3.6s ease-in-out infinite; }
+
+    /* Zen Mode (Double-tap home screen) */
+    #stage.zen-mode .home-page .app-grid,
+    #stage.zen-mode .home-page .quick-search,
+    #stage.zen-mode .dock-bar,
+    #stage.zen-mode #pageDots {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.95);
+      transition: all 0.35s ease;
+    }
+    #stage .home-page .app-grid,
+    #stage .home-page .quick-search,
+    #stage .dock-bar,
+    #stage #pageDots {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    /* Horizontal Multi-Screen Pager */
+    #pager {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    #pager::-webkit-scrollbar { display: none; }
+
+    .home-page {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      padding: 6px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Clean Hero Clock / Widget Area on Page 1 */
+    .hero-widget {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 6px 16px;
+      text-shadow: var(--text-shadow);
+    }
+    .hero-widget.centered {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 18px 8px 22px;
+    }
+    .hero-clock {
+      font-size: clamp(46px, 13vw, 62px);
+      font-weight: 200;
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-date {
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0.92;
+      margin-top: 6px;
+    }
+    .hero-chip {
+      padding: 8px 12px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    /* Subtle iOS/Pixel Quick Search Pill */
+    .quick-search {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: rgba(255,255,255,0.88);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    /* App Grid */
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--gap-y) 8px;
+      align-content: start;
+      width: 100%;
+    }
+    .app-grid.cols-5 {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px 4px;
+    }
+
+    .app-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: inherit;
+      padding: 2px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .app-tile:active { transform: scale(0.88); }
+
+    .app-icon-wrap {
+      width: var(--icon-size);
+      height: var(--icon-size);
+      border-radius: var(--icon-radius);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.14);
+      box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      flex-shrink: 0;
+    }
+    .app-icon-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .app-name {
+      font-size: 11px;
+      font-weight: 500;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: var(--text-shadow);
+      line-height: 1.2;
+      padding: 0 2px;
+    }
+
+    /* Mode-specific authentic polish */
+    .mode-ios { --icon-radius: 26%; }
+    .mode-ios .hero-clock { font-weight: 600; }
+
+    .mode-android { --icon-radius: 50%; }
+    .mode-android .hero-clock { font-weight: 700; }
+
+    .mode-samsung { --icon-radius: 34%; }
+    .mode-samsung .home-page:first-child .app-grid { margin-top: auto; }
+
+    .mode-nothing {
+      --icon-radius: 50%;
+      background: #09090b !important;
+      color: #f4f4f5 !important;
+    }
+    .mode-nothing .app-icon-wrap {
+      filter: grayscale(1) contrast(1.15) brightness(0.95);
+      border: 1px solid rgba(255,255,255,0.22);
+      box-shadow: none;
+    }
+    .mode-nothing .hero-clock { font-family: &#x27;Courier New&#x27;, monospace; font-weight: 700; }
+    .mode-nothing .hero-chip { background: #18181b; border-color: #27272a; }
+    .mode-nothing .page-dot.active { background: #ef4444; }
+
+    .mode-windows {
+      background: #06090f !important;
+      --icon-radius: 6px;
+    }
+    .mode-windows .app-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .mode-windows .app-tile {
+      flex-direction: row-reverse;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: clamp(72px, 10.5vh, 88px);
+      padding: 10px 12px;
+      border-radius: 2px;
+      background: rgba(0, 164, 239, 0.9);
+      text-align: left;
+    }
+    .mode-windows .app-tile:nth-child(5n+2) { background: rgba(0, 163, 0, 0.9); }
+    .mode-windows .app-tile:nth-child(5n+3) { background: rgba(159, 0, 167, 0.88); }
+    .mode-windows .app-tile:nth-child(5n+4) { background: rgba(218, 83, 44, 0.9); }
+    .mode-windows .app-tile:nth-child(5n)   { background: rgba(0, 171, 169, 0.9); }
+    .mode-windows .app-icon-wrap { width: 42px; height: 42px; box-shadow: none; background: rgba(255,255,255,0.16); }
+    .mode-windows .app-name { font-size: 13px; font-weight: 600; text-shadow: none; white-space: normal; line-height: 1.1; max-height: 2.2em; }
+
+    .mode-nokia {
+      background: linear-gradient(180deg, #98b082 0%, #839b6d 100%) !important;
+      color: #162412 !important;
+      --text-shadow: none;
+      --icon-radius: 4px;
+    }
+    .mode-nokia .app-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mode-nokia .app-tile {
+      border: 1.5px solid rgba(22,36,18,0.42);
+      border-radius: 6px;
+      padding: 8px 4px;
+      background: rgba(22,36,18,0.06);
+    }
+    .mode-nokia .app-icon-wrap {
+      width: 38px; height: 38px;
+      filter: grayscale(1) contrast(1.25);
+      box-shadow: none;
+      background: rgba(22,36,18,0.08);
+    }
+    .mode-nokia .hero-chip { background: rgba(22,36,18,0.14); border-color: rgba(22,36,18,0.35); color: #162412; }
+    .mode-nokia .quick-search { background: rgba(22,36,18,0.12); border-color: rgba(22,36,18,0.35); color: #162412; }
+    .mode-nokia .dock-bar { background: rgba(22,36,18,0.15); border-color: rgba(22,36,18,0.35); }
+    .mode-nokia .page-dot { background: rgba(22,36,18,0.3); }
+    .mode-nokia .page-dot.active { background: #162412; }
+
+    /* Page Indicator Dots */
+    #pageDots {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 0 8px;
+    }
+    .page-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.42);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .page-dot.active {
+      width: 18px;
+      background: #ffffff;
+    }
+
+    /* Premium Bottom Dock (Real Apps Only — Zero Clutter!) */
+    .dock-bar {
+      position: relative;
+      z-index: 2;
+      margin: 0 12px 4px;
+      padding: 10px 12px;
+      border-radius: 28px;
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 8px;
+      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.55);
+    }
+    .dock-bar .app-icon-wrap {
+      width: clamp(48px, 13.2vw, 56px);
+      height: clamp(48px, 13.2vw, 56px);
+    }
+    .dock-bar .app-name { display: none; }
+    .hide-labels .app-name { display: none; }
+
+    /* Subtle Edge Sidebar Handle (Always reachable, never blocks apps!) */
+    #edgeHandle {
+      position: fixed;
+      right: 0;
+      top: 42%;
+      transform: translateY(-50%);
+      z-index: 30;
+      width: 10px;
+      height: 64px;
+      border-radius: 10px 0 0 10px;
+      background: rgba(255,255,255,0.52);
+      box-shadow: -2px 0 12px rgba(0,0,0,0.45);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: width 0.18s ease, background 0.18s ease;
+    }
+    #edgeHandle:active {
+      width: 18px;
+      background: #fff;
+    }
+
+    /* Slide-out Control Sidebar Drawer */
+    #sidebarBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(2, 6, 23, 0.55);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    #sidebarBackdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #sidebar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      width: min(86vw, 330px);
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      padding: max(40px, calc(env(safe-area-inset-top, 20px) + 18px)) 16px max(58px, calc(env(safe-area-inset-bottom, 16px) + 20px));
+      color: #f8fafc;
+      transform: translateX(104%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    #sidebar.open { transform: translateX(0); }
+
+    .sb-section {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 12px;
+    }
+    .sb-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      margin: 0 0 10px;
+    }
+    .sb-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .sb-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .sb-btn {
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.08);
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 9px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .sb-btn.active {
+      background: #6366f1;
+      border-color: #a5b4fc;
+      box-shadow: 0 4px 14px rgba(99,102,241,0.45);
+    }
+    .wp-chip {
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      background-size: cover;
+      background-position: center;
+    }
+    .wp-chip.active { border-color: #fff; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .switch {
+      width: 44px; height: 24px; border-radius: 999px;
+      background: rgba(255,255,255,0.2); border: none; padding: 2px;
+      display: flex; align-items: center; cursor: pointer; transition: background 0.2s;
+    }
+    .switch.on { background: #6366f1; justify-content: flex-end; }
+    .switch span { width: 20px; height: 20px; border-radius: 50%; background: #fff; display: block; }
+
+    /* Fullscreen Search &amp; Favorites Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.86);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      display: none;
+      flex-direction: column;
+      padding: max(42px, calc(env(safe-area-inset-top, 20px) + 18px)) 16px max(56px, env(safe-area-inset-bottom, 20px));
+    }
+    .overlay.open { display: flex; }
+    .search-field {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    .overlay-scroll {
+      flex: 1;
+      overflow-y: auto;
+      margin-top: 14px;
+      scrollbar-width: none;
+    }
+    .overlay-scroll::-webkit-scrollbar { display: none; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 104px;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 60;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255,255,255,0.2);
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id=&quot;stage&quot; class=&quot;mode-ios&quot;&gt;
+    &lt;canvas id=&quot;fxCanvas&quot;&gt;&lt;/canvas&gt;
+    &lt;!-- Swipeable Multi-Screen Pages --&gt;
+    &lt;div id=&quot;pager&quot;&gt;&lt;/div&gt;
+
+    &lt;!-- Page Indicator Dots --&gt;
+    &lt;div id=&quot;pageDots&quot;&gt;&lt;/div&gt;
+
+    &lt;!-- Clean Flagship Dock (Real Apps) --&gt;
+    &lt;div id=&quot;dockBar&quot; class=&quot;dock-bar&quot;&gt;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Hidden Sidebar Edge Handle (Tap or Swipe from right edge) --&gt;
+  &lt;button id=&quot;edgeHandle&quot; aria-label=&quot;Open MORPH OS Sidebar&quot; title=&quot;MORPH OS Menu&quot;&gt;&lt;/button&gt;
+
+  &lt;!-- Slide-out Professional Sidebar --&gt;
+  &lt;div id=&quot;sidebarBackdrop&quot;&gt;&lt;/div&gt;
+  &lt;aside id=&quot;sidebar&quot; aria-label=&quot;Launcher Settings Sidebar&quot;&gt;
+    &lt;div style=&quot;display:flex;align-items:center;justify-content:space-between;&quot;&gt;
+      &lt;div&gt;
+        &lt;div style=&quot;font-size:18px;font-weight:800;letter-spacing:0.04em;&quot;&gt;MORPH OS&lt;/div&gt;
+        &lt;div style=&quot;font-size:11px;color:#94a3b8;&quot; id=&quot;sbAppCount&quot;&gt;Multi-Interface Launcher&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;button class=&quot;sb-btn&quot; id=&quot;closeSidebarBtn&quot; style=&quot;padding:6px 12px;&quot;&gt;✕&lt;/button&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;sb-section&quot;&gt;
+      &lt;div class=&quot;sb-title&quot; id=&quot;lblInterface&quot;&gt;Phone Interface&lt;/div&gt;
+      &lt;div class=&quot;sb-grid-3&quot; id=&quot;sbModes&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;sb-section&quot;&gt;
+      &lt;div class=&quot;sb-title&quot; id=&quot;lblQuick&quot;&gt;Quick Actions&lt;/div&gt;
+      &lt;div class=&quot;sb-grid-2&quot;&gt;
+        &lt;button class=&quot;sb-btn&quot; id=&quot;sbFavBtn&quot;&gt;★ Favorites&lt;/button&gt;
+        &lt;button class=&quot;sb-btn&quot; id=&quot;sbSearchBtn&quot;&gt;⌕ Search&lt;/button&gt;
+        &lt;button class=&quot;sb-btn&quot; id=&quot;sbSysWpBtn&quot;&gt;System Wallpaper&lt;/button&gt;
+        &lt;button class=&quot;sb-btn active&quot; id=&quot;sbDefaultBtn&quot;&gt;Set Default Home&lt;/button&gt;
+        &lt;button class=&quot;sb-btn&quot; id=&quot;sbHiddenBtn&quot;&gt;Hidden Apps&lt;/button&gt;
+        &lt;button class=&quot;sb-btn&quot; id=&quot;sbSysSetBtn&quot;&gt;Phone Settings&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;sb-section&quot;&gt;
+      &lt;div class=&quot;sb-title&quot; id=&quot;lblLayout&quot;&gt;Display &amp; Fit Any Phone&lt;/div&gt;
+      &lt;div class=&quot;toggle-row&quot;&gt;
+        &lt;span&gt;Show Clock Widget&lt;/span&gt;
+        &lt;button class=&quot;switch on&quot; id=&quot;tglClock&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;toggle-row&quot;&gt;
+        &lt;span&gt;Show Search Bar&lt;/span&gt;
+        &lt;button class=&quot;switch on&quot; id=&quot;tglSearch&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;toggle-row&quot;&gt;
+        &lt;span&gt;Compact 5-Column Grid&lt;/span&gt;
+        &lt;button class=&quot;switch&quot; id=&quot;tglDense&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;toggle-row&quot;&gt;
+        &lt;span&gt;Show App Names&lt;/span&gt;
+        &lt;button class=&quot;switch on&quot; id=&quot;tglLabels&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;toggle-row&quot;&gt;
+        &lt;span&gt;Live Aurora Particles&lt;/span&gt;
+        &lt;button class=&quot;switch on&quot; id=&quot;tglFx&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;toggle-row&quot;&gt;
+        &lt;span&gt;Touch Glow Ripples&lt;/span&gt;
+        &lt;button class=&quot;switch on&quot; id=&quot;tglRipple&quot;&gt;&lt;span&gt;&lt;/span&gt;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;toggle-row&quot; style=&quot;flex-direction:column;align-items:stretch;gap:6px;&quot;&gt;
+        &lt;div style=&quot;display:flex;justify-content:space-between;width:100%;&quot;&gt;
+          &lt;span&gt;Icon Size&lt;/span&gt;
+          &lt;span id=&quot;iconSizeVal&quot; style=&quot;color:#a5b4fc;font-weight:700;&quot;&gt;54px&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;input id=&quot;iconSizeSlider&quot; type=&quot;range&quot; min=&quot;42&quot; max=&quot;66&quot; value=&quot;54&quot; style=&quot;width:100%;accent-color:#6366f1;&quot; /&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;toggle-row&quot; style=&quot;gap:6px;&quot;&gt;
+        &lt;span&gt;Sort&lt;/span&gt;
+        &lt;div style=&quot;display:flex;gap:4px;&quot;&gt;
+          &lt;button class=&quot;sb-btn&quot; id=&quot;sortAZ&quot; style=&quot;padding:4px 8px;font-size:10px;&quot;&gt;A-Z&lt;/button&gt;
+          &lt;button class=&quot;sb-btn&quot; id=&quot;sortZA&quot; style=&quot;padding:4px 8px;font-size:10px;&quot;&gt;Z-A&lt;/button&gt;
+          &lt;button class=&quot;sb-btn&quot; id=&quot;sortFav&quot; style=&quot;padding:4px 8px;font-size:10px;&quot;&gt;★&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;sb-section&quot;&gt;
+      &lt;div class=&quot;sb-title&quot; id=&quot;lblWallpapers&quot;&gt;Free Wallpapers&lt;/div&gt;
+      &lt;div class=&quot;sb-grid-3&quot; id=&quot;sbWallpapers&quot; style=&quot;grid-template-columns:repeat(4,1fr);&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;sb-section&quot;&gt;
+      &lt;div class=&quot;sb-title&quot; id=&quot;lblLanguages&quot;&gt;Indian Languages&lt;/div&gt;
+      &lt;div class=&quot;sb-grid-3&quot; id=&quot;sbLangs&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/aside&gt;
+
+  &lt;!-- Search Overlay --&gt;
+  &lt;div id=&quot;searchOverlay&quot; class=&quot;overlay&quot;&gt;
+    &lt;div style=&quot;display:flex;gap:8px;align-items:center;&quot;&gt;
+      &lt;input id=&quot;searchInput&quot; class=&quot;search-field&quot; type=&quot;search&quot; placeholder=&quot;Search all installed apps...&quot; /&gt;
+      &lt;button class=&quot;sb-btn&quot; id=&quot;closeSearchBtn&quot; style=&quot;padding:12px 14px;&quot;&gt;✕&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;overlay-scroll&quot;&gt;
+      &lt;div id=&quot;searchResults&quot; class=&quot;app-grid&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Favorites Manager Overlay --&gt;
+  &lt;div id=&quot;favOverlay&quot; class=&quot;overlay&quot;&gt;
+    &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;&quot;&gt;
+      &lt;strong style=&quot;font-size:16px;&quot;&gt;Pin Favorite Apps to Dock &amp; Page 1&lt;/strong&gt;
+      &lt;button class=&quot;sb-btn&quot; id=&quot;closeFavBtn&quot; style=&quot;padding:7px 14px;&quot;&gt;Done&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div style=&quot;font-size:12px;color:#94a3b8;margin-bottom:8px;&quot;&gt;Tap any app to pin (★) or unpin. First 4 pinned apps appear on your Dock.&lt;/div&gt;
+    &lt;div class=&quot;overlay-scroll&quot;&gt;
+      &lt;div id=&quot;favPickerGrid&quot; class=&quot;app-grid&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- App Control Action Sheet (Long-press any app) --&gt;
+  &lt;div id=&quot;appMenuOverlay&quot; class=&quot;overlay&quot; style=&quot;justify-content:flex-end;&quot;&gt;
+    &lt;div style=&quot;background:#0f172a;border:1px solid rgba(255,255,255,0.16);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:8px;&quot;&gt;
+      &lt;div style=&quot;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;&quot;&gt;
+        &lt;strong id=&quot;appMenuTitle&quot; style=&quot;font-size:16px;&quot;&gt;App&lt;/strong&gt;
+        &lt;button class=&quot;sb-btn&quot; id=&quot;closeAppMenuBtn&quot; style=&quot;padding:5px 11px;&quot;&gt;✕&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;button class=&quot;sb-btn active&quot; id=&quot;amOpenBtn&quot;&gt;Open App&lt;/button&gt;
+      &lt;button class=&quot;sb-btn&quot; id=&quot;amFavBtn&quot;&gt;★ Pin / Unpin Favorite&lt;/button&gt;
+      &lt;button class=&quot;sb-btn&quot; id=&quot;amHideBtn&quot;&gt;Hide from Home Screen&lt;/button&gt;
+      &lt;button class=&quot;sb-btn&quot; id=&quot;amInfoBtn&quot;&gt;App Info (Storage / Permissions)&lt;/button&gt;
+      &lt;button class=&quot;sb-btn&quot; id=&quot;amUninstallBtn&quot; style=&quot;background:rgba(225,29,72,0.22);border-color:rgba(244,63,94,0.45);color:#fda4af;&quot;&gt;Uninstall App&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Hidden Apps Manager --&gt;
+  &lt;div id=&quot;hiddenOverlay&quot; class=&quot;overlay&quot;&gt;
+    &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;&quot;&gt;
+      &lt;strong style=&quot;font-size:16px;&quot;&gt;Hidden Apps&lt;/strong&gt;
+      &lt;button class=&quot;sb-btn&quot; id=&quot;closeHiddenBtn&quot; style=&quot;padding:7px 14px;&quot;&gt;Done&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div style=&quot;font-size:12px;color:#94a3b8;margin-bottom:8px;&quot;&gt;Tap any hidden app to restore it back to your Home Screen.&lt;/div&gt;
+    &lt;div class=&quot;overlay-scroll&quot;&gt;
+      &lt;div id=&quot;hiddenGrid&quot; class=&quot;app-grid&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div id=&quot;toast&quot;&gt;&lt;/div&gt;
+
+&lt;script&gt;
+(() =&gt; {
+  &#x27;use strict&#x27;;
+
+  const LANGS = {
+    en: { name: &#x27;English&#x27;, greet: &#x27;Hello&#x27;, search: &#x27;Search apps...&#x27;, iface: &#x27;Phone Interface&#x27;, quick: &#x27;Quick Actions&#x27;, layout: &#x27;Display &amp; Fit&#x27;, wp: &#x27;Free Wallpapers&#x27;, lang: &#x27;Indian Languages&#x27;, setHome: &#x27;Set Default Home&#x27; },
+    te: { name: &#x27;తెలుగు&#x27;, greet: &#x27;నమస్కారం&#x27;, search: &#x27;యాప్స్ వెతకండి...&#x27;, iface: &#x27;ఫోన్ ఇంటర్‌ఫేస్&#x27;, quick: &#x27;త్వరిత చర్యలు&#x27;, layout: &#x27;డిస్‌ప్లే &amp; ఫిట్&#x27;, wp: &#x27;ఉచిత వాల్‌పేపర్లు&#x27;, lang: &#x27;భారతీయ భాషలు&#x27;, setHome: &#x27;డిఫాల్ట్ హోమ్&#x27; },
+    hi: { name: &#x27;हिन्दी&#x27;, greet: &#x27;नमस्ते&#x27;, search: &#x27;ऐप्स खोजें...&#x27;, iface: &#x27;फ़ोन इंटरफ़ेस&#x27;, quick: &#x27;त्वरित विकल्प&#x27;, layout: &#x27;डिस्प्ले और फ़िट&#x27;, wp: &#x27;मुफ़्त वॉलपेपर&#x27;, lang: &#x27;भारतीय भाषाएँ&#x27;, setHome: &#x27;डिफ़ॉल्ट होम&#x27; },
+    ta: { name: &#x27;தமிழ்&#x27;, greet: &#x27;வணக்கம்&#x27;, search: &#x27;ஆப்ஸ் தேடு...&#x27;, iface: &#x27;போன் இடைமுகம்&#x27;, quick: &#x27;விரைவு செயல்கள்&#x27;, layout: &#x27;திரை அமைப்பு&#x27;, wp: &#x27;இலவச வால்பேப்பர்&#x27;, lang: &#x27;இந்திய மொழிகள்&#x27;, setHome: &#x27;இயல்புநிலை ஹோம்&#x27; },
+    kn: { name: &#x27;ಕನ್ನಡ&#x27;, greet: &#x27;ನಮಸ್ಕಾರ&#x27;, search: &#x27;ಆಪ್‌ ಹುಡುಕಿ...&#x27;, iface: &#x27;ಫೋನ್ ಶೈಲಿ&#x27;, quick: &#x27;ತ್ವರಿತ ಕ್ರಿಯೆ&#x27;, layout: &#x27;ಡಿಸ್‌ಪ್ಲೇ&#x27;, wp: &#x27;ಉಚಿತ ವಾಲ್‌ಪೇಪರ್&#x27;, lang: &#x27;ಭಾರತೀಯ ಭಾಷೆ&#x27;, setHome: &#x27;ಡಿಫಾಲ್ಟ್ ಹೋಮ್&#x27; },
+    ml: { name: &#x27;മലയാളം&#x27;, greet: &#x27;നമസ്കാരം&#x27;, search: &#x27;ആപ്പുകൾ തിരയുക...&#x27;, iface: &#x27;ഫോൺ ശൈലി&#x27;, quick: &#x27;ദ്രുത പ്രവർത്തനം&#x27;, layout: &#x27;ഡിസ്‌പ്ലേ&#x27;, wp: &#x27;സൗജന്യ വാൾപേപ്പർ&#x27;, lang: &#x27;ഇന്ത്യൻ ഭാഷകൾ&#x27;, setHome: &#x27;ഡിഫോൾട്ട് ഹോം&#x27; },
+    bn: { name: &#x27;বাংলা&#x27;, greet: &#x27;নমস্কার&#x27;, search: &#x27;অ্যাপ খুঁজুন...&#x27;, iface: &#x27;ফোন ইন্টারফেস&#x27;, quick: &#x27;দ্রুত কাজ&#x27;, layout: &#x27;ডিসপ্লে&#x27;, wp: &#x27;ফ্রি ওয়ালপেপার&#x27;, lang: &#x27;ভারতীয় ভাষা&#x27;, setHome: &#x27;ডিফল্ট হোম&#x27; },
+    mr: { name: &#x27;मराठी&#x27;, greet: &#x27;नमस्कार&#x27;, search: &#x27;अ‍ॅप्स शोधा...&#x27;, iface: &#x27;फोन शैली&#x27;, quick: &#x27;त्वरित कृती&#x27;, layout: &#x27;डिस्प्ले&#x27;, wp: &#x27;मोफत वॉलपेपर&#x27;, lang: &#x27;भारतीय भाषा&#x27;, setHome: &#x27;डीफॉल्ट होम&#x27; },
+    gu: { name: &#x27;ગુજરાતી&#x27;, greet: &#x27;નમસ્તે&#x27;, search: &#x27;એપ્સ શોધો...&#x27;, iface: &#x27;ફોન શૈલી&#x27;, quick: &#x27;ઝડપી ક્રિયા&#x27;, layout: &#x27;ડિસ્પ્લે&#x27;, wp: &#x27;મફત વૉલપેપર&#x27;, lang: &#x27;ભારતીય ભાષાઓ&#x27;, setHome: &#x27;ડિફોલ્ટ હોમ&#x27; }
+  };
+
+  const MODES = [
+    { id: &#x27;ios&#x27;, name: &#x27;iPhone&#x27; },
+    { id: &#x27;android&#x27;, name: &#x27;Pixel&#x27; },
+    { id: &#x27;samsung&#x27;, name: &#x27;One UI&#x27; },
+    { id: &#x27;windows&#x27;, name: &#x27;Windows&#x27; },
+    { id: &#x27;nothing&#x27;, name: &#x27;Nothing&#x27; },
+    { id: &#x27;nokia&#x27;, name: &#x27;Classic&#x27; }
+  ];
+
+  const WALLPAPERS = [
+    &#x27;radial-gradient(circle at 20% 15%, rgba(99,102,241,0.85) 0%, transparent 48%), radial-gradient(circle at 82% 72%, rgba(236,72,153,0.68) 0%, transparent 50%), linear-gradient(155deg, #0f172a 0%, #312e81 48%, #581c87 100%)&#x27;,
+    &#x27;radial-gradient(circle at 75% 18%, rgba(52,211,153,0.72) 0%, transparent 46%), radial-gradient(circle at 20% 80%, rgba(14,165,233,0.62) 0%, transparent 50%), linear-gradient(155deg, #022c22 0%, #065f46 50%, #0f172a 100%)&#x27;,
+    &#x27;radial-gradient(circle at 50% 22%, rgba(251,146,60,0.85) 0%, transparent 48%), radial-gradient(circle at 18% 85%, rgba(225,29,72,0.68) 0%, transparent 52%), linear-gradient(165deg, #431407 0%, #9a3412 45%, #881337 100%)&#x27;,
+    &#x27;radial-gradient(circle at 80% 14%, rgba(56,189,248,0.7) 0%, transparent 46%), radial-gradient(circle at 18% 68%, rgba(37,99,235,0.72) 0%, transparent 52%), linear-gradient(160deg, #082f49 0%, #0c4a6e 50%, #1e1b4b 100%)&#x27;,
+    &#x27;radial-gradient(circle at 15% 25%, rgba(34,211,238,0.72) 0%, transparent 44%), radial-gradient(circle at 85% 75%, rgba(217,70,239,0.78) 0%, transparent 48%), linear-gradient(150deg, #020617 0%, #1e1b4b 50%, #3b0764 100%)&#x27;,
+    &#x27;radial-gradient(circle at 50% 18%, rgba(244,114,182,0.72) 0%, transparent 45%), radial-gradient(circle at 80% 80%, rgba(168,85,247,0.7) 0%, transparent 50%), linear-gradient(165deg, #2e1065 0%, #701a75 55%, #4c0519 100%)&#x27;,
+    &#x27;radial-gradient(circle at 30% 20%, rgba(250,204,21,0.58) 0%, transparent 46%), radial-gradient(circle at 75% 75%, rgba(217,119,6,0.62) 0%, transparent 50%), linear-gradient(160deg, #1c1917 0%, #451a03 52%, #0c0a09 100%)&#x27;,
+    &#x27;radial-gradient(circle at 50% 0%, rgba(148,163,184,0.28) 0%, transparent 50%), linear-gradient(165deg, #09090b 0%, #18181b 55%, #020617 100%)&#x27;
+  ];
+
+  let state = {
+    mode: &#x27;ios&#x27;,
+    lang: &#x27;en&#x27;,
+    wp: 0,
+    showClock: true,
+    showSearch: true,
+    dense: false,
+    apps: [],
+    showLabels: true,
+    fxEnabled: true,
+    rippleEnabled: true,
+    iconSize: 54,
+    sortOrder: &#x27;az&#x27;,
+    hiddenApps: [],
+    favorites: []
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(&#x27;morphos_v2&#x27;) || &#x27;{}&#x27;);
+    state = { ...state, ...saved, apps: [] };
+  } catch (e) {}
+
+  function save() {
     try {
-      document.getElementById('batteryText').textContent = window.AndroidLauncher.getBatteryPercent() + '%';
+      localStorage.setItem(&#x27;morphos_v2&#x27;, JSON.stringify({
+        mode: state.mode, lang: state.lang, wp: state.wp,
+        showClock: state.showClock, showSearch: state.showSearch,
+        dense: state.dense, showLabels: state.showLabels, fxEnabled: state.fxEnabled, rippleEnabled: state.rippleEnabled, iconSize: state.iconSize, sortOrder: state.sortOrder, hiddenApps: state.hiddenApps, favorites: state.favorites
+      }));
     } catch (e) {}
-  } else {
-    state.apps = [
-      { label: 'Phone', packageName: 'demo.phone', emoji: '📞' },
-      { label: 'Messages', packageName: 'demo.msg', emoji: '💬' },
-      { label: 'Camera', packageName: 'demo.cam', emoji: '📷' },
-      { label: 'WhatsApp', packageName: 'demo.wa', emoji: '🟢' },
-      { label: 'YouTube', packageName: 'demo.yt', emoji: '▶️' },
-      { label: 'Chrome', packageName: 'demo.chr', emoji: '🌐' },
-      { label: 'Maps', packageName: 'demo.map', emoji: '🗺️' },
-      { label: 'Settings', packageName: 'demo.set', emoji: '⚙️' }
-    ];
   }
-}
 
-function launch(pkg) {
-  if (window.AndroidLauncher && window.AndroidLauncher.launchApp) {
-    window.AndroidLauncher.launchApp(pkg);
+  function showToast(msg) {
+    const el = document.getElementById(&#x27;toast&#x27;);
+    el.textContent = msg;
+    el.classList.add(&#x27;show&#x27;);
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() =&gt; el.classList.remove(&#x27;show&#x27;), 1800);
   }
-}
 
-function toggleFav(pkg) {
-  if (state.favorites.includes(pkg)) state.favorites = state.favorites.filter(x => x !== pkg);
-  else state.favorites.push(pkg);
-  save(); renderFavs();
-}
-
-function setAsDefaultHome() {
-  if (window.AndroidLauncher && window.AndroidLauncher.openHomeSettings) {
-    window.AndroidLauncher.openHomeSettings();
+  function loadInstalledApps() {
+    if (window.AndroidLauncher &amp;&amp; window.AndroidLauncher.getInstalledAppsJson) {
+      try {
+        state.apps = JSON.parse(window.AndroidLauncher.getInstalledAppsJson());
+      } catch (e) { state.apps = []; }
+    } else {
+      // Browser preview fallback
+      state.apps = [
+        &#x27;Phone&#x27;,&#x27;Messages&#x27;,&#x27;Camera&#x27;,&#x27;Photos&#x27;,&#x27;WhatsApp&#x27;,&#x27;YouTube&#x27;,&#x27;Chrome&#x27;,&#x27;Maps&#x27;,
+        &#x27;Amazon&#x27;,&#x27;Flipkart&#x27;,&#x27;Paytm&#x27;,&#x27;BHIM&#x27;,&#x27;Airtel&#x27;,&#x27;Spotify&#x27;,&#x27;Calendar&#x27;,&#x27;Clock&#x27;,
+        &#x27;Notes&#x27;,&#x27;Files&#x27;,&#x27;Settings&#x27;,&#x27;Calculator&#x27;,&#x27;Drive&#x27;,&#x27;Gmail&#x27;,&#x27;Instagram&#x27;,&#x27;Telegram&#x27;
+      ].map((n, i) =&gt; ({
+        label: n,
+        packageName: &#x27;demo.&#x27; + i,
+        fallbackColor: `hsl(${(i * 37) % 360}, 65%, 45%)`
+      }));
+    }
+    if (!state.favorites.length &amp;&amp; state.apps.length) {
+      state.favorites = state.apps.slice(0, 4).map(a =&gt; a.packageName);
+    }
   }
-}
 
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); }
+  function getBattery() {
+    try {
+      if (window.AndroidLauncher &amp;&amp; window.AndroidLauncher.getBatteryPercent) {
+        return window.AndroidLauncher.getBatteryPercent() + &#x27;%&#x27;;
+      }
+    } catch (e) {}
+    return &#x27;&#x27;;
+  }
 
-window.handleAndroidBack = () => closeModals();
-window.handleAndroidHome = () => { closeModals(); document.getElementById('searchBox').value = ''; renderApps(); };
+  function launchApp(pkg) {
+    if (window.AndroidLauncher &amp;&amp; window.AndroidLauncher.launchApp) {
+      window.AndroidLauncher.launchApp(pkg);
+    } else {
+      showToast(&#x27;Opening &#x27; + (state.apps.find(a =&gt; a.packageName === pkg)?.label || pkg));
+    }
+  }
 
-function updateClock() {
-  const n = new Date();
-  const t = n.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-  document.getElementById('statusTime').textContent = t;
-  document.getElementById('bigClock').textContent = t;
-  document.getElementById('bigDate').textContent = n.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
-}
+  function appTileHtml(app, showStar = false) {
+    const icon = app.icon
+      ? `&lt;img src=&quot;${app.icon}&quot; alt=&quot;&quot; loading=&quot;lazy&quot; /&gt;`
+      : `&lt;div style=&quot;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;background:${app.fallbackColor || &#x27;#4f46e5&#x27;}&quot;&gt;${(app.label || &#x27;?&#x27;)[0].toUpperCase()}&lt;/div&gt;`;
+    const pinned = showStar &amp;&amp; state.favorites.includes(app.packageName);
+    return `&lt;button class=&quot;app-tile&quot; data-pkg=&quot;${escapeAttr(app.packageName)}&quot; style=&quot;position:relative;&quot;&gt;
+      &lt;div class=&quot;app-icon-wrap&quot;&gt;${icon}&lt;/div&gt;
+      ${pinned ? &#x27;&lt;span style=&quot;position:absolute;top:-2px;right:8px;width:18px;height:18px;border-radius:50%;background:#6366f1;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:800;&quot;&gt;★&lt;/span&gt;&#x27; : &#x27;&#x27;}
+      &lt;span class=&quot;app-name&quot;&gt;${escapeHtml(app.label)}&lt;/span&gt;
+    &lt;/button&gt;`;
+  }
 
-function renderApps() {
-  const q = document.getElementById('searchBox').value.trim().toLowerCase();
-  const list = state.apps.filter(a => !q || a.label.toLowerCase().includes(q));
-  document.getElementById('appGrid').innerHTML = list.map(a => `
-    <button class="app-item" onclick="launch('${a.packageName}')" oncontextmenu="toggleFav('${a.packageName}');return false;">
-      ${a.icon ? `<img class="app-icon" src="${a.icon}" alt="" />` : `<div class="app-icon" style="background:rgba(255,255,255,0.18);">${a.emoji || '📱'}</div>`}
-      <span class="app-label">${a.label}</span>
-    </button>
-  `).join('');
-}
+  function escapeHtml(s) {
+    return String(s || &#x27;&#x27;).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g, m =&gt; ({&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;,&quot;&#x27;&quot;:&#x27;&amp;#39;&#x27;}[m]));
+  }
+  function escapeAttr(s) { return escapeHtml(s); }
 
-function renderFavs() {
-  const favs = state.apps.filter(a => state.favorites.includes(a.packageName));
-  const pool = favs.length ? favs : state.apps.slice(0, 8);
-  document.getElementById('favGrid').innerHTML = pool.map(a => `
-    <button class="app-item" onclick="launch('${a.packageName}')">
-      ${a.icon ? `<img class="app-icon" src="${a.icon}" alt="" />` : `<div class="app-icon" style="background:rgba(255,255,255,0.18);">${a.emoji || '📱'}</div>`}
-      <span class="app-label">${a.label}</span>
-    </button>
-  `).join('');
-}
+  let selectedPkg = null;
+  function bindTiles(container, onTap, enableLongPress = false) {
+    container.querySelectorAll(&#x27;.app-tile&#x27;).forEach(btn =&gt; {
+      let timer = null, longPressed = false;
+      const pkg = btn.dataset.pkg;
+      if (enableLongPress) {
+        btn.addEventListener(&#x27;pointerdown&#x27;, () =&gt; {
+          longPressed = false;
+          timer = setTimeout(() =&gt; { longPressed = true; openAppMenu(pkg); }, 480);
+        });
+        const cancel = () =&gt; clearTimeout(timer);
+        btn.addEventListener(&#x27;pointerup&#x27;, cancel);
+        btn.addEventListener(&#x27;pointermove&#x27;, cancel);
+        btn.addEventListener(&#x27;pointercancel&#x27;, cancel);
+        btn.addEventListener(&#x27;contextmenu&#x27;, e =&gt; { e.preventDefault(); openAppMenu(pkg); });
+      }
+      btn.addEventListener(&#x27;click&#x27;, () =&gt; {
+        if (longPressed) return;
+        onTap(pkg);
+      });
+    });
+  }
 
-function renderAll() {
-  const scr = document.getElementById('screen');
-  scr.className = 'screen ' + state.mode;
-  scr.style.background = WPS[state.wp] || WPS[0];
-  const m = MODES.find(x => x.id === state.mode) || MODES[0];
-  const tr = LANGS[state.lang] || LANGS.en;
-  document.getElementById('modeBadge').textContent = 'MORPH OS • ' + m.name;
-  document.getElementById('greetText').textContent = tr.greet;
-  document.getElementById('searchBox').placeholder = tr.search;
-  document.getElementById('setDefaultBtn').textContent = tr.setHome;
+  function formatClock() {
+    const now = new Date();
+    const t = now.toLocaleTimeString([], { hour: &#x27;2-digit&#x27;, minute: &#x27;2-digit&#x27;, hour12: false });
+    const d = now.toLocaleDateString(undefined, { weekday: &#x27;short&#x27;, day: &#x27;numeric&#x27;, month: &#x27;short&#x27; });
+    return { t, d };
+  }
 
-  document.getElementById('osStrip').innerHTML = MODES.map(x =>
-    `<button class="pill-btn ${x.id === state.mode ? 'active' : ''}" onclick="state.mode='${x.id}';save();renderAll();">${x.name}</button>`
-  ).join('');
+  function updateClocks() {
+    const { t, d } = formatClock();
+    const c = document.getElementById(&#x27;heroClock&#x27;);
+    const dt = document.getElementById(&#x27;heroDate&#x27;);
+    if (c) c.textContent = t;
+    if (dt) dt.textContent = d;
+  }
 
-  document.getElementById('wpGrid').innerHTML = WPS.map((bg, i) =>
-    `<button class="wp-chip ${i === state.wp ? 'active' : ''}" style="background:${bg}" onclick="state.wp=${i};save();renderAll();"></button>`
-  ).join('');
+  /* =========================================================
+     MULTI-SCREEN RENDERING (Fits ANY Phone Screen!)
+     ========================================================= */
+  function renderScreens() {
+    const stage = document.getElementById(&#x27;stage&#x27;);
+    const pager = document.getElementById(&#x27;pager&#x27;);
+    const dotsEl = document.getElementById(&#x27;pageDots&#x27;);
+    const dockBar = document.getElementById(&#x27;dockBar&#x27;);
+    const tr = LANGS[state.lang] || LANGS.en;
 
-  document.getElementById('langList').innerHTML = Object.entries(LANGS).map(([k, v]) =>
-    `<button class="pill-btn ${k === state.lang ? 'active' : ''}" onclick="state.lang='${k}';save();renderAll();closeModals();">${v.label}</button>`
-  ).join('');
+    stage.className = &#x27;mode-&#x27; + state.mode + (state.showLabels ? &#x27;&#x27; : &#x27; hide-labels&#x27;);
+    document.documentElement.style.setProperty(&#x27;--icon-size&#x27;, state.iconSize + &#x27;px&#x27;);
+    stage.style.background = WALLPAPERS[state.wp] || WALLPAPERS[0];
 
-  renderApps();
-  renderFavs();
-}
+    // Dock shows first 4 pinned favorites (or first 4 installed apps)
+    const dockApps = state.favorites
+      .map(pkg =&gt; state.apps.find(a =&gt; a.packageName === pkg))
+      .filter(Boolean)
+      .slice(0, 4);
+    if (dockApps.length &lt; 4) {
+      for (const a of state.apps) {
+        if (!dockApps.some(d =&gt; d.packageName === a.packageName)) dockApps.push(a);
+        if (dockApps.length &gt;= 4) break;
+      }
+    }
+    const dockPkgs = new Set(dockApps.map(a =&gt; a.packageName));
+    const visibleApps = state.apps.filter(a =&gt; !state.hiddenApps.includes(a.packageName));
+    const sortedApps = [...visibleApps].sort((a, b) =&gt; {
+      if (state.sortOrder === &#x27;za&#x27;) return b.label.localeCompare(a.label);
+      if (state.sortOrder === &#x27;fav&#x27;) {
+        const af = state.favorites.includes(a.packageName) ? 0 : 1;
+        const bf = state.favorites.includes(b.packageName) ? 0 : 1;
+        if (af !== bf) return af - bf;
+      }
+      return a.label.localeCompare(b.label);
+    });
+    const gridApps = sortedApps.filter(a =&gt; !dockPkgs.has(a.packageName));
 
-document.getElementById('searchBox').addEventListener('input', renderApps);
-loadApps();
-updateClock();
-setInterval(updateClock, 1000);
-renderAll();
-</script>
+    // Calculate how many apps fit cleanly per page based on mode &amp; screen height
+    const h = window.innerHeight;
+    let firstPageCap, otherPageCap;
+    if (state.mode === &#x27;windows&#x27;) {
+      firstPageCap = state.showClock ? 6 : 8;
+      otherPageCap = h &gt; 760 ? 12 : 10;
+    } else if (state.mode === &#x27;nokia&#x27;) {
+      firstPageCap = state.showClock ? 9 : 12;
+      otherPageCap = 12;
+    } else {
+      const cols = state.dense ? 5 : 4;
+      const rowsFirst = state.showClock ? (h &gt; 780 ? 4 : 3) : (h &gt; 780 ? 6 : 5);
+      const rowsOther = h &gt; 780 ? 6 : 5;
+      firstPageCap = cols * rowsFirst;
+      otherPageCap = cols * rowsOther;
+    }
+
+    const pages = [];
+    pages.push(gridApps.slice(0, firstPageCap));
+    for (let i = firstPageCap; i &lt; gridApps.length; i += otherPageCap) {
+      pages.push(gridApps.slice(i, i + otherPageCap));
+    }
+
+    const { t, d } = formatClock();
+    const bat = getBattery();
+    const gridClass = &#x27;app-grid&#x27; + (state.dense &amp;&amp; state.mode !== &#x27;windows&#x27; &amp;&amp; state.mode !== &#x27;nokia&#x27; ? &#x27; cols-5&#x27; : &#x27;&#x27;);
+
+    pager.innerHTML = pages.map((items, idx) =&gt; {
+      let header = &#x27;&#x27;;
+      if (idx === 0) {
+        if (state.showClock) {
+          header += `
+            &lt;div class=&quot;hero-widget ${state.mode === &#x27;samsung&#x27; || state.mode === &#x27;nokia&#x27; ? &#x27;centered&#x27; : &#x27;&#x27;}&quot;&gt;
+              &lt;div&gt;
+                &lt;div class=&quot;hero-clock&quot; id=&quot;heroClock&quot;&gt;${t}&lt;/div&gt;
+                &lt;div class=&quot;hero-date&quot; id=&quot;heroDate&quot;&gt;${d} • ${tr.greet}&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;button class=&quot;hero-chip&quot; id=&quot;openMenuChip&quot; type=&quot;button&quot;&gt;
+                ${bat ? `&lt;span&gt;${bat}&lt;/span&gt;` : &#x27;&#x27;}
+                &lt;span&gt;☰&lt;/span&gt;
+              &lt;/button&gt;
+            &lt;/div&gt;`;
+        }
+        if (state.showSearch) {
+          header += `
+            &lt;button class=&quot;quick-search&quot; id=&quot;heroSearchBtn&quot; type=&quot;button&quot;&gt;
+              &lt;span style=&quot;opacity:0.8;&quot;&gt;⌕&lt;/span&gt;
+              &lt;span&gt;${tr.search}&lt;/span&gt;
+            &lt;/button&gt;`;
+        }
+      }
+      return `&lt;section class=&quot;home-page&quot;&gt;
+        ${header}
+        &lt;div class=&quot;${gridClass}&quot;&gt;${items.map(a =&gt; appTileHtml(a)).join(&#x27;&#x27;)}&lt;/div&gt;
+      &lt;/section&gt;`;
+    }).join(&#x27;&#x27;);
+
+    // Wire page 1 chip &amp; search buttons
+    document.getElementById(&#x27;openMenuChip&#x27;)?.addEventListener(&#x27;click&#x27;, openSidebar);
+    document.getElementById(&#x27;heroSearchBtn&#x27;)?.addEventListener(&#x27;click&#x27;, openSearch);
+
+    // Dock bar
+    dockBar.innerHTML = dockApps.map(a =&gt; appTileHtml(a)).join(&#x27;&#x27;);
+    bindTiles(pager, launchApp, true);
+    bindTiles(dockBar, launchApp, true);
+
+    // Page dots
+    dotsEl.innerHTML = pages.length &gt; 1
+      ? pages.map((_, i) =&gt; `&lt;button class=&quot;page-dot ${i === 0 ? &#x27;active&#x27; : &#x27;&#x27;}&quot; data-page=&quot;${i}&quot; aria-label=&quot;Page ${i + 1}&quot;&gt;&lt;/button&gt;`).join(&#x27;&#x27;)
+      : &#x27;&#x27;;
+    dotsEl.querySelectorAll(&#x27;.page-dot&#x27;).forEach(dot =&gt; {
+      dot.addEventListener(&#x27;click&#x27;, () =&gt; {
+        pager.scrollTo({ left: Number(dot.dataset.page) * pager.clientWidth, behavior: &#x27;smooth&#x27; });
+      });
+    });
+
+    pager.onscroll = () =&gt; {
+      const idx = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth));
+      dotsEl.querySelectorAll(&#x27;.page-dot&#x27;).forEach((d, i) =&gt; d.classList.toggle(&#x27;active&#x27;, i === idx));
+    };
+  }
+
+  /* =========================================================
+     SIDEBAR CONTROL CENTER
+     ========================================================= */
+  function renderSidebar() {
+    const tr = LANGS[state.lang] || LANGS.en;
+    document.getElementById(&#x27;sbAppCount&#x27;).textContent = `${state.apps.length} installed apps • ${state.mode.toUpperCase()}`;
+    document.getElementById(&#x27;lblInterface&#x27;).textContent = tr.iface;
+    document.getElementById(&#x27;lblQuick&#x27;).textContent = tr.quick;
+    document.getElementById(&#x27;lblLayout&#x27;).textContent = tr.layout;
+    document.getElementById(&#x27;lblWallpapers&#x27;).textContent = tr.wp;
+    document.getElementById(&#x27;lblLanguages&#x27;).textContent = tr.lang;
+    document.getElementById(&#x27;sbDefaultBtn&#x27;).textContent = tr.setHome;
+
+    const sbModes = document.getElementById(&#x27;sbModes&#x27;);
+    sbModes.innerHTML = MODES.map(m =&gt;
+      `&lt;button class=&quot;sb-btn ${m.id === state.mode ? &#x27;active&#x27; : &#x27;&#x27;}&quot; data-mode=&quot;${m.id}&quot;&gt;${m.name}&lt;/button&gt;`
+    ).join(&#x27;&#x27;);
+    sbModes.querySelectorAll(&#x27;button&#x27;).forEach(b =&gt; b.addEventListener(&#x27;click&#x27;, () =&gt; {
+      state.mode = b.dataset.mode;
+      save();
+      renderAll();
+      const stg = document.getElementById(&#x27;stage&#x27;);
+      stg.classList.remove(&#x27;morph-flash&#x27;);
+      void stg.offsetWidth;
+      stg.classList.add(&#x27;morph-flash&#x27;);
+      const pg = document.getElementById(&#x27;pager&#x27;);
+      pg.classList.remove(&#x27;stagger-pop&#x27;);
+      void pg.offsetWidth;
+      pg.classList.add(&#x27;stagger-pop&#x27;);
+      setTimeout(() =&gt; pg.classList.remove(&#x27;stagger-pop&#x27;), 550);
+      showToast(`${b.textContent} mode`);
+    }));
+
+    const sbWps = document.getElementById(&#x27;sbWallpapers&#x27;);
+    sbWps.innerHTML = WALLPAPERS.map((bg, i) =&gt;
+      `&lt;button class=&quot;wp-chip ${i === state.wp ? &#x27;active&#x27; : &#x27;&#x27;}&quot; data-wp=&quot;${i}&quot; style=&quot;background:${bg}&quot;&gt;&lt;/button&gt;`
+    ).join(&#x27;&#x27;);
+    sbWps.querySelectorAll(&#x27;button&#x27;).forEach(b =&gt; b.addEventListener(&#x27;click&#x27;, () =&gt; {
+      state.wp = Number(b.dataset.wp);
+      save();
+      renderAll();
+    }));
+
+    const sbLangs = document.getElementById(&#x27;sbLangs&#x27;);
+    sbLangs.innerHTML = Object.entries(LANGS).map(([k, v]) =&gt;
+      `&lt;button class=&quot;sb-btn ${k === state.lang ? &#x27;active&#x27; : &#x27;&#x27;}&quot; data-lang=&quot;${k}&quot;&gt;${v.name}&lt;/button&gt;`
+    ).join(&#x27;&#x27;);
+    sbLangs.querySelectorAll(&#x27;button&#x27;).forEach(b =&gt; b.addEventListener(&#x27;click&#x27;, () =&gt; {
+      state.lang = b.dataset.lang;
+      save();
+      renderAll();
+    }));
+
+    document.getElementById(&#x27;tglClock&#x27;).classList.toggle(&#x27;on&#x27;, state.showClock);
+    document.getElementById(&#x27;tglSearch&#x27;).classList.toggle(&#x27;on&#x27;, state.showSearch);
+    document.getElementById(&#x27;tglDense&#x27;).classList.toggle(&#x27;on&#x27;, state.dense);
+    document.getElementById(&#x27;tglLabels&#x27;).classList.toggle(&#x27;on&#x27;, state.showLabels);
+    document.getElementById(&#x27;tglFx&#x27;).classList.toggle(&#x27;on&#x27;, state.fxEnabled);
+    document.getElementById(&#x27;tglRipple&#x27;).classList.toggle(&#x27;on&#x27;, state.rippleEnabled);
+    document.getElementById(&#x27;iconSizeSlider&#x27;).value = state.iconSize;
+    document.getElementById(&#x27;iconSizeVal&#x27;).textContent = state.iconSize + &#x27;px&#x27;;
+    document.getElementById(&#x27;sortAZ&#x27;).classList.toggle(&#x27;active&#x27;, state.sortOrder === &#x27;az&#x27;);
+    document.getElementById(&#x27;sortZA&#x27;).classList.toggle(&#x27;active&#x27;, state.sortOrder === &#x27;za&#x27;);
+    document.getElementById(&#x27;sortFav&#x27;).classList.toggle(&#x27;active&#x27;, state.sortOrder === &#x27;fav&#x27;);
+  }
+
+  function openSidebar() {
+    document.getElementById(&#x27;sidebar&#x27;).classList.add(&#x27;open&#x27;);
+    document.getElementById(&#x27;sidebarBackdrop&#x27;).classList.add(&#x27;open&#x27;);
+  }
+  function closeSidebar() {
+    document.getElementById(&#x27;sidebar&#x27;).classList.remove(&#x27;open&#x27;);
+    document.getElementById(&#x27;sidebarBackdrop&#x27;).classList.remove(&#x27;open&#x27;);
+  }
+
+  function openSearch() {
+    closeSidebar();
+    document.getElementById(&#x27;searchOverlay&#x27;).classList.add(&#x27;open&#x27;);
+    const inp = document.getElementById(&#x27;searchInput&#x27;);
+    inp.placeholder = (LANGS[state.lang] || LANGS.en).search;
+    inp.value = &#x27;&#x27;;
+    renderSearchResults(&#x27;&#x27;);
+    setTimeout(() =&gt; inp.focus(), 120);
+  }
+  function renderSearchResults(q) {
+    const query = q.trim().toLowerCase();
+    const list = state.apps.filter(a =&gt; !query || a.label.toLowerCase().includes(query));
+    const el = document.getElementById(&#x27;searchResults&#x27;);
+    el.innerHTML = list.map(a =&gt; appTileHtml(a)).join(&#x27;&#x27;);
+    bindTiles(el, pkg =&gt; { closeOverlays(); launchApp(pkg); });
+  }
+
+  function openFavorites() {
+    closeSidebar();
+    document.getElementById(&#x27;favOverlay&#x27;).classList.add(&#x27;open&#x27;);
+    renderFavPicker();
+  }
+  function renderFavPicker() {
+    const el = document.getElementById(&#x27;favPickerGrid&#x27;);
+    el.innerHTML = state.apps.map(a =&gt; appTileHtml(a, true)).join(&#x27;&#x27;);
+    bindTiles(el, pkg =&gt; {
+      if (state.favorites.includes(pkg)) state.favorites = state.favorites.filter(x =&gt; x !== pkg);
+      else state.favorites.unshift(pkg);
+      save();
+      renderFavPicker();
+      renderScreens();
+    });
+  }
+
+  function openAppMenu(pkg) {
+    selectedPkg = pkg;
+    const app = state.apps.find(a =&gt; a.packageName === pkg);
+    if (!app) return;
+    document.getElementById(&#x27;appMenuTitle&#x27;).textContent = app.label;
+    document.getElementById(&#x27;amFavBtn&#x27;).textContent = state.favorites.includes(pkg) ? &#x27;★ Remove from Favorites&#x27; : &#x27;☆ Pin to Favorites / Dock&#x27;;
+    document.getElementById(&#x27;amHideBtn&#x27;).textContent = state.hiddenApps.includes(pkg) ? &#x27;Show on Home Screen&#x27; : &#x27;Hide from Home Screen&#x27;;
+    document.getElementById(&#x27;appMenuOverlay&#x27;).classList.add(&#x27;open&#x27;);
+  }
+
+  function openHiddenManager() {
+    closeSidebar();
+    document.getElementById(&#x27;hiddenOverlay&#x27;).classList.add(&#x27;open&#x27;);
+    renderHiddenManager();
+  }
+  function renderHiddenManager() {
+    const el = document.getElementById(&#x27;hiddenGrid&#x27;);
+    const list = state.apps.filter(a =&gt; state.hiddenApps.includes(a.packageName));
+    if (!list.length) {
+      el.innerHTML = &#x27;&lt;div style=&quot;grid-column:1/-1;text-align:center;color:#94a3b8;padding:30px 10px;font-size:13px;&quot;&gt;No hidden apps. Long-press any app icon on Home to hide it.&lt;/div&gt;&#x27;;
+      return;
+    }
+    el.innerHTML = list.map(a =&gt; appTileHtml(a)).join(&#x27;&#x27;);
+    bindTiles(el, pkg =&gt; {
+      state.hiddenApps = state.hiddenApps.filter(x =&gt; x !== pkg);
+      save(); renderHiddenManager(); renderScreens();
+      showToast(&#x27;App restored to Home&#x27;);
+    });
+  }
+
+  function closeOverlays() {
+    closeSidebar();
+    document.getElementById(&#x27;searchOverlay&#x27;).classList.remove(&#x27;open&#x27;);
+    document.getElementById(&#x27;favOverlay&#x27;).classList.remove(&#x27;open&#x27;);
+    document.getElementById(&#x27;appMenuOverlay&#x27;).classList.remove(&#x27;open&#x27;);
+    document.getElementById(&#x27;hiddenOverlay&#x27;).classList.remove(&#x27;open&#x27;);
+  }
+
+  function renderAll() {
+    renderSidebar();
+    renderScreens();
+  }
+
+  // Android hardware Back &amp; Home hooks
+  window.handleAndroidBack = () =&gt; closeOverlays();
+  window.handleAndroidHome = () =&gt; {
+    closeOverlays();
+    document.getElementById(&#x27;pager&#x27;)?.scrollTo({ left: 0, behavior: &#x27;smooth&#x27; });
+  };
+
+  // Wire global buttons
+  document.getElementById(&#x27;edgeHandle&#x27;).addEventListener(&#x27;click&#x27;, openSidebar);
+  document.getElementById(&#x27;sidebarBackdrop&#x27;).addEventListener(&#x27;click&#x27;, closeSidebar);
+  document.getElementById(&#x27;closeSidebarBtn&#x27;).addEventListener(&#x27;click&#x27;, closeSidebar);
+  document.getElementById(&#x27;sbFavBtn&#x27;).addEventListener(&#x27;click&#x27;, openFavorites);
+  document.getElementById(&#x27;sbSearchBtn&#x27;).addEventListener(&#x27;click&#x27;, openSearch);
+  document.getElementById(&#x27;sbSysWpBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+    if (window.AndroidLauncher &amp;&amp; window.AndroidLauncher.openWallpaperPicker) {
+      window.AndroidLauncher.openWallpaperPicker();
+    } else showToast(&#x27;System wallpaper picker opens on Android&#x27;);
+  });
+  document.getElementById(&#x27;sbDefaultBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+    if (window.AndroidLauncher &amp;&amp; window.AndroidLauncher.openHomeSettings) {
+      window.AndroidLauncher.openHomeSettings();
+    } else showToast(&#x27;Default Home settings opens on Android&#x27;);
+  });
+
+  document.getElementById(&#x27;tglClock&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { state.showClock = !state.showClock; save(); renderAll(); });
+  document.getElementById(&#x27;tglSearch&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { state.showSearch = !state.showSearch; save(); renderAll(); });
+  document.getElementById(&#x27;tglDense&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { state.dense = !state.dense; save(); renderAll(); });
+
+  document.getElementById(&#x27;closeSearchBtn&#x27;).addEventListener(&#x27;click&#x27;, closeOverlays);
+  document.getElementById(&#x27;closeFavBtn&#x27;).addEventListener(&#x27;click&#x27;, closeOverlays);
+  document.getElementById(&#x27;searchInput&#x27;).addEventListener(&#x27;input&#x27;, e =&gt; renderSearchResults(e.target.value));
+
+  document.getElementById(&#x27;sbHiddenBtn&#x27;).addEventListener(&#x27;click&#x27;, openHiddenManager);
+  document.getElementById(&#x27;sbSysSetBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+    if (window.AndroidLauncher &amp;&amp; window.AndroidLauncher.openSystemSettings) window.AndroidLauncher.openSystemSettings();
+    else showToast(&#x27;System settings opens on Android&#x27;);
+  });
+  document.getElementById(&#x27;tglLabels&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { state.showLabels = !state.showLabels; save(); renderAll(); });
+  document.getElementById(&#x27;iconSizeSlider&#x27;).addEventListener(&#x27;input&#x27;, e =&gt; {
+    state.iconSize = Number(e.target.value);
+    document.getElementById(&#x27;iconSizeVal&#x27;).textContent = state.iconSize + &#x27;px&#x27;;
+    document.documentElement.style.setProperty(&#x27;--icon-size&#x27;, state.iconSize + &#x27;px&#x27;);
+    save();
+  });
+  document.getElementById(&#x27;sortAZ&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { state.sortOrder = &#x27;az&#x27;; save(); renderAll(); });
+  document.getElementById(&#x27;sortZA&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { state.sortOrder = &#x27;za&#x27;; save(); renderAll(); });
+  document.getElementById(&#x27;sortFav&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { state.sortOrder = &#x27;fav&#x27;; save(); renderAll(); });
+
+  document.getElementById(&#x27;closeAppMenuBtn&#x27;).addEventListener(&#x27;click&#x27;, closeOverlays);
+  document.getElementById(&#x27;closeHiddenBtn&#x27;).addEventListener(&#x27;click&#x27;, closeOverlays);
+  document.getElementById(&#x27;amOpenBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; { const p = selectedPkg; closeOverlays(); if (p) launchApp(p); });
+  document.getElementById(&#x27;amFavBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+    if (!selectedPkg) return;
+    if (state.favorites.includes(selectedPkg)) state.favorites = state.favorites.filter(x =&gt; x !== selectedPkg);
+    else state.favorites.unshift(selectedPkg);
+    save(); closeOverlays(); renderAll();
+  });
+  document.getElementById(&#x27;amHideBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+    if (!selectedPkg) return;
+    if (state.hiddenApps.includes(selectedPkg)) state.hiddenApps = state.hiddenApps.filter(x =&gt; x !== selectedPkg);
+    else state.hiddenApps.push(selectedPkg);
+    save(); closeOverlays(); renderAll(); showToast(&#x27;Updated hidden apps&#x27;);
+  });
+  document.getElementById(&#x27;amInfoBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+    if (window.AndroidLauncher &amp;&amp; window.AndroidLauncher.openAppInfo &amp;&amp; selectedPkg) window.AndroidLauncher.openAppInfo(selectedPkg);
+    else showToast(&#x27;App Info opens on Android&#x27;);
+    closeOverlays();
+  });
+  document.getElementById(&#x27;amUninstallBtn&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+    if (window.AndroidLauncher &amp;&amp; window.AndroidLauncher.uninstallApp &amp;&amp; selectedPkg) window.AndroidLauncher.uninstallApp(selectedPkg);
+    else showToast(&#x27;Uninstall prompt opens on Android&#x27;);
+    closeOverlays();
+  });
+
+  window.addEventListener(&#x27;resize&#x27;, () =&gt; renderScreens());
+
+  /* =========================================================
+     MESMERIZING LIVE PARTICLE CANVAS + TOUCH RIPPLES + ZEN MODE
+     ========================================================= */
+  document.getElementById(&#x27;tglFx&#x27;)?.addEventListener(&#x27;click&#x27;, () =&gt; {
+    state.fxEnabled = !state.fxEnabled; save(); renderSidebar();
+  });
+  document.getElementById(&#x27;tglRipple&#x27;)?.addEventListener(&#x27;click&#x27;, () =&gt; {
+    state.rippleEnabled = !state.rippleEnabled; save(); renderSidebar();
+  });
+
+  // Touch glow ripple on every tap
+  document.addEventListener(&#x27;pointerdown&#x27;, e =&gt; {
+    if (!state.rippleEnabled || state.mode === &#x27;nokia&#x27;) return;
+    const r = document.createElement(&#x27;span&#x27;);
+    r.className = &#x27;touch-ripple&#x27;;
+    r.style.left = e.clientX + &#x27;px&#x27;;
+    r.style.top = e.clientY + &#x27;px&#x27;;
+    document.body.appendChild(r);
+    setTimeout(() =&gt; r.remove(), 540);
+  }, { passive: true });
+
+  // Double-tap empty space on stage for Zen Wallpaper Mode
+  let lastTap = 0;
+  document.getElementById(&#x27;stage&#x27;).addEventListener(&#x27;click&#x27;, e =&gt; {
+    if (e.target.closest(&#x27;button, input, .hero-chip, .quick-search, .dock-bar, #sidebar&#x27;)) return;
+    const now = Date.now();
+    if (now - lastTap &lt; 300) {
+      const stg = document.getElementById(&#x27;stage&#x27;);
+      const zen = stg.classList.toggle(&#x27;zen-mode&#x27;);
+      showToast(zen ? &#x27;Zen Mode (double-tap to restore)&#x27; : &#x27;Home restored&#x27;);
+    }
+    lastTap = now;
+  });
+
+  // Interactive Live Aurora Particle Engine
+  const canvas = document.getElementById(&#x27;fxCanvas&#x27;);
+  const ctx = canvas.getContext(&#x27;2d&#x27;);
+  let particles = [];
+  let pointer = { x: -999, y: -999, active: false };
+  let scrollParallax = 0;
+
+  function resizeFx() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const count = Math.min(46, Math.max(24, Math.floor(window.innerWidth / 10)));
+    particles = Array.from({ length: count }, (_, i) =&gt; ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.42,
+      vy: (Math.random() - 0.5) * 0.38,
+      r: Math.random() * 2.4 + 0.9,
+      alpha: Math.random() * 0.55 + 0.25,
+      hue: (i * 23) % 360,
+      phase: Math.random() * Math.PI * 2
+    }));
+  }
+
+  window.addEventListener(&#x27;resize&#x27;, resizeFx);
+  document.addEventListener(&#x27;pointermove&#x27;, e =&gt; {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.active = true;
+  }, { passive: true });
+  document.addEventListener(&#x27;pointerup&#x27;, () =&gt; { pointer.active = false; }, { passive: true });
+
+  document.getElementById(&#x27;pager&#x27;).addEventListener(&#x27;scroll&#x27;, e =&gt; {
+    scrollParallax = e.target.scrollLeft * 0.12;
+  }, { passive: true });
+
+  let tick = 0;
+  function animateFx() {
+    requestAnimationFrame(animateFx);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!state.fxEnabled || state.mode === &#x27;nokia&#x27;) return;
+
+    tick += 0.016;
+    const isNothing = state.mode === &#x27;nothing&#x27;;
+    const isWindows = state.mode === &#x27;windows&#x27;;
+
+    for (let i = 0; i &lt; particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x &lt; 0) p.x = canvas.width;
+      if (p.x &gt; canvas.width) p.x = 0;
+      if (p.y &lt; 0) p.y = canvas.height;
+      if (p.y &gt; canvas.height) p.y = 0;
+
+      // Subtle magnetic drift toward touch
+      if (pointer.active) {
+        const dx = pointer.x - p.x;
+        const dy = pointer.y - p.y;
+        const d = Math.hypot(dx, dy);
+        if (d &lt; 130 &amp;&amp; d &gt; 1) {
+          p.x += (dx / d) * 0.85;
+          p.y += (dy / d) * 0.85;
+        }
+      }
+
+      const drawX = (p.x - scrollParallax % canvas.width + canvas.width) % canvas.width;
+      const pulse = 0.72 + Math.sin(tick * 2 + p.phase) * 0.28;
+
+      if (isWindows) {
+        ctx.fillStyle = `hsla(${p.hue}, 85%, 70%, ${p.alpha * 0.45 * pulse})`;
+        ctx.fillRect(drawX, p.y, p.r * 2.4, p.r * 2.4);
+      } else if (isNothing) {
+        ctx.beginPath();
+        ctx.arc(drawX, p.y, p.r * 0.9, 0, Math.PI * 2);
+        ctx.fillStyle = i % 9 === 0 ? `rgba(239,68,68,${0.8 * pulse})` : `rgba(255,255,255,${p.alpha * 0.55 * pulse})`;
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(drawX, p.y, p.r * pulse, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${p.alpha * pulse})`;
+        ctx.fill();
+      }
+
+      // Delicate constellation links between nearby particles
+      for (let j = i + 1; j &lt; particles.length; j++) {
+        const q = particles[j];
+        const qx = (q.x - scrollParallax % canvas.width + canvas.width) % canvas.width;
+        const dist = Math.hypot(drawX - qx, p.y - q.y);
+        if (dist &lt; 78) {
+          ctx.beginPath();
+          ctx.moveTo(drawX, p.y);
+          ctx.lineTo(qx, q.y);
+          ctx.strokeStyle = isNothing
+            ? `rgba(255,255,255,${(1 - dist / 78) * 0.14})`
+            : `hsla(${p.hue}, 90%, 78%, ${(1 - dist / 78) * 0.18})`;
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  resizeFx();
+  animateFx();
+
+  // Init
+  loadInstalledApps();
+  renderAll();
+  setInterval(updateClocks, 15000);
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe>
+  </div>
 </body>
 </html>
