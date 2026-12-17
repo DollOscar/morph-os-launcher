@@ -609,14 +609,105 @@
     .mode-nothing .hero-clock { font-family: monospace; font-weight: 700; }
 
     .mode-nokia {
-      background: linear-gradient(180deg, #98b082 0%, #839b6d 100%) !important;
-      color: #162412 !important;
+      background: var(--nokia-bg, linear-gradient(180deg, #98b082 0%, #839b6d 100%)) !important;
+      color: var(--nokia-fg, #162412) !important;
       --text-shadow: none;
     }
-    .mode-nokia .card-8d { background: rgba(22,36,18,0.12); border-color: rgba(22,36,18,0.35); box-shadow: none; }
-    .mode-nokia .hero-chip { background: rgba(22,36,18,0.18); color: #162412; }
-    .mode-nokia .note-widget-input { color: #162412; }
-    .mode-nokia .app-icon-wrap { filter: grayscale(1) contrast(1.3); box-shadow: none; }
+    .mode-nokia .card-8d { background: rgba(0,0,0,0.10); border-color: var(--nokia-border, rgba(22,36,18,0.35)); box-shadow: none; }
+    .mode-nokia .hero-chip { background: rgba(0,0,0,0.16); color: var(--nokia-fg, #162412); }
+    .mode-nokia .note-widget-input { color: var(--nokia-fg, #162412); }
+    .mode-nokia .app-icon-wrap { filter: grayscale(0.85) contrast(1.22); box-shadow: none; }
+    .mode-nokia .app-name { color: var(--nokia-fg, #162412) !important; }
+
+
+    /* App Drawer: 4 apps per row + A-Z fast-scroll side bar */
+    #drawerGrid.drawer-4col {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px 8px;
+      padding-right: 26px;
+    }
+    .drawer-letter-hdr {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #a5b4fc;
+      padding: 6px 4px 2px;
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+      margin-top: 4px;
+    }
+    .drawer-alpha-bar {
+      position: fixed;
+      right: 4px;
+      top: 108px;
+      bottom: 24px;
+      width: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 95;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      background: rgba(15,23,42,0.45);
+      border-radius: 999px;
+      padding: 6px 0;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .drawer-alpha-bar span {
+      font-size: 9px;
+      font-weight: 800;
+      color: rgba(255,255,255,0.78);
+      line-height: 1;
+      width: 100%;
+      text-align: center;
+      padding: 1px 0;
+    }
+    .drawer-alpha-bar span.active {
+      color: #fde047;
+      transform: scale(1.3);
+    }
+    #drawerAlphaBubble {
+      position: fixed;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%) scale(0.75);
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: var(--accent, #6366f1);
+      color: #fff;
+      font-size: 32px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    #drawerAlphaBubble.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    #floatDrawerFab { touch-action: none !important; transition: transform 0.12s ease, box-shadow 0.2s ease, left 0.22s ease, top 0.22s ease; }
+    #floatDrawerFab.dragging { transition: none !important; transform: scale(1.14); box-shadow: 0 0 24px var(--accent, #6366f1); }
+    .cv-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.18);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+    }
+    .cv-chip.active { background: var(--accent, #6366f1); border-color: rgba(255,255,255,0.45); }
+    .cv-chip b { color: #fca5a5; font-size: 12px; padding-left: 2px; }
 
     /* Empty screen CTA */
     .empty-screen-cta {
@@ -828,6 +919,121 @@
       transition: all 0.22s ease;
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  
+    /* High-Contrast Prompt Visibility & Balanced Color System */
+    .card-8d {
+      background: rgba(15, 23, 42, 0.64) !important;
+      border-color: rgba(255, 255, 255, 0.24) !important;
+      color: #f8fafc !important;
+    }
+    .cw-split-card {
+      border-color: rgba(255, 255, 255, 0.34) !important;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.34) !important;
+    }
+    .cw-clock-half, .cw-weather-half {
+      background: rgba(9, 14, 28, 0.58) !important;
+      border: 1px solid rgba(255, 255, 255, 0.24) !important;
+      color: #ffffff !important;
+    }
+    .cw-weather-half {
+      background: linear-gradient(145deg, rgba(15,23,42,0.52), rgba(9,14,28,0.68)) !important;
+    }
+    #heroClock, .hero-clock {
+      color: #ffffff !important;
+      font-weight: 800 !important;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.72), 0 1px 2px rgba(0,0,0,0.9) !important;
+    }
+    #heroDate, .hero-date {
+      color: #f1f5f9 !important;
+      font-weight: 700 !important;
+      opacity: 1 !important;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.75) !important;
+    }
+    .cw-big-temp {
+      color: #ffffff !important;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.75) !important;
+    }
+    .cw-city, .cw-cond {
+      color: #f8fafc !important;
+      opacity: 0.96 !important;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.7) !important;
+    }
+    .cw-mini-stats span {
+      background: rgba(255,255,255,0.14) !important;
+      color: #ffffff !important;
+      border-color: rgba(255,255,255,0.22) !important;
+    }
+    .weather-4d-panel {
+      background: rgba(9, 14, 28, 0.84) !important;
+      color: #f8fafc !important;
+      border-color: rgba(255,255,255,0.26) !important;
+    }
+    .w4d-metric {
+      background: rgba(255,255,255,0.11) !important;
+      border-color: rgba(255,255,255,0.16) !important;
+    }
+    .w4d-metric span { color: #cbd5e1 !important; opacity: 1 !important; }
+    #morningQuoteText {
+      color: #ffffff !important;
+      font-weight: 700 !important;
+      text-shadow: 0 1px 5px rgba(0,0,0,0.55);
+    }
+    #morningBadge { color: #fef08a !important; text-shadow: 0 1px 4px rgba(0,0,0,0.65); }
+    .note-widget-input {
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+    .note-widget-input::placeholder { color: rgba(226,232,240,0.72) !important; }
+    .app-name {
+      color: #ffffff !important;
+      font-weight: 700 !important;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.92), 0 0 8px rgba(0,0,0,0.65) !important;
+    }
+    .hero-chip {
+      background: rgba(15,23,42,0.72) !important;
+      color: #ffffff !important;
+      border-color: rgba(255,255,255,0.28) !important;
+    }
+    .drawer-letter-hdr { color: #fde047 !important; border-bottom-color: rgba(255,255,255,0.22) !important; }
+    /* Automatic crisp readability inside Classic / Nokia Mode */
+    .mode-nokia .card-8d,
+    .mode-nokia .cw-clock-half,
+    .mode-nokia .cw-weather-half {
+      background: rgba(255,255,255,0.22) !important;
+      border-color: var(--nokia-border, rgba(11,20,9,0.38)) !important;
+      color: var(--nokia-fg, #0b1409) !important;
+    }
+    .mode-nokia.dark-classic .card-8d,
+    .mode-nokia.dark-classic .cw-clock-half,
+    .mode-nokia.dark-classic .cw-weather-half {
+      background: rgba(15,23,42,0.58) !important;
+      border-color: rgba(255,255,255,0.26) !important;
+      color: #f8fafc !important;
+    }
+    .mode-nokia #heroClock, .mode-nokia .hero-clock,
+    .mode-nokia #heroDate, .mode-nokia .hero-date,
+    .mode-nokia .cw-big-temp, .mode-nokia .cw-city, .mode-nokia .cw-cond,
+    .mode-nokia #morningQuoteText, .mode-nokia .app-name,
+    .mode-nokia .note-widget-input, .mode-nokia .hero-chip {
+      color: var(--nokia-fg, #0b1409) !important;
+      text-shadow: none !important;
+    }
+    .mode-nokia .hero-chip { background: rgba(255,255,255,0.32) !important; border-color: var(--nokia-border, rgba(11,20,9,0.32)) !important; }
+    .mode-nokia #morningBadge { color: var(--nokia-fg, #0b1409) !important; text-shadow: none !important; opacity: 0.9; }
+    .mode-nokia.dark-classic .hero-chip { background: rgba(15,23,42,0.68) !important; border-color: rgba(255,255,255,0.28) !important; }
+    .mode-nokia.dark-classic #morningBadge { color: #fef08a !important; }
+    .mode-nokia .cw-mini-stats span {
+      background: rgba(0,0,0,0.14) !important;
+      color: var(--nokia-fg, #0b1409) !important;
+      border-color: var(--nokia-border, rgba(11,20,9,0.22)) !important;
+    }
+    .mode-nokia.dark-classic .cw-mini-stats span {
+      background: rgba(255,255,255,0.16) !important;
+      color: #ffffff !important;
+      border-color: rgba(255,255,255,0.24) !important;
+    }
+
   </style>
 </head>
 <body>
@@ -920,6 +1126,19 @@
           <option value="">Auto (Best App Language Voice)</option>
         </select>
         <div id="voiceStatusLine" style="font-size:10px;color:#93c5fd;line-height:1.35;">Speaks automatically in your selected app language.</div>
+        <div class="sb-title" style="margin:8px 0 2px;">Custom Voice Studio</div>
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:9px;display:flex;flex-direction:column;gap:6px;">
+          <input id="cvNameInput" type="text" placeholder="Voice name (e.g. Amma, Bestie)" style="width:100%;padding:7px 9px;border-radius:10px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.2);font-size:11px;outline:none;" />
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;"><span>Pitch</span><span id="cvPitchVal" style="color:#a5b4fc;font-weight:700;">1.05x</span></div>
+          <input id="cvPitchSlider" type="range" min="0.60" max="1.50" step="0.02" value="1.05" style="width:100%;accent-color:var(--accent);" />
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;"><span>Speed</span><span id="cvRateVal" style="color:#a5b4fc;font-weight:700;">0.96x</span></div>
+          <input id="cvRateSlider" type="range" min="0.70" max="1.35" step="0.02" value="0.96" style="width:100%;accent-color:var(--accent);" />
+          <div class="sb-grid-2">
+            <button class="sb-btn" id="cvTestBtn" type="button">▶ Test</button>
+            <button class="sb-btn active" id="cvSaveBtn" type="button">+ Save Voice</button>
+          </div>
+          <div id="cvSavedList" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+        </div>
         <div class="toggle-row">
           <span>Read Notifications / Brief</span>
           <button class="sb-btn" id="sbReadNotifBtn" style="padding:5px 10px;font-size:10.5px;">🔊 Read</button>
@@ -934,6 +1153,8 @@
         <span>Pick Any Colour</span>
         <input type="color" id="customColorPicker" value="#6366f1" style="width:44px;height:28px;border:none;background:none;cursor:pointer;" />
       </div>
+      <div class="sb-title" style="margin:6px 0 3px;">Classic Mode Colour</div>
+      <div class="sb-grid-3" id="sbClassicColors" style="grid-template-columns:repeat(5,1fr);margin-bottom:8px;"></div>
       <div class="toggle-row">
         <span>8D Depth Theme Feel</span>
         <button class="switch on" id="tgl8D"><span></span></button>
@@ -983,9 +1204,11 @@
       <button class="sb-btn" id="closeDrawerBtn" style="padding:11px 14px;">✕</button>
     </div>
     <div style="font-size:11px;color:#94a3b8;margin-top:8px;">Tap to open • Long-press any app to add to Screen 1, Screen 2, or Bottom Bar</div>
-    <div class="overlay-scroll">
-      <div id="drawerGrid" class="app-grid"></div>
+    <div class="overlay-scroll" id="drawerScrollBox">
+      <div id="drawerGrid" class="app-grid drawer-4col"></div>
     </div>
+    <div id="drawerAlphaBar" class="drawer-alpha-bar"></div>
+    <div id="drawerAlphaBubble">A</div>
   </div>
 
   <!-- Screen / Dock Picker Overlay -->
@@ -1107,9 +1330,12 @@
     showNote: true,
     showAvatar: false,
     fullScreenAvatar: true,
-    avatarDim: 45,
+    avatarDim: 52,
     voiceGender: 'female',
     voiceStyle: 'dost',
+    customVoices: [],
+    activeCustomVoiceId: '',
+    classicBg: '#98b082',
     selectedVoice: '',
     showWeather: true,
     weatherCache: null,
@@ -1152,7 +1378,32 @@
     return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
   }
 
+  const CLASSIC_PRESETS = [
+    { id: '#98b082', name: 'LCD' },
+    { id: '#d4a359', name: 'Amber' },
+    { id: '#64b5f6', name: 'Ice' },
+    { id: '#e5989b', name: 'Rose' },
+    { id: '#334155', name: 'Dark' }
+  ];
+  function hexLum(hex) {
+    const h = String(hex || '#98b082').replace('#', '');
+    if (h.length !== 6) return 150;
+    const r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+    return 0.299*r + 0.587*g + 0.114*b;
+  }
+  function applyClassicThemeColor() {
+    const stg = document.getElementById('stage');
+    if (!stg) return;
+    const col = state.classicBg || '#98b082';
+    const isDark = hexLum(col) < 120;
+    stg.style.setProperty('--nokia-bg', `linear-gradient(180deg, ${col} 0%, ${isDark ? '#0f172a' : col}ee 100%)`);
+    stg.style.setProperty('--nokia-fg', isDark ? '#f8fafc' : '#0b1409');
+    stg.classList.toggle('dark-classic', isDark);
+    stg.style.setProperty('--nokia-border', isDark ? 'rgba(255,255,255,0.28)' : 'rgba(22,36,18,0.35)');
+  }
+
   function applyAccent() {
+    applyClassicThemeColor();
     document.documentElement.style.setProperty('--accent', state.accent);
     document.documentElement.style.setProperty('--accent-glow', hexToRgba(state.accent, 0.55));
     const cp = document.getElementById('customColorPicker');
@@ -1586,11 +1837,22 @@
     if (sbVS) {
       sbVS.innerHTML = vStyles.map(v => `<button class="sb-btn ${state.voiceStyle === v.id ? 'active' : ''}" data-vs="${v.id}">${v.name}</button>`).join('');
       sbVS.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-        state.voiceStyle = b.dataset.vs; save(); renderSidebar();
+        state.voiceStyle = b.dataset.vs; state.activeCustomVoiceId = ''; save(); renderSidebar();
         speakAvatar(getSlangGreeting());
       }));
     }
     populateVoiceSelect();
+    const sbCC = document.getElementById('sbClassicColors');
+    if (sbCC) {
+      sbCC.innerHTML = CLASSIC_PRESETS.map(c => `<button class="sb-btn ${(state.classicBg||'#98b082').toLowerCase()===c.id.toLowerCase()?'active':''}" data-cc="${c.id}" style="padding:6px 2px;font-size:9.5px;border-bottom:3px solid ${c.id};">${c.name}</button>`).join('');
+      sbCC.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        state.classicBg = b.dataset.cc;
+        if (state.mode !== 'nokia') state.mode = 'nokia';
+        save(); applyClassicThemeColor(); renderAll();
+        showToast('Classic colour updated!');
+      }));
+    }
+    renderCustomVoiceChips();
     const ai = document.getElementById('avatarAnalysisInfo'); if (ai && state.avatarMeta) ai.textContent = state.avatarMeta;
     document.getElementById('tglSeconds').classList.toggle('on', state.showSeconds);
     document.getElementById('tglBattery').classList.toggle('on', state.showBattery);
@@ -1615,10 +1877,51 @@
   }
   function renderDrawer(q) {
     const query = q.trim().toLowerCase();
-    const list = state.apps.filter(a => !state.hiddenApps.includes(a.packageName)).filter(a => !query || a.label.toLowerCase().includes(query));
+    const list = state.apps
+      .filter(a => !state.hiddenApps.includes(a.packageName))
+      .filter(a => !query || a.label.toLowerCase().includes(query))
+      .sort((a, b) => a.label.localeCompare(b.label));
     const el = document.getElementById('drawerGrid');
-    el.innerHTML = list.map(a => appTileHtml(a)).join('');
+    const alphaBar = document.getElementById('drawerAlphaBar');
+    let lastL = '';
+    const lettersPresent = new Set();
+    let htmlOut = '';
+    for (const a of list) {
+      const ch = (a.label || '#').trim().charAt(0).toUpperCase();
+      const letter = /[A-Z]/.test(ch) ? ch : '#';
+      if (!query && letter !== lastL) {
+        lastL = letter;
+        lettersPresent.add(letter);
+        htmlOut += `<div class="drawer-letter-hdr" data-letter="${letter}">${letter}</div>`;
+      }
+      htmlOut += appTileHtml(a);
+    }
+    el.innerHTML = htmlOut || `<div class="empty-screen-cta">No apps found</div>`;
     bindTiles(el, pkg => { closeOverlays(); launchApp(pkg); }, true);
+
+    if (alphaBar) {
+      const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('');
+      alphaBar.innerHTML = alpha.map(l => `<span data-l="${l}" style="opacity:${lettersPresent.has(l) || !query ? 0.92 : 0.35};">${l}</span>`).join('');
+      const jumpTo = clientY => {
+        const rect = alphaBar.getBoundingClientRect();
+        const pct = Math.max(0, Math.min(0.999, (clientY - rect.top) / rect.height));
+        const letter = alpha[Math.floor(pct * alpha.length)];
+        alphaBar.querySelectorAll('span').forEach(s => s.classList.toggle('active', s.dataset.l === letter));
+        const bub = document.getElementById('drawerAlphaBubble');
+        if (bub) { bub.textContent = letter; bub.classList.add('show'); }
+        const hdr = el.querySelector(`.drawer-letter-hdr[data-letter="${letter}"]`);
+        const sc = document.getElementById('drawerScrollBox');
+        if (hdr && sc) sc.scrollTop = Math.max(0, hdr.offsetTop - 8);
+      };
+      const hideBub = () => {
+        alphaBar.querySelectorAll('span').forEach(s => s.classList.remove('active'));
+        document.getElementById('drawerAlphaBubble')?.classList.remove('show');
+      };
+      alphaBar.onpointerdown = e => { alphaBar.setPointerCapture(e.pointerId); jumpTo(e.clientY); };
+      alphaBar.onpointermove = e => { if (e.buttons || e.pointerType === 'touch') jumpTo(e.clientY); };
+      alphaBar.onpointerup = hideBub;
+      alphaBar.onpointercancel = hideBub;
+    }
   }
 
   let pickerTarget = 'screen1';
@@ -1695,7 +1998,7 @@
     if (window.AndroidLauncher?.openWallpaperPicker) window.AndroidLauncher.openWallpaperPicker();
     else showToast('Opens system wallpaper picker');
   });
-  document.getElementById('customColorPicker').addEventListener('input', e => { state.accent = e.target.value; save(); applyAccent(); renderSidebar(); });
+  document.getElementById('customColorPicker').addEventListener('input', e => { state.accent = e.target.value; if (state.mode === 'nokia') state.classicBg = e.target.value; save(); applyAccent(); renderSidebar(); });
 
   const bindToggle = (id, key) => document.getElementById(id).addEventListener('click', () => { state[key] = !state[key]; save(); renderAll(); });
   bindToggle('tgl8D', 'is8D');
@@ -1743,24 +2046,40 @@
     closeOverlays();
   });
 
-  // Draggable Floating All-Apps Drawer Button
+  // High-Sensitivity Draggable Floating All-Apps Drawer Button + Edge Snap
   const fab = document.getElementById('floatDrawerFab');
   let ds = null, moved = false;
   fab.addEventListener('pointerdown', e => {
+    if (!state.showFloatFab) return;
     const r = fab.getBoundingClientRect();
     ds = { x: e.clientX, y: e.clientY, left: r.left, top: r.top };
     moved = false;
-    fab.setPointerCapture(e.pointerId);
+    fab.classList.add('dragging');
+    try { fab.setPointerCapture(e.pointerId); } catch (_) {}
   });
   fab.addEventListener('pointermove', e => {
     if (!ds) return;
     const dx = e.clientX - ds.x, dy = e.clientY - ds.y;
-    if (Math.hypot(dx, dy) > 6) moved = true;
+    if (Math.hypot(dx, dy) > 4) moved = true;
     fab.style.right = 'auto'; fab.style.bottom = 'auto';
-    fab.style.left = Math.max(8, Math.min(window.innerWidth - 56, ds.left + dx)) + 'px';
-    fab.style.top = Math.max(40, Math.min(window.innerHeight - 100, ds.top + dy)) + 'px';
+    fab.style.left = Math.max(6, Math.min(window.innerWidth - 56, ds.left + dx)) + 'px';
+    fab.style.top = Math.max(36, Math.min(window.innerHeight - 96, ds.top + dy)) + 'px';
   });
-  fab.addEventListener('pointerup', () => { if (ds && !moved) openDrawer(); ds = null; });
+  const endFabDrag = () => {
+    if (!ds) return;
+    fab.classList.remove('dragging');
+    if (!moved) {
+      openDrawer();
+    } else {
+      // Snappy magnetic edge snap so it never blocks app icons
+      const r = fab.getBoundingClientRect();
+      const snapLeft = (r.left + r.width / 2) < window.innerWidth / 2;
+      fab.style.left = snapLeft ? '8px' : (window.innerWidth - r.width - 8) + 'px';
+    }
+    ds = null;
+  };
+  fab.addEventListener('pointerup', endFabDrag);
+  fab.addEventListener('pointercancel', endFabDrag);
 
   // Touch ripple
   document.addEventListener('pointerdown', e => {
@@ -1811,8 +2130,8 @@
     reader.onload = ev => {
       const img = new Image();
       img.onload = () => {
-        // Resize cleanly so it saves inside localStorage smoothly
-        const maxSide = 260;
+        // Resize to crisp HD 540px so full-screen 8D looks sharp and still fits localStorage
+        const maxSide = 540;
         const scale = Math.min(maxSide / img.width, maxSide / img.height, 1);
         const w = Math.max(1, Math.round(img.width * scale));
         const h = Math.max(1, Math.round(img.height * scale));
@@ -1837,10 +2156,10 @@
         const hex = '#' + [avgR, avgG, avgB].map(v => v.toString(16).padStart(2, '0')).join('');
         const tone = avgLum > 140 ? 'Bright Portrait' : avgLum > 85 ? 'Balanced Studio' : 'Moody Cinematic';
 
-        state.avatarImg = c.toDataURL('image/jpeg', 0.84);
+        state.avatarImg = c.toDataURL('image/jpeg', 0.78);
         state.accent = hex;
         state.fullScreenAvatar = true;
-        state.showAvatar = false;
+        state.showAvatar = true;
         state.avatarMeta = `8D Enhanced • ${tone} • Accent ${hex.toUpperCase()}`;
         save();
         renderAll();
@@ -2307,7 +2626,10 @@
       fast:  { rate: 1.08, pitch: 1.06 },
       soft:  { rate: 0.89, pitch: 1.10 }
     };
-    const st = styleMap[state.voiceStyle] || styleMap.dost;
+    const activeCV = (state.customVoices || []).find(v => v.id === state.activeCustomVoiceId);
+    const st = activeCV
+      ? { rate: Number(activeCV.rate) || 0.96, pitch: Number(activeCV.pitch) || 1.04 }
+      : (styleMap[state.voiceStyle] || styleMap.dost);
     let basePitch = st.pitch;
 
     // 1) Prefer Native Android TextToSpeech inside the MORPH OS APK (reads ALL Indian scripts natively!)
@@ -2403,6 +2725,70 @@
   document.getElementById('sbVoiceSelect').addEventListener('change', e => {
     state.selectedVoice = e.target.value; save();
   });
+  function renderCustomVoiceChips() {
+    const box = document.getElementById('cvSavedList');
+    if (!box) return;
+    const list = state.customVoices || [];
+    if (!list.length) {
+      box.innerHTML = `<span style="font-size:10px;color:#94a3b8;">No custom voices saved yet.</span>`;
+      return;
+    }
+    box.innerHTML = list.map(v => `
+      <span class="cv-chip ${state.activeCustomVoiceId === v.id ? 'active' : ''}" data-cv="${escapeHtml(v.id)}">
+        <span>${escapeHtml(v.name)} (${Number(v.pitch).toFixed(2)}p/${Number(v.rate).toFixed(2)}s)</span>
+        <b data-del="${escapeHtml(v.id)}">×</b>
+      </span>`).join('');
+    box.querySelectorAll('.cv-chip').forEach(ch => {
+      ch.addEventListener('click', e => {
+        const delId = e.target.getAttribute('data-del');
+        if (delId) {
+          state.customVoices = (state.customVoices || []).filter(x => x.id !== delId);
+          if (state.activeCustomVoiceId === delId) state.activeCustomVoiceId = '';
+          save(); renderCustomVoiceChips();
+          showToast('Custom voice deleted');
+          return;
+        }
+        const id = ch.getAttribute('data-cv');
+        state.activeCustomVoiceId = state.activeCustomVoiceId === id ? '' : id;
+        save(); renderCustomVoiceChips();
+        speakAvatar(getSlangGreeting());
+      });
+    });
+  }
+  document.getElementById('cvPitchSlider')?.addEventListener('input', e => {
+    document.getElementById('cvPitchVal').textContent = Number(e.target.value).toFixed(2) + 'x';
+  });
+  document.getElementById('cvRateSlider')?.addEventListener('input', e => {
+    document.getElementById('cvRateVal').textContent = Number(e.target.value).toFixed(2) + 'x';
+  });
+  document.getElementById('cvTestBtn')?.addEventListener('click', () => {
+    const prev = state.activeCustomVoiceId;
+    const tempId = '__test__';
+    const p = Number(document.getElementById('cvPitchSlider').value) || 1.05;
+    const r = Number(document.getElementById('cvRateSlider').value) || 0.96;
+    state.customVoices = (state.customVoices || []).filter(x => x.id !== tempId);
+    state.customVoices.push({ id: tempId, name: 'Test', pitch: p, rate: r });
+    state.activeCustomVoiceId = tempId;
+    speakAvatar(getSlangGreeting());
+    setTimeout(() => {
+      state.customVoices = (state.customVoices || []).filter(x => x.id !== tempId);
+      state.activeCustomVoiceId = prev;
+    }, 300);
+  });
+  document.getElementById('cvSaveBtn')?.addEventListener('click', () => {
+    const nm = (document.getElementById('cvNameInput').value || '').trim();
+    if (!nm) { showToast('Enter a voice name first'); return; }
+    const p = Number(document.getElementById('cvPitchSlider').value) || 1.05;
+    const r = Number(document.getElementById('cvRateSlider').value) || 0.96;
+    const id = 'cv_' + Date.now();
+    state.customVoices = [...(state.customVoices || []), { id, name: nm, pitch: p, rate: r }];
+    state.activeCustomVoiceId = id;
+    document.getElementById('cvNameInput').value = '';
+    save(); renderCustomVoiceChips();
+    showToast(`Saved custom voice "${nm}"!`);
+    speakAvatar(getSlangGreeting());
+  });
+
   document.getElementById('sbReadNotifBtn').addEventListener('click', () => {
     closeSidebar(); readFullMorningBrief();
   });
