@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MORPH OS Launcher</title>
+  <title>MORPH OS 8D Launcher</title>
   <style>
     :root {
       --icon-size: clamp(50px, 14vw, 60px);
-      --icon-radius: 15px;
+      --icon-radius: 26%;
       --gap-y: clamp(14px, 2.2vh, 22px);
-      --text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+      --text-shadow: 0 2px 8px rgba(0, 0, 0, 0.72);
       --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.55);
+      --depth-shadow: 0 18px 36px -10px rgba(0,0,0,0.68), 0 0 0 1px rgba(255,255,255,0.18) inset, 0 1px 0 rgba(255,255,255,0.34) inset;
     }
 
     * {
@@ -25,12 +27,12 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Tamil', sans-serif;
-      background: #050816;
+      background: #040712;
       color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'Noto Sans Telugu', 'Noto Sans Devanagari', 'Noto Sans Tamil', sans-serif;
     }
 
-    /* Fullscreen Edge-to-Edge Wallpaper Stage */
+    /* Fullscreen 8D Stage */
     #stage {
       position: fixed;
       inset: 0;
@@ -39,24 +41,73 @@
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
-      /* Generous safe padding below Android's REAL status bar & above nav buttons */
       padding-top: max(36px, calc(env(safe-area-inset-top, 24px) + 14px));
-      padding-bottom: max(56px, calc(env(safe-area-inset-bottom, 16px) + 14px));
+      padding-bottom: max(54px, calc(env(safe-area-inset-bottom, 16px) + 12px));
+      perspective: 1100px;
       transition: background 0.35s ease, color 0.25s ease;
     }
-
-    /* Subtle dark scrim so icons/text stay readable on any wallpaper */
     #stage::before {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.34) 100%);
+      background:
+        radial-gradient(circle at 22% 16%, var(--accent-glow) 0%, transparent 46%),
+        radial-gradient(circle at 80% 82%, rgba(236,72,153,0.22) 0%, transparent 48%),
+        linear-gradient(180deg, rgba(2,6,23,0.36) 0%, rgba(2,6,23,0.14) 50%, rgba(2,6,23,0.5) 100%);
       pointer-events: none;
       z-index: 0;
     }
     #stage.mode-nokia::before { display: none; }
 
-    /* Mesmerizing Live FX Canvas & Portal Morph */
+    /* Fullscreen Inside-the-Screen 8D Living Avatar */
+    #fullAvatarLayer {
+      position: fixed;
+      inset: -16px;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    #fullAvatarLayer.active { opacity: 1; }
+    #fullAvatarImg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      filter: contrast(1.08) saturate(1.12);
+      transform-origin: center center;
+      animation: fsBreathe 6.5s ease-in-out infinite;
+      transition: transform 0.2s ease-out, filter 0.3s ease;
+    }
+    #fullAvatarDim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 30%, rgba(2,6,23,0.12) 0%, rgba(2,6,23,0.58) 72%, rgba(2,6,23,0.82) 100%);
+    }
+    #speakEdgeGlow {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 46px var(--accent-glow);
+      transition: opacity 0.25s ease;
+    }
+    #speakEdgeGlow.active {
+      opacity: 1;
+      animation: edgePulse 0.55s ease-in-out infinite;
+    }
+    @keyframes fsBreathe {
+      0%, 100% { transform: scale(1.02); }
+      50% { transform: scale(1.065); }
+    }
+    @keyframes edgePulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    /* Live 8D Aurora Particles */
     #fxCanvas {
       position: absolute;
       inset: 0;
@@ -65,81 +116,93 @@
       pointer-events: none;
       z-index: 0;
     }
-    @keyframes morphPortal {
-      0% { opacity: 0.85; transform: scale(0.92); filter: brightness(1.35) blur(1px); }
-      100% { opacity: 1; transform: scale(1); filter: brightness(1) blur(0); }
-    }
-    .morph-flash { animation: morphPortal 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
 
-    @keyframes iconPopIn {
-      0% { opacity: 0; transform: translateY(14px) scale(0.86); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .stagger-pop .app-tile {
-      animation: iconPopIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-    }
+    /* Font Kits */
+    #stage.font-system { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif; }
+    #stage.font-rounded { font-family: ui-rounded, 'SF Pro Rounded', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif; letter-spacing: 0.01em; }
+    #stage.font-serif { font-family: Georgia, 'Times New Roman', Cambria, serif; }
+    #stage.font-mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+    #stage.font-bold .app-name, #stage.font-bold .hero-clock, #stage.font-bold .hero-date { font-weight: 800; }
 
-    @keyframes rippleExpand {
-      0% { transform: translate(-50%, -50%) scale(0); opacity: 0.7; }
-      100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
-    }
-    .touch-ripple {
-      position: fixed;
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255,255,255,0.48) 0%, rgba(99,102,241,0.28) 45%, transparent 72%);
-      pointer-events: none;
-      z-index: 999;
-      animation: rippleExpand 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes glowPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(99,102,241,0.0), 0 10px 26px rgba(0,0,0,0.35); }
-      50% { box-shadow: 0 0 22px 2px rgba(129,140,248,0.45), 0 10px 26px rgba(0,0,0,0.35); }
-    }
-    .hero-chip { animation: glowPulse 3.6s ease-in-out infinite; }
-
-    /* Zen Mode (Double-tap home screen) */
-    #stage.zen-mode .home-page .app-grid,
-    #stage.zen-mode .home-page .quick-search,
-    #stage.zen-mode .dock-bar,
-    #stage.zen-mode #pageDots {
-      opacity: 0;
-      pointer-events: none;
-      transform: scale(0.95);
-      transition: all 0.35s ease;
-    }
-    #stage .home-page .app-grid,
-    #stage .home-page .quick-search,
-    #stage .dock-bar,
-    #stage #pageDots {
-      transition: opacity 0.3s ease, transform 0.3s ease;
-    }
-
-    /* Icon Style Kits */
+    /* Icon Shape Kits */
     #stage.icon-squircle { --icon-radius: 26%; }
     #stage.icon-circle { --icon-radius: 50%; }
     #stage.icon-teardrop { --icon-radius: 50% 50% 50% 10%; }
     #stage.icon-square { --icon-radius: 10%; }
     #stage.icon-hex .app-icon-wrap {
       border-radius: 0 !important;
-      clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
-    }
-    #stage.icon-mono .app-icon-wrap {
-      filter: grayscale(1) contrast(1.18) brightness(0.96);
-      border: 1px solid rgba(255,255,255,0.28);
-      background: rgba(255,255,255,0.1);
+      clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0% 50%);
     }
 
-    /* Font Kits (100% offline-safe system stacks) */
-    #stage.font-system { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif; }
-    #stage.font-rounded { font-family: ui-rounded, 'SF Pro Rounded', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif; letter-spacing: 0.01em; }
-    #stage.font-serif { font-family: Georgia, 'Times New Roman', Cambria, serif; }
-    #stage.font-mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace; }
-    #stage.font-bold .app-name, #stage.font-bold .hero-clock, #stage.font-bold .hero-date { font-weight: 800; letter-spacing: 0.015em; }
+    /* Custom Icon Packs (Original / Letters / Letter Outline / 8D Glass / Neon) */
+    #stage.pack-glass .app-icon-wrap {
+      box-shadow: 0 12px 24px -6px rgba(0,0,0,0.62), 0 0 0 1.5px rgba(255,255,255,0.38) inset, 0 2px 6px rgba(255,255,255,0.28) inset;
+      background: linear-gradient(155deg, rgba(255,255,255,0.28), rgba(255,255,255,0.06));
+      backdrop-filter: blur(12px);
+    }
+    #stage.pack-neon .app-icon-wrap {
+      box-shadow: 0 0 0 2px var(--accent), 0 0 16px var(--accent-glow), 0 10px 20px rgba(0,0,0,0.55);
+    }
+    .letter-tile {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: clamp(20px, 5.6vw, 26px);
+      letter-spacing: -0.04em;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+      position: relative;
+      overflow: hidden;
+    }
+    .letter-tile::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0.04) 45%, transparent 65%);
+      pointer-events: none;
+    }
+    .letter-outline {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: clamp(19px, 5.2vw, 24px);
+      color: #fff;
+      background: rgba(15, 23, 42, 0.56);
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 16px var(--accent-glow) inset, 0 0 12px var(--accent-glow);
+      backdrop-filter: blur(14px);
+    }
 
-    /* Horizontal Multi-Screen Pager */
+    /* 8D Ultra Depth Cards */
+    .card-8d {
+      border-radius: 24px;
+      padding: 13px 15px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.16) 0%, rgba(15,23,42,0.48) 100%);
+      border: 1px solid rgba(255,255,255,0.22);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: var(--depth-shadow);
+      transform-style: preserve-3d;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    }
+    #stage.theme-8d .card-8d {
+      box-shadow: 0 22px 44px -10px rgba(0,0,0,0.75), 0 0 26px -6px var(--accent-glow), 0 1px 0 rgba(255,255,255,0.4) inset;
+    }
+    #stage.theme-8d .app-icon-wrap {
+      transform: translateZ(14px);
+      box-shadow: 0 14px 26px -6px rgba(0,0,0,0.68), 0 0 14px -4px var(--accent-glow), 0 1.5px 0 rgba(255,255,255,0.4) inset;
+    }
+    #stage.theme-8d .home-page {
+      transform-style: preserve-3d;
+    }
+
+    /* Horizontal Multi-Screen Pager (2 Main Screens!) */
     #pager {
       position: relative;
       z-index: 1;
@@ -150,7 +213,6 @@
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
       scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
     }
     #pager::-webkit-scrollbar { display: none; }
 
@@ -160,47 +222,114 @@
       height: 100%;
       scroll-snap-align: start;
       scroll-snap-stop: always;
-      padding: 6px 16px 10px;
+      padding: 6px 16px 8px;
       display: flex;
       flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .home-page::-webkit-scrollbar { display: none; }
+
+    /* 8D Talking Photo Avatar Widget */
+    .avatar-8d-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 12px;
       overflow: hidden;
     }
+    .avatar-8d-frame {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
+      flex-shrink: 0;
+      padding: 2.5px;
+      background: linear-gradient(145deg, var(--accent), #ec4899, #38bdf8);
+      box-shadow: 0 12px 26px -6px var(--accent-glow), 0 0 18px var(--accent-glow);
+      transition: transform 0.18s ease-out;
+      animation: avatarBreathe 4.2s ease-in-out infinite;
+    }
+    .avatar-8d-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 19px;
+      display: block;
+      filter: contrast(1.08) saturate(1.12);
+    }
+    .avatar-8d-frame::after {
+      content: '';
+      position: absolute;
+      inset: 2.5px;
+      border-radius: 19px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.28) 0%, transparent 45%, rgba(0,0,0,0.25) 100%);
+      pointer-events: none;
+    }
+    @keyframes avatarBreathe {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.035) translateY(-2px); }
+    }
+    @keyframes avatarSpeak {
+      0%, 100% { transform: scale(1.03); box-shadow: 0 0 22px 2px var(--accent-glow), 0 0 0 0 rgba(255,255,255,0.4); }
+      50% { transform: scale(1.08); box-shadow: 0 0 34px 8px var(--accent-glow), 0 0 0 6px rgba(255,255,255,0.08); }
+    }
+    .avatar-8d-frame.speaking {
+      animation: avatarSpeak 0.42s ease-in-out infinite;
+    }
+    .voice-waves {
+      display: inline-flex;
+      align-items: center;
+      gap: 2.5px;
+      height: 14px;
+    }
+    .voice-waves span {
+      width: 3px;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--accent);
+      transition: height 0.15s ease;
+    }
+    .voice-waves.active span {
+      animation: waveBar 0.48s ease-in-out infinite;
+    }
+    .voice-waves.active span:nth-child(2) { animation-delay: 0.1s; }
+    .voice-waves.active span:nth-child(3) { animation-delay: 0.2s; }
+    .voice-waves.active span:nth-child(4) { animation-delay: 0.14s; }
+    @keyframes waveBar {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
 
-    /* Clean Hero Clock / Widget Area on Page 1 */
+    /* Hero Widget */
     .hero-widget {
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 8px 6px 16px;
-      text-shadow: var(--text-shadow);
-    }
-    .hero-widget.centered {
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 18px 8px 22px;
     }
     .hero-clock {
-      font-size: clamp(46px, 13vw, 62px);
-      font-weight: 200;
+      font-size: clamp(38px, 11vw, 54px);
+      font-weight: 300;
       line-height: 0.96;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
+      text-shadow: var(--text-shadow);
     }
     .hero-date {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      opacity: 0.92;
-      margin-top: 6px;
+      opacity: 0.9;
+      margin-top: 5px;
     }
     .hero-chip {
       padding: 8px 12px;
       border-radius: 18px;
-      background: rgba(15, 23, 42, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      background: rgba(15,23,42,0.52);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
       font-size: 12px;
       font-weight: 700;
       display: flex;
@@ -208,25 +337,209 @@
       gap: 8px;
       cursor: pointer;
     }
-
-    /* Subtle iOS/Pixel Quick Search Pill */
-    .quick-search {
-      width: 100%;
+    /* 4D Animated Weather Pill in Time Bar */
+    .weather-4d-pill {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px 15px;
-      border-radius: 999px;
+      gap: 7px;
+      padding: 6px 10px 6px 8px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(99,102,241,0.22));
+      border: 1px solid rgba(255,255,255,0.28);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.32);
+      color: #fff;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      transform-style: preserve-3d;
+      position: relative;
+      overflow: hidden;
+    }
+    .weather-4d-pill::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,0.22) 50%, transparent 80%);
+      transform: translateX(-120%);
+      animation: w4dShimmer 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .weather-4d-pill:active { transform: scale(0.95); }
+    @keyframes w4dShimmer {
+      0%, 65% { transform: translateX(-120%); }
+      100% { transform: translateX(120%); }
+    }
+    .w4d-icon { width: 32px; height: 32px; flex-shrink: 0; overflow: visible; }
+    .w4d-sun-spin { transform-origin: 16px 16px; animation: w4dSpin 14s linear infinite; }
+    @keyframes w4dSpin { to { transform: rotate(360deg); } }
+    .w4d-cloud-drift { animation: w4dDrift 3.6s ease-in-out infinite alternate; }
+    @keyframes w4dDrift { from { transform: translateX(-1.5px); } to { transform: translateX(1.8px); } }
+    .w4d-rain-drop { animation: w4dFall 1.1s linear infinite; }
+    .w4d-rain-drop.d2 { animation-delay: 0.35s; }
+    .w4d-rain-drop.d3 { animation-delay: 0.7s; }
+    @keyframes w4dFall {
+      0% { transform: translateY(-2px); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateY(7px); opacity: 0; }
+    }
+    .w4d-bolt { animation: w4dFlash 2.4s ease-in-out infinite; }
+    @keyframes w4dFlash { 0%, 82%, 100% { opacity: 0.25; } 86%, 92% { opacity: 1; } }
+    .w4d-star { animation: w4dTwinkle 2.2s ease-in-out infinite alternate; }
+    @keyframes w4dTwinkle { from { opacity: 0.35; } to { opacity: 1; } }
+    .w4d-temp { font-size: 15px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+    .w4d-sub { font-size: 9px; font-weight: 700; opacity: 0.85; line-height: 1.15; white-space: nowrap; }
+    .weather-4d-panel {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(15,23,42,0.72), rgba(30,41,59,0.62));
       border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.3);
+      animation: w4dFadeIn 0.24s ease;
+    }
+    .weather-4d-panel.open { display: block; }
+    @keyframes w4dFadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    .w4d-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 7px 0 8px;
+    }
+    .w4d-metric {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 5px 4px;
+      text-align: center;
+    }
+    .w4d-metric b { display: block; font-size: 11px; color: #f8fafc; }
+    .w4d-metric span { font-size: 9px; opacity: 0.72; }
+    .w4d-hourly {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      padding-top: 7px;
+      text-align: center;
+      font-size: 10px;
+    }
+    .w4d-hourly div b { display: block; font-size: 11.5px; margin-top: 1px; }
+    /* 50/50 Split Clock & 4D Weather Tab with Weather-Adaptive Colors */
+    .cw-split-card {
+      padding: 10px;
+      border-radius: 26px;
+      border: 1px solid rgba(255,255,255,0.28);
+      box-shadow: 0 14px 34px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.36);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      color: rgba(255,255,255,0.88);
-      font-size: 13px;
-      font-weight: 500;
-      margin-bottom: 14px;
-      cursor: pointer;
+      transition: background 0.7s ease, border-color 0.7s ease, box-shadow 0.7s ease;
     }
+    .cw-split-card.wm-sunny {
+      background: linear-gradient(135deg, rgba(245,158,11,0.52) 0%, rgba(234,88,12,0.36) 44%, rgba(14,165,233,0.48) 100%);
+      border-color: rgba(254,240,138,0.48);
+      box-shadow: 0 14px 36px rgba(245,158,11,0.28), inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+    .cw-split-card.wm-cloudy {
+      background: linear-gradient(135deg, rgba(71,85,105,0.68) 0%, rgba(51,65,85,0.58) 52%, rgba(100,116,139,0.52) 100%);
+      border-color: rgba(226,232,240,0.35);
+    }
+    .cw-split-card.wm-fog {
+      background: linear-gradient(135deg, rgba(100,116,139,0.62) 0%, rgba(71,105,134,0.52) 55%, rgba(148,163,184,0.48) 100%);
+      border-color: rgba(226,232,240,0.42);
+    }
+    .cw-split-card.wm-rain {
+      background: linear-gradient(135deg, rgba(12,74,110,0.72) 0%, rgba(2,132,199,0.52) 55%, rgba(30,58,138,0.66) 100%);
+      border-color: rgba(125,211,252,0.45);
+      box-shadow: 0 14px 36px rgba(2,132,199,0.32), inset 0 1px 0 rgba(186,230,253,0.35);
+    }
+    .cw-split-card.wm-storm {
+      background: linear-gradient(135deg, rgba(30,27,75,0.82) 0%, rgba(88,28,135,0.62) 55%, rgba(15,23,42,0.86) 100%);
+      border-color: rgba(196,181,253,0.52);
+      box-shadow: 0 14px 36px rgba(139,92,246,0.36), inset 0 1px 0 rgba(233,213,255,0.35);
+    }
+    .cw-split-card.wm-night {
+      background: linear-gradient(135deg, rgba(15,23,42,0.84) 0%, rgba(30,58,138,0.62) 58%, rgba(49,46,129,0.68) 100%);
+      border-color: rgba(165,180,252,0.38);
+      box-shadow: 0 14px 36px rgba(30,58,138,0.34), inset 0 1px 0 rgba(199,210,254,0.28);
+    }
+    .cw-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      align-items: stretch;
+    }
+    .cw-clock-half, .cw-weather-half {
+      border-radius: 18px;
+      padding: 10px 11px;
+      background: rgba(15,23,42,0.26);
+      border: 1px solid rgba(255,255,255,0.18);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .cw-weather-half {
+      cursor: pointer;
+      text-align: left;
+      color: #fff;
+      background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(15,23,42,0.30));
+      transition: transform 0.2s ease, border-color 0.25s ease;
+    }
+    .cw-weather-half:active { transform: scale(0.97); }
+    .cw-weather-half::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 22%, rgba(255,255,255,0.16) 50%, transparent 78%);
+      transform: translateX(-130%);
+      animation: w4dShimmer 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .cw-top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .cw-big-temp { font-size: clamp(24px, 6.8vw, 31px); font-weight: 800; line-height: 1; letter-spacing: -0.03em; text-shadow: 0 2px 10px rgba(0,0,0,0.28); }
+    .cw-city { font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .cw-cond { font-size: 9.5px; font-weight: 600; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cw-mini-stats {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 9px;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+    .cw-mini-stats span {
+      background: rgba(15,23,42,0.32);
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    #morningCard { cursor: pointer; transition: transform 0.2s ease, box-shadow 0.3s ease, border-color 0.3s ease; }
+    #morningCard:active { transform: scale(0.985); }
+    #morningCard.speaking {
+      border-color: rgba(253,224,71,0.72);
+      box-shadow: 0 0 24px rgba(253,224,71,0.35), inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+
+
+
+    /* Quick Sticky Note Widget */
+    .note-widget-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 500;
+      outline: none;
+      user-select: text;
+    }
+    .note-widget-input::placeholder { color: rgba(255,255,255,0.6); }
 
     /* App Grid */
     .app-grid {
@@ -236,10 +549,7 @@
       align-content: start;
       width: 100%;
     }
-    .app-grid.cols-5 {
-      grid-template-columns: repeat(5, 1fr);
-      gap: 14px 4px;
-    }
+    .app-grid.cols-5 { grid-template-columns: repeat(5, 1fr); gap: 14px 4px; }
 
     .app-tile {
       display: flex;
@@ -251,9 +561,10 @@
       color: inherit;
       padding: 2px;
       cursor: pointer;
-      transition: transform 0.12s ease;
+      position: relative;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .app-tile:active { transform: scale(0.88); }
+    .app-tile:active { transform: scale(0.86) translateZ(20px); }
 
     .app-icon-wrap {
       width: var(--icon-size);
@@ -264,18 +575,13 @@
       align-items: center;
       justify-content: center;
       background: rgba(255,255,255,0.14);
-      box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      box-shadow: 0 10px 22px -6px rgba(0,0,0,0.56), 0 1px 0 rgba(255,255,255,0.28) inset;
       flex-shrink: 0;
     }
-    .app-icon-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .app-icon-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .app-name {
       font-size: 11px;
-      font-weight: 500;
+      font-weight: 600;
       max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
@@ -284,82 +590,48 @@
       line-height: 1.2;
       padding: 0 2px;
     }
+    .hide-labels .app-name { display: none; }
 
-    /* Mode-specific authentic polish */
-    .mode-ios { --icon-radius: 26%; }
-    .mode-ios .hero-clock { font-weight: 600; }
-
-    .mode-android { --icon-radius: 50%; }
-    .mode-android .hero-clock { font-weight: 700; }
-
-    .mode-samsung { --icon-radius: 34%; }
-    .mode-samsung .home-page:first-child .app-grid { margin-top: auto; }
-
-    .mode-nothing {
-      --icon-radius: 50%;
-      background: #09090b !important;
-      color: #f4f4f5 !important;
-    }
-    .mode-nothing .app-icon-wrap {
-      filter: grayscale(1) contrast(1.15) brightness(0.95);
-      border: 1px solid rgba(255,255,255,0.22);
-      box-shadow: none;
-    }
-    .mode-nothing .hero-clock { font-family: 'Courier New', monospace; font-weight: 700; }
-    .mode-nothing .hero-chip { background: #18181b; border-color: #27272a; }
-    .mode-nothing .page-dot.active { background: #ef4444; }
-
-    .mode-windows {
-      background: #06090f !important;
-      --icon-radius: 6px;
-    }
-    .mode-windows .app-grid {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
+    /* Mode overrides */
+    .mode-windows { background: #06090f !important; --icon-radius: 6px; }
+    .mode-windows .app-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .mode-windows .app-tile {
-      flex-direction: row-reverse;
-      align-items: flex-end;
-      justify-content: space-between;
-      height: clamp(72px, 10.5vh, 88px);
-      padding: 10px 12px;
-      border-radius: 2px;
-      background: rgba(0, 164, 239, 0.9);
-      text-align: left;
+      flex-direction: row-reverse; align-items: flex-end; justify-content: space-between;
+      height: 76px; padding: 10px 12px; border-radius: 4px; background: var(--accent); text-align: left;
     }
-    .mode-windows .app-tile:nth-child(5n+2) { background: rgba(0, 163, 0, 0.9); }
-    .mode-windows .app-tile:nth-child(5n+3) { background: rgba(159, 0, 167, 0.88); }
-    .mode-windows .app-tile:nth-child(5n+4) { background: rgba(218, 83, 44, 0.9); }
-    .mode-windows .app-tile:nth-child(5n)   { background: rgba(0, 171, 169, 0.9); }
-    .mode-windows .app-icon-wrap { width: 42px; height: 42px; box-shadow: none; background: rgba(255,255,255,0.16); }
-    .mode-windows .app-name { font-size: 13px; font-weight: 600; text-shadow: none; white-space: normal; line-height: 1.1; max-height: 2.2em; }
+    .mode-windows .app-tile:nth-child(3n) { background: rgba(0,163,0,0.9); }
+    .mode-windows .app-tile:nth-child(3n+2) { background: rgba(159,0,167,0.88); }
+    .mode-windows .app-icon-wrap { width: 40px; height: 40px; box-shadow: none; }
+    .mode-windows .app-name { font-size: 12.5px; text-shadow: none; }
+
+    .mode-nothing { background: #09090b !important; color: #f4f4f5 !important; }
+    .mode-nothing .app-icon-wrap { filter: grayscale(1) contrast(1.2); border: 1px solid rgba(255,255,255,0.24); }
+    .mode-nothing .hero-clock { font-family: monospace; font-weight: 700; }
 
     .mode-nokia {
       background: linear-gradient(180deg, #98b082 0%, #839b6d 100%) !important;
       color: #162412 !important;
       --text-shadow: none;
-      --icon-radius: 4px;
     }
-    .mode-nokia .app-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .mode-nokia .app-tile {
-      border: 1.5px solid rgba(22,36,18,0.42);
-      border-radius: 6px;
-      padding: 8px 4px;
-      background: rgba(22,36,18,0.06);
-    }
-    .mode-nokia .app-icon-wrap {
-      width: 38px; height: 38px;
-      filter: grayscale(1) contrast(1.25);
-      box-shadow: none;
-      background: rgba(22,36,18,0.08);
-    }
-    .mode-nokia .hero-chip { background: rgba(22,36,18,0.14); border-color: rgba(22,36,18,0.35); color: #162412; }
-    .mode-nokia .quick-search { background: rgba(22,36,18,0.12); border-color: rgba(22,36,18,0.35); color: #162412; }
-    .mode-nokia .dock-bar { background: rgba(22,36,18,0.15); border-color: rgba(22,36,18,0.35); }
-    .mode-nokia .page-dot { background: rgba(22,36,18,0.3); }
-    .mode-nokia .page-dot.active { background: #162412; }
+    .mode-nokia .card-8d { background: rgba(22,36,18,0.12); border-color: rgba(22,36,18,0.35); box-shadow: none; }
+    .mode-nokia .hero-chip { background: rgba(22,36,18,0.18); color: #162412; }
+    .mode-nokia .note-widget-input { color: #162412; }
+    .mode-nokia .app-icon-wrap { filter: grayscale(1) contrast(1.3); box-shadow: none; }
 
-    /* Page Indicator Dots */
+    /* Empty screen CTA */
+    .empty-screen-cta {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px 16px;
+      border: 1.5px dashed rgba(255,255,255,0.28);
+      border-radius: 22px;
+      background: rgba(15,23,42,0.32);
+      font-size: 13px;
+      color: rgba(255,255,255,0.85);
+      cursor: pointer;
+    }
+
+    /* Page dots */
     #pageDots {
       position: relative;
       z-index: 2;
@@ -370,100 +642,104 @@
       padding: 6px 0 8px;
     }
     .page-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.42);
-      border: none;
-      padding: 0;
-      cursor: pointer;
+      width: 6px; height: 6px; border-radius: 999px;
+      background: rgba(255,255,255,0.38); border: none; padding: 0; cursor: pointer;
       transition: all 0.22s ease;
     }
-    .page-dot.active {
-      width: 18px;
-      background: #ffffff;
-    }
+    .page-dot.active { width: 22px; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
 
-    /* Premium Bottom Dock (Real Apps Only — Zero Clutter!) */
+    /* Editable 8D Floating Bottom Dock */
     .dock-bar {
       position: relative;
       z-index: 2;
       margin: 0 12px 4px;
-      padding: 10px 12px;
-      border-radius: 28px;
-      background: rgba(15, 23, 42, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 10px 10px;
+      border-radius: 30px;
+      background: linear-gradient(155deg, rgba(255,255,255,0.18), rgba(15,23,42,0.62));
+      border: 1px solid rgba(255,255,255,0.24);
       backdrop-filter: blur(26px);
       -webkit-backdrop-filter: blur(26px);
       display: flex;
       align-items: center;
       justify-content: space-around;
-      gap: 8px;
-      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.55);
+      gap: 6px;
+      box-shadow: 0 18px 34px -10px rgba(0,0,0,0.72), 0 0 18px -6px var(--accent-glow);
     }
-    .dock-bar .app-icon-wrap {
-      width: clamp(48px, 13.2vw, 56px);
-      height: clamp(48px, 13.2vw, 56px);
-    }
+    .dock-bar .app-icon-wrap { width: clamp(44px, 12vw, 52px); height: clamp(44px, 12vw, 52px); }
     .dock-bar .app-name { display: none; }
-    .hide-labels .app-name { display: none; }
+    .dock-drawer-btn {
+      width: clamp(44px, 12vw, 52px);
+      height: clamp(44px, 12vw, 52px);
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: linear-gradient(145deg, var(--accent), rgba(15,23,42,0.85));
+      color: #fff;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 16px var(--accent-glow);
+      flex-shrink: 0;
+    }
 
-    /* Subtle Edge Sidebar Handle (Always reachable, never blocks apps!) */
+    /* Draggable Floating App Drawer Bubble */
+    #floatDrawerFab {
+      position: fixed;
+      right: 12px;
+      bottom: 118px;
+      z-index: 28;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.42);
+      background: linear-gradient(145deg, var(--accent), rgba(15,23,42,0.88));
+      color: #fff;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.65), 0 0 18px var(--accent-glow);
+      backdrop-filter: blur(14px);
+      cursor: grab;
+      touch-action: none;
+    }
+    #floatDrawerFab.hidden { display: none; }
+
+    /* Hidden Edge Handle for Sidebar */
     #edgeHandle {
       position: fixed;
       right: 0;
-      top: 42%;
+      top: 40%;
       transform: translateY(-50%);
       z-index: 30;
-      width: 10px;
-      height: 64px;
+      width: 9px;
+      height: 62px;
       border-radius: 10px 0 0 10px;
-      background: rgba(255,255,255,0.52);
-      box-shadow: -2px 0 12px rgba(0,0,0,0.45);
+      background: var(--accent);
+      box-shadow: -2px 0 14px var(--accent-glow);
       border: none;
-      padding: 0;
       cursor: pointer;
-      transition: width 0.18s ease, background 0.18s ease;
-    }
-    #edgeHandle:active {
-      width: 18px;
-      background: #fff;
     }
 
-    /* Slide-out Control Sidebar Drawer */
+    /* Slide-out Sidebar */
     #sidebarBackdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      background: rgba(2, 6, 23, 0.55);
-      backdrop-filter: blur(5px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease;
+      position: fixed; inset: 0; z-index: 40;
+      background: rgba(2,6,23,0.6); backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
     }
-    #sidebarBackdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    #sidebarBackdrop.open { opacity: 1; pointer-events: auto; }
     #sidebar {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 45;
-      width: min(86vw, 330px);
-      background: rgba(15, 23, 42, 0.94);
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 45;
+      width: min(88vw, 340px);
+      background: rgba(11,16,32,0.95);
       backdrop-filter: blur(28px);
-      -webkit-backdrop-filter: blur(28px);
-      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      border-left: 1px solid rgba(255,255,255,0.16);
       padding: max(40px, calc(env(safe-area-inset-top, 20px) + 18px)) 16px max(58px, calc(env(safe-area-inset-bottom, 16px) + 20px));
-      color: #f8fafc;
       transform: translateX(104%);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+      display: flex; flex-direction: column; gap: 14px;
     }
     #sidebar.open { transform: translateX(0); }
 
@@ -474,197 +750,194 @@
       padding: 12px;
     }
     .sb-title {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #94a3b8;
-      margin: 0 0 10px;
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.08em; color: #94a3b8; margin: 0 0 9px;
     }
-    .sb-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-    .sb-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .sb-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .sb-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .sb-btn {
       border: 1px solid rgba(255,255,255,0.14);
       background: rgba(255,255,255,0.08);
-      color: #f8fafc;
-      border-radius: 14px;
-      padding: 9px 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.14s ease;
+      color: #f8fafc; border-radius: 13px; padding: 8px 6px;
+      font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
     .sb-btn.active {
-      background: #6366f1;
-      border-color: #a5b4fc;
-      box-shadow: 0 4px 14px rgba(99,102,241,0.45);
+      background: var(--accent);
+      border-color: rgba(255,255,255,0.45);
+      box-shadow: 0 4px 14px var(--accent-glow);
     }
-    .wp-chip {
-      height: 44px;
-      border-radius: 12px;
-      border: 2px solid transparent;
-      cursor: pointer;
-      background-size: cover;
-      background-position: center;
+    .color-dot {
+      width: 100%; height: 30px; border-radius: 10px;
+      border: 2px solid transparent; cursor: pointer;
     }
+    .color-dot.active { border-color: #fff; transform: scale(1.06); }
+    .wp-chip { height: 40px; border-radius: 11px; border: 2px solid transparent; cursor: pointer; }
     .wp-chip.active { border-color: #fff; }
     .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 2px;
-      font-size: 13px;
-      font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 5px 2px; font-size: 12.5px; font-weight: 600;
     }
     .switch {
       width: 44px; height: 24px; border-radius: 999px;
       background: rgba(255,255,255,0.2); border: none; padding: 2px;
-      display: flex; align-items: center; cursor: pointer; transition: background 0.2s;
+      display: flex; align-items: center; cursor: pointer;
     }
-    .switch.on { background: #6366f1; justify-content: flex-end; }
+    .switch.on { background: var(--accent); justify-content: flex-end; }
     .switch span { width: 20px; height: 20px; border-radius: 50%; background: #fff; display: block; }
 
-    /* Fullscreen Search & Favorites Overlay */
+    /* Fullscreen Overlays (Floating App Drawer / Screen Manager / Dock Editor / App Control) */
     .overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(2, 6, 23, 0.86);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      display: none;
-      flex-direction: column;
-      padding: max(42px, calc(env(safe-area-inset-top, 20px) + 18px)) 16px max(56px, env(safe-area-inset-bottom, 20px));
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(4, 7, 18, 0.88);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      display: none; flex-direction: column;
+      padding: max(40px, calc(env(safe-area-inset-top, 20px) + 18px)) 16px max(56px, env(safe-area-inset-bottom, 20px));
     }
     .overlay.open { display: flex; }
     .search-field {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 18px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(255,255,255,0.1);
-      color: #fff;
-      font-size: 15px;
-      outline: none;
+      width: 100%; padding: 11px 16px; border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.1);
+      color: #fff; font-size: 14px; outline: none; user-select: text;
     }
-    .overlay-scroll {
-      flex: 1;
-      overflow-y: auto;
-      margin-top: 14px;
-      scrollbar-width: none;
-    }
+    .overlay-scroll { flex: 1; overflow-y: auto; margin-top: 12px; scrollbar-width: none; }
     .overlay-scroll::-webkit-scrollbar { display: none; }
 
-    /* Toast */
+    /* Animations */
+    @keyframes morphPortal {
+      0% { opacity: 0.8; transform: scale(0.94); filter: brightness(1.3); }
+      100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+    }
+    .morph-flash { animation: morphPortal 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes rippleExpand {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 0.65; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+    }
+    .touch-ripple {
+      position: fixed; width: 120px; height: 120px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.45) 0%, var(--accent-glow) 45%, transparent 72%);
+      pointer-events: none; z-index: 999; animation: rippleExpand 0.48s ease-out forwards;
+    }
+
     #toast {
-      position: fixed;
-      left: 50%;
-      bottom: 104px;
-      transform: translateX(-50%) translateY(10px);
-      z-index: 60;
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(255,255,255,0.2);
-      font-size: 12px;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
+      position: fixed; left: 50%; bottom: 106px; transform: translateX(-50%) translateY(10px);
+      z-index: 70; padding: 8px 16px; border-radius: 999px;
+      background: rgba(15,23,42,0.94); border: 1px solid var(--accent);
+      font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none;
       transition: all 0.22s ease;
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <div id="stage" class="mode-ios">
+  <div id="stage" class="mode-ios theme-8d pack-original font-system">
+    <div id="fullAvatarLayer"><img id="fullAvatarImg" alt="" /><div id="fullAvatarDim"></div></div>
+    <div id="speakEdgeGlow"></div>
     <canvas id="fxCanvas"></canvas>
-    <!-- Swipeable Multi-Screen Pages -->
+
+    <!-- 2 Main Customizable Home Screens -->
     <div id="pager"></div>
 
-    <!-- Page Indicator Dots -->
+    <!-- Page Dots -->
     <div id="pageDots"></div>
 
-    <!-- Clean Flagship Dock (Real Apps) -->
+    <!-- Editable Bottom Dock Bar -->
     <div id="dockBar" class="dock-bar"></div>
   </div>
 
-  <!-- Hidden Sidebar Edge Handle (Tap or Swipe from right edge) -->
-  <button id="edgeHandle" aria-label="Open MORPH OS Sidebar" title="MORPH OS Menu"></button>
+  <!-- Draggable Floating All-Apps Drawer Button -->
+  <button id="floatDrawerFab" title="All Apps Drawer">⊞</button>
 
-  <!-- Slide-out Professional Sidebar -->
+  <!-- Hidden Sidebar Edge Handle -->
+  <button id="edgeHandle" aria-label="Open Settings Sidebar"></button>
+
+  <!-- Slide-out Control Sidebar -->
   <div id="sidebarBackdrop"></div>
-  <aside id="sidebar" aria-label="Launcher Settings Sidebar">
+  <aside id="sidebar">
     <div style="display:flex;align-items:center;justify-content:space-between;">
       <div>
-        <div style="font-size:18px;font-weight:800;letter-spacing:0.04em;">MORPH OS</div>
-        <div style="font-size:11px;color:#94a3b8;" id="sbAppCount">Multi-Interface Launcher</div>
+        <div style="font-size:18px;font-weight:900;letter-spacing:0.05em;">MORPH OS 8D</div>
+        <div style="font-size:11px;color:#94a3b8;" id="sbAppCount">All-in-One Launcher</div>
       </div>
       <button class="sb-btn" id="closeSidebarBtn" style="padding:6px 12px;">✕</button>
     </div>
 
     <div class="sb-section">
-      <div class="sb-title" id="lblInterface">Phone Interface</div>
+      <div class="sb-title">Screens & Dock Manager</div>
+      <div class="sb-grid-2">
+        <button class="sb-btn active" id="sbAllAppsBtn">⊞ All Apps Drawer</button>
+        <button class="sb-btn" id="sbEditDockBtn">Edit Bottom Bar</button>
+        <button class="sb-btn" id="sbEditS1Btn">Edit Screen 1</button>
+        <button class="sb-btn" id="sbEditS2Btn">Edit Screen 2</button>
+        <button class="sb-btn" id="sbHiddenBtn">Hidden Apps</button>
+        <button class="sb-btn" id="sbDefaultBtn">Set Default Home</button>
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-title">Phone Interface</div>
       <div class="sb-grid-3" id="sbModes"></div>
     </div>
 
     <div class="sb-section">
-      <div class="sb-title" id="lblQuick">Quick Actions</div>
-      <div class="sb-grid-2">
-        <button class="sb-btn" id="sbFavBtn">★ Favorites</button>
-        <button class="sb-btn" id="sbSearchBtn">⌕ Search</button>
-        <button class="sb-btn" id="sbSysWpBtn">System Wallpaper</button>
-        <button class="sb-btn active" id="sbDefaultBtn">Set Default Home</button>
-        <button class="sb-btn" id="sbHiddenBtn">Hidden Apps</button>
-        <button class="sb-btn" id="sbSysSetBtn">Phone Settings</button>
-      </div>
+      <div class="sb-title">Custom Icon Packs (Letters & 8D)</div>
+      <div class="sb-grid-3" id="sbIconPacks" style="margin-bottom:8px;"></div>
+      <div class="sb-title" style="margin-top:6px;">Icon Shape Kits</div>
+      <div class="sb-grid-3" id="sbIconShapes"></div>
     </div>
 
     <div class="sb-section">
-      <div class="sb-title" id="lblLayout">Display & Fit Any Phone</div>
-      <div class="toggle-row">
-        <span>Show Clock Widget</span>
-        <button class="switch on" id="tglClock"><span></span></button>
-      </div>
-      <div class="toggle-row">
-        <span>Show Search Bar</span>
-        <button class="switch on" id="tglSearch"><span></span></button>
-      </div>
-      <div class="toggle-row">
-        <span>Compact 5-Column Grid</span>
-        <button class="switch" id="tglDense"><span></span></button>
-      </div>
-      <div class="toggle-row">
-        <span>Show App Names</span>
-        <button class="switch on" id="tglLabels"><span></span></button>
-      </div>
-      <div class="toggle-row">
-        <span>Live Aurora Particles</span>
-        <button class="switch on" id="tglFx"><span></span></button>
-      </div>
-      <div class="toggle-row">
-        <span>Touch Glow Ripples</span>
-        <button class="switch on" id="tglRipple"><span></span></button>
-      </div>
-      <div class="toggle-row" style="flex-direction:column;align-items:stretch;gap:6px;">
-        <div style="display:flex;justify-content:space-between;width:100%;">
-          <span>Icon Size</span>
-          <span id="iconSizeVal" style="color:#a5b4fc;font-weight:700;">54px</span>
+      <div class="sb-title">8D Talking Photo Companion</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <label class="sb-btn active" style="text-align:center;cursor:pointer;display:block;">
+          + Upload Photo from Gallery
+          <input id="avatarUploadInput" type="file" accept="image/*" style="display:none;" />
+        </label>
+        <div id="avatarAnalysisInfo" style="font-size:11px;color:#94a3b8;line-height:1.4;">Upload any photo to auto-analyze colors, apply 8D depth glow, and make it speak on Screen 1.</div>
+        <div class="sb-grid-2">
+          <button class="sb-btn" id="sbSpeakNowBtn">🔊 Speak Now</button>
+          <button class="sb-btn" id="sbRemoveAvatarBtn">Remove Photo</button>
         </div>
-        <input id="iconSizeSlider" type="range" min="42" max="66" value="54" style="width:100%;accent-color:#6366f1;" />
-      </div>
-      <div class="toggle-row" style="gap:6px;">
-        <span>Sort</span>
-        <div style="display:flex;gap:4px;">
-          <button class="sb-btn" id="sortAZ" style="padding:4px 8px;font-size:10px;">A-Z</button>
-          <button class="sb-btn" id="sortZA" style="padding:4px 8px;font-size:10px;">Z-A</button>
-          <button class="sb-btn" id="sortFav" style="padding:4px 8px;font-size:10px;">★</button>
+        <div class="toggle-row">
+          <span>Full-Screen Inside-Glass</span>
+          <button class="switch on" id="tglFullAvatar"><span></span></button>
+        </div>
+        <div class="toggle-row">
+          <span>Show Avatar Mini Card</span>
+          <button class="switch" id="tglAvatarCard"><span></span></button>
+        </div>
+        <div class="toggle-row" style="flex-direction:column;align-items:stretch;gap:4px;">
+          <div style="display:flex;justify-content:space-between;"><span>Avatar Background Dim</span><span id="avDimVal" style="color:#a5b4fc;font-weight:700;">45%</span></div>
+          <input id="avDimSlider" type="range" min="10" max="80" value="45" style="width:100%;accent-color:var(--accent);" />
+        </div>
+        <div class="sb-title" style="margin:6px 0 2px;">Voice Gender</div>
+        <div class="sb-grid-3" id="sbVoiceGenders"></div>
+        <div class="sb-title" style="margin:6px 0 2px;">Voice Style & Indian Slang</div>
+        <div class="sb-grid-3" id="sbVoiceStyles"></div>
+        <div class="sb-title" style="margin:6px 0 2px;">Device Voice Model (App Language)</div>
+        <select id="sbVoiceSelect" style="width:100%;padding:8px 10px;border-radius:12px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.2);font-size:11.5px;outline:none;">
+          <option value="">Auto (Best App Language Voice)</option>
+        </select>
+        <div id="voiceStatusLine" style="font-size:10px;color:#93c5fd;line-height:1.35;">Speaks automatically in your selected app language.</div>
+        <div class="toggle-row">
+          <span>Read Notifications / Brief</span>
+          <button class="sb-btn" id="sbReadNotifBtn" style="padding:5px 10px;font-size:10.5px;">🔊 Read</button>
         </div>
       </div>
     </div>
 
     <div class="sb-section">
-      <div class="sb-title">Icon Style Kits</div>
-      <div class="sb-grid-3" id="sbIconKits"></div>
+      <div class="sb-title">Custom Theme Colour</div>
+      <div class="sb-grid-3" id="sbColors" style="grid-template-columns:repeat(4,1fr);margin-bottom:8px;"></div>
+      <div class="toggle-row">
+        <span>Pick Any Colour</span>
+        <input type="color" id="customColorPicker" value="#6366f1" style="width:44px;height:28px;border:none;background:none;cursor:pointer;" />
+      </div>
+      <div class="toggle-row">
+        <span>8D Depth Theme Feel</span>
+        <button class="switch on" id="tgl8D"><span></span></button>
+      </div>
     </div>
 
     <div class="sb-section">
@@ -673,72 +946,75 @@
     </div>
 
     <div class="sb-section">
-      <div class="sb-title">Widget Options</div>
+      <div class="sb-title">Widgets & Time Settings</div>
       <div class="sb-grid-3" id="sbWidgetStyle" style="margin-bottom:8px;"></div>
-      <div class="toggle-row">
-        <span>Show Battery Pill</span>
-        <button class="switch on" id="tglBattery"><span></span></button>
-      </div>
-      <div class="toggle-row">
-        <span>Show Greeting</span>
-        <button class="switch on" id="tglGreeting"><span></span></button>
-      </div>
-    </div>
-
-    <div class="sb-section">
-      <div class="sb-title">Time Settings</div>
-      <div class="sb-grid-3" id="sbTimeFmt" style="margin-bottom:6px;"></div>
-      <div class="toggle-row">
-        <span>Show Seconds</span>
-        <button class="switch" id="tglSeconds"><span></span></button>
+      <div class="sb-grid-3" id="sbTimeFmt" style="margin-bottom:8px;"></div>
+      <div class="toggle-row"><span>Show Clock Widget</span><button class="switch on" id="tglClock"><span></span></button></div>
+      <div class="toggle-row"><span>Show 4D Weather in Time Bar</span><button class="switch on" id="tglWeather"><span></span></button></div>
+      <div class="toggle-row"><span>Show Quick Note Widget</span><button class="switch on" id="tglNote"><span></span></button></div>
+      <div class="toggle-row"><span>Show Seconds</span><button class="switch" id="tglSeconds"><span></span></button></div>
+      <div class="toggle-row"><span>Show Battery Pill</span><button class="switch on" id="tglBattery"><span></span></button></div>
+      <div class="toggle-row"><span>Floating Drawer Button</span><button class="switch on" id="tglFloatFab"><span></span></button></div>
+      <div class="toggle-row"><span>Show App Names</span><button class="switch on" id="tglLabels"><span></span></button></div>
+      <div class="toggle-row"><span>Compact 5-Column Grid</span><button class="switch" id="tglDense"><span></span></button></div>
+      <div class="toggle-row"><span>Live Aurora Particles</span><button class="switch on" id="tglFx"><span></span></button></div>
+      <div class="toggle-row" style="flex-direction:column;align-items:stretch;gap:4px;">
+        <div style="display:flex;justify-content:space-between;"><span>Icon Size</span><span id="iconSizeVal" style="color:#a5b4fc;font-weight:700;">54px</span></div>
+        <input id="iconSizeSlider" type="range" min="42" max="66" value="54" style="width:100%;accent-color:var(--accent);" />
       </div>
     </div>
 
     <div class="sb-section">
-      <div class="sb-title" id="lblWallpapers">Free Wallpapers</div>
+      <div class="sb-title">Free Wallpapers</div>
       <div class="sb-grid-3" id="sbWallpapers" style="grid-template-columns:repeat(4,1fr);"></div>
+      <button class="sb-btn" id="sbSysWpBtn" style="width:100%;margin-top:8px;">System Wallpaper Picker</button>
     </div>
 
     <div class="sb-section">
-      <div class="sb-title" id="lblLanguages">Indian Languages</div>
+      <div class="sb-title">Indian Languages</div>
       <div class="sb-grid-3" id="sbLangs"></div>
     </div>
   </aside>
 
-  <!-- Search Overlay -->
-  <div id="searchOverlay" class="overlay">
+  <!-- Floating All-Apps Drawer (ALL Installed Apps!) -->
+  <div id="drawerOverlay" class="overlay">
     <div style="display:flex;gap:8px;align-items:center;">
-      <input id="searchInput" class="search-field" type="search" placeholder="Search all installed apps..." />
-      <button class="sb-btn" id="closeSearchBtn" style="padding:12px 14px;">✕</button>
+      <input id="drawerSearch" class="search-field" type="search" placeholder="Search all apps..." />
+      <button class="sb-btn" id="closeDrawerBtn" style="padding:11px 14px;">✕</button>
     </div>
+    <div style="font-size:11px;color:#94a3b8;margin-top:8px;">Tap to open • Long-press any app to add to Screen 1, Screen 2, or Bottom Bar</div>
     <div class="overlay-scroll">
-      <div id="searchResults" class="app-grid"></div>
+      <div id="drawerGrid" class="app-grid"></div>
     </div>
   </div>
 
-  <!-- Favorites Manager Overlay -->
-  <div id="favOverlay" class="overlay">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <strong style="font-size:16px;">Pin Favorite Apps to Dock & Page 1</strong>
-      <button class="sb-btn" id="closeFavBtn" style="padding:7px 14px;">Done</button>
+  <!-- Screen / Dock Picker Overlay -->
+  <div id="pickerOverlay" class="overlay">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <strong id="pickerTitle" style="font-size:16px;">Edit Screen</strong>
+      <button class="sb-btn active" id="closePickerBtn" style="padding:7px 14px;">Done</button>
     </div>
-    <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">Tap any app to pin (★) or unpin. First 4 pinned apps appear on your Dock.</div>
+    <div id="pickerHint" style="font-size:12px;color:#94a3b8;margin-bottom:6px;">Tap apps to add/remove.</div>
     <div class="overlay-scroll">
-      <div id="favPickerGrid" class="app-grid"></div>
+      <div id="pickerGrid" class="app-grid"></div>
     </div>
   </div>
 
-  <!-- App Control Action Sheet (Long-press any app) -->
+  <!-- Long-Press App Control Sheet -->
   <div id="appMenuOverlay" class="overlay" style="justify-content:flex-end;">
-    <div style="background:#0f172a;border:1px solid rgba(255,255,255,0.16);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:8px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+    <div style="background:#0f172a;border:1px solid rgba(255,255,255,0.18);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
         <strong id="appMenuTitle" style="font-size:16px;">App</strong>
         <button class="sb-btn" id="closeAppMenuBtn" style="padding:5px 11px;">✕</button>
       </div>
       <button class="sb-btn active" id="amOpenBtn">Open App</button>
-      <button class="sb-btn" id="amFavBtn">★ Pin / Unpin Favorite</button>
-      <button class="sb-btn" id="amHideBtn">Hide from Home Screen</button>
-      <button class="sb-btn" id="amInfoBtn">App Info (Storage / Permissions)</button>
+      <div class="sb-grid-3">
+        <button class="sb-btn" id="amS1Btn">Screen 1</button>
+        <button class="sb-btn" id="amS2Btn">Screen 2</button>
+        <button class="sb-btn" id="amDockBtn">Bottom Bar</button>
+      </div>
+      <button class="sb-btn" id="amHideBtn">Hide App</button>
+      <button class="sb-btn" id="amInfoBtn">App Info</button>
       <button class="sb-btn" id="amUninstallBtn" style="background:rgba(225,29,72,0.22);border-color:rgba(244,63,94,0.45);color:#fda4af;">Uninstall App</button>
     </div>
   </div>
@@ -747,12 +1023,9 @@
   <div id="hiddenOverlay" class="overlay">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <strong style="font-size:16px;">Hidden Apps</strong>
-      <button class="sb-btn" id="closeHiddenBtn" style="padding:7px 14px;">Done</button>
+      <button class="sb-btn active" id="closeHiddenBtn" style="padding:7px 14px;">Done</button>
     </div>
-    <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">Tap any hidden app to restore it back to your Home Screen.</div>
-    <div class="overlay-scroll">
-      <div id="hiddenGrid" class="app-grid"></div>
-    </div>
+    <div class="overlay-scroll"><div id="hiddenGrid" class="app-grid"></div></div>
   </div>
 
   <div id="toast"></div>
@@ -762,15 +1035,15 @@
   'use strict';
 
   const LANGS = {
-    en: { name: 'English', greet: 'Hello', search: 'Search apps...', iface: 'Phone Interface', quick: 'Quick Actions', layout: 'Display & Fit', wp: 'Free Wallpapers', lang: 'Indian Languages', setHome: 'Set Default Home' },
-    te: { name: 'తెలుగు', greet: 'నమస్కారం', search: 'యాప్స్ వెతకండి...', iface: 'ఫోన్ ఇంటర్‌ఫేస్', quick: 'త్వరిత చర్యలు', layout: 'డిస్‌ప్లే & ఫిట్', wp: 'ఉచిత వాల్‌పేపర్లు', lang: 'భారతీయ భాషలు', setHome: 'డిఫాల్ట్ హోమ్' },
-    hi: { name: 'हिन्दी', greet: 'नमस्ते', search: 'ऐप्स खोजें...', iface: 'फ़ोन इंटरफ़ेस', quick: 'त्वरित विकल्प', layout: 'डिस्प्ले और फ़िट', wp: 'मुफ़्त वॉलपेपर', lang: 'भारतीय भाषाएँ', setHome: 'डिफ़ॉल्ट होम' },
-    ta: { name: 'தமிழ்', greet: 'வணக்கம்', search: 'ஆப்ஸ் தேடு...', iface: 'போன் இடைமுகம்', quick: 'விரைவு செயல்கள்', layout: 'திரை அமைப்பு', wp: 'இலவச வால்பேப்பர்', lang: 'இந்திய மொழிகள்', setHome: 'இயல்புநிலை ஹோம்' },
-    kn: { name: 'ಕನ್ನಡ', greet: 'ನಮಸ್ಕಾರ', search: 'ಆಪ್‌ ಹುಡುಕಿ...', iface: 'ಫೋನ್ ಶೈಲಿ', quick: 'ತ್ವರಿತ ಕ್ರಿಯೆ', layout: 'ಡಿಸ್‌ಪ್ಲೇ', wp: 'ಉಚಿತ ವಾಲ್‌ಪೇಪರ್', lang: 'ಭಾರತೀಯ ಭಾಷೆ', setHome: 'ಡಿಫಾಲ್ಟ್ ಹೋಮ್' },
-    ml: { name: 'മലയാളം', greet: 'നമസ്കാരം', search: 'ആപ്പുകൾ തിരയുക...', iface: 'ഫോൺ ശൈലി', quick: 'ദ്രുത പ്രവർത്തനം', layout: 'ഡിസ്‌പ്ലേ', wp: 'സൗജന്യ വാൾപേപ്പർ', lang: 'ഇന്ത്യൻ ഭാഷകൾ', setHome: 'ഡിഫോൾട്ട് ഹോം' },
-    bn: { name: 'বাংলা', greet: 'নমস্কার', search: 'অ্যাপ খুঁজুন...', iface: 'ফোন ইন্টারফেস', quick: 'দ্রুত কাজ', layout: 'ডিসপ্লে', wp: 'ফ্রি ওয়ালপেপার', lang: 'ভারতীয় ভাষা', setHome: 'ডিফল্ট হোম' },
-    mr: { name: 'मराठी', greet: 'नमस्कार', search: 'अ‍ॅप्स शोधा...', iface: 'फोन शैली', quick: 'त्वरित कृती', layout: 'डिस्प्ले', wp: 'मोफत वॉलपेपर', lang: 'भारतीय भाषा', setHome: 'डीफॉल्ट होम' },
-    gu: { name: 'ગુજરાતી', greet: 'નમસ્તે', search: 'એપ્સ શોધો...', iface: 'ફોન શૈલી', quick: 'ઝડપી ક્રિયા', layout: 'ડિસ્પ્લે', wp: 'મફત વૉલપેપર', lang: 'ભારતીય ભાષાઓ', setHome: 'ડિફોલ્ટ હોમ' }
+    en: { name: 'English', greet: 'Hello', search: 'Search all apps...' },
+    te: { name: 'తెలుగు', greet: 'నమస్కారం', search: 'అన్ని యాప్స్ వెతకండి...' },
+    hi: { name: 'हिन्दी', greet: 'नमस्ते', search: 'सभी ऐप्स खोजें...' },
+    ta: { name: 'தமிழ்', greet: 'வணக்கம்', search: 'ஆப்ஸ் தேடு...' },
+    kn: { name: 'ಕನ್ನಡ', greet: 'ನಮಸ್ಕಾರ', search: 'ಆಪ್‌ ಹುಡುಕಿ...' },
+    ml: { name: 'മലയാളം', greet: 'നമസ്കാരം', search: 'ആപ്പുകൾ തിരയുക...' },
+    bn: { name: 'বাংলা', greet: 'নমস্কার', search: 'অ্যাপ খুঁজুন...' },
+    mr: { name: 'मराठी', greet: 'नमस्कार', search: 'अ‍ॅप्स शोधा...' },
+    gu: { name: 'ગુજરાતી', greet: 'નમસ્તે', search: 'એપ્સ શોધો...' }
   };
 
   const MODES = [
@@ -780,6 +1053,32 @@
     { id: 'windows', name: 'Windows' },
     { id: 'nothing', name: 'Nothing' },
     { id: 'nokia', name: 'Classic' }
+  ];
+
+  const ICON_PACKS = [
+    { id: 'original', name: 'Original' },
+    { id: 'letters', name: 'Letters' },
+    { id: 'outline', name: 'Outline A' },
+    { id: 'glass', name: '8D Glass' },
+    { id: 'neon', name: 'Neon Rim' }
+  ];
+
+  const ICON_SHAPES = [
+    { id: 'squircle', name: 'Squircle' },
+    { id: 'circle', name: 'Circle' },
+    { id: 'teardrop', name: 'Teardrop' },
+    { id: 'square', name: 'Square' },
+    { id: 'hex', name: 'Hex 8D' }
+  ];
+
+  const COLORS = ['#6366f1', '#06b6d4', '#f59e0b', '#10b981', '#f43f5e', '#a855f7', '#f97316', '#3b82f6'];
+
+  const FONT_KITS = [
+    { id: 'system', name: 'System' },
+    { id: 'rounded', name: 'Rounded' },
+    { id: 'serif', name: 'Serif' },
+    { id: 'mono', name: 'Mono' },
+    { id: 'bold', name: 'Bold' }
   ];
 
   const WALLPAPERS = [
@@ -797,39 +1096,67 @@
     mode: 'ios',
     lang: 'en',
     wp: 0,
-    showClock: true,
-    showSearch: true,
-    dense: false,
-    apps: [],
-    showLabels: true,
-    iconKit: 'auto',
+    accent: '#6366f1',
+    is8D: true,
+    iconPack: 'original',
+    iconShape: 'squircle',
     fontKit: 'system',
-    widgetStyle: 'digital',
-    showBattery: true,
-    showGreeting: true,
-    timeFormat: 'auto',
+    widgetStyle: 'analog',
+    timeFormat: '12h',
+    showClock: true,
+    showNote: true,
+    showAvatar: false,
+    fullScreenAvatar: true,
+    avatarDim: 45,
+    voiceGender: 'female',
+    voiceStyle: 'dost',
+    selectedVoice: '',
+    showWeather: true,
+    weatherCache: null,
+    quoteIdx: 0,
+    avatarImg: '',
+    avatarMeta: '',
+    avatarLine: 'Hello! I am your MORPH OS 8D companion. Have an amazing day!',
+    quickNote: 'Welcome to MORPH OS 8D! Tap to edit note.',
     showSeconds: false,
-    fxEnabled: true,
-    rippleEnabled: true,
+    showBattery: true,
+    showFloatFab: true,
+    showLabels: true,
+    dense: false,
     iconSize: 54,
-    sortOrder: 'az',
+    fxEnabled: true,
+    screen1: [],
+    screen2: [],
+    dockApps: [],
     hiddenApps: [],
-    favorites: []
+    apps: []
   };
 
   try {
-    const saved = JSON.parse(localStorage.getItem('morphos_v2') || '{}');
+    const saved = JSON.parse(localStorage.getItem('morphos_8d_v3') || '{}');
     state = { ...state, ...saved, apps: [] };
   } catch (e) {}
 
   function save() {
     try {
-      localStorage.setItem('morphos_v2', JSON.stringify({
-        mode: state.mode, lang: state.lang, wp: state.wp,
-        showClock: state.showClock, showSearch: state.showSearch,
-        dense: state.dense, showLabels: state.showLabels, iconKit: state.iconKit, fontKit: state.fontKit, widgetStyle: state.widgetStyle, showBattery: state.showBattery, showGreeting: state.showGreeting, timeFormat: state.timeFormat, showSeconds: state.showSeconds, fxEnabled: state.fxEnabled, rippleEnabled: state.rippleEnabled, iconSize: state.iconSize, sortOrder: state.sortOrder, hiddenApps: state.hiddenApps, favorites: state.favorites
-      }));
+      const toSave = { ...state };
+      delete toSave.apps;
+      localStorage.setItem('morphos_8d_v3', JSON.stringify(toSave));
     } catch (e) {}
+  }
+
+  function hexToRgba(hex, a) {
+    const c = hex.replace('#', '');
+    if (c.length !== 6) return `rgba(99,102,241,${a})`;
+    const n = parseInt(c, 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+  }
+
+  function applyAccent() {
+    document.documentElement.style.setProperty('--accent', state.accent);
+    document.documentElement.style.setProperty('--accent-glow', hexToRgba(state.accent, 0.55));
+    const cp = document.getElementById('customColorPicker');
+    if (cp) cp.value = state.accent;
   }
 
   function showToast(msg) {
@@ -840,26 +1167,98 @@
     showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
   }
 
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
   function loadInstalledApps() {
     if (window.AndroidLauncher && window.AndroidLauncher.getInstalledAppsJson) {
-      try {
-        state.apps = JSON.parse(window.AndroidLauncher.getInstalledAppsJson());
-      } catch (e) { state.apps = []; }
+      try { state.apps = JSON.parse(window.AndroidLauncher.getInstalledAppsJson()); } catch (e) { state.apps = []; }
     } else {
-      // Browser preview fallback
       state.apps = [
         'Phone','Messages','Camera','Photos','WhatsApp','YouTube','Chrome','Maps',
-        'Amazon','Flipkart','Paytm','BHIM','Airtel','Spotify','Calendar','Clock',
-        'Notes','Files','Settings','Calculator','Drive','Gmail','Instagram','Telegram'
+        'Amazon','Flipkart','PhonePe','Paytm','BHIM','Airtel','Spotify','Calendar',
+        'Clock','Notes','Files','Settings','Calculator','Drive','Gmail','Instagram',
+        'Telegram','Prime Video','Picsart','Rapido'
       ].map((n, i) => ({
         label: n,
         packageName: 'demo.' + i,
-        fallbackColor: `hsl(${(i * 37) % 360}, 65%, 45%)`
+        fallbackColor: `hsl(${(i * 33) % 360}, 68%, 46%)`
       }));
     }
-    if (!state.favorites.length && state.apps.length) {
-      state.favorites = state.apps.slice(0, 4).map(a => a.packageName);
+
+    // Default clean 2-screen layout + 4 dock apps on first run
+    const valid = new Set(state.apps.map(a => a.packageName));
+    state.screen1 = state.screen1.filter(p => valid.has(p));
+    state.screen2 = state.screen2.filter(p => valid.has(p));
+    state.dockApps = state.dockApps.filter(p => valid.has(p));
+
+    if (!state.dockApps.length && state.apps.length) {
+      state.dockApps = state.apps.slice(0, 4).map(a => a.packageName);
     }
+    if (!state.screen1.length && state.apps.length) {
+      state.screen1 = state.apps.filter(a => !state.dockApps.includes(a.packageName)).slice(0, 12).map(a => a.packageName);
+    }
+    if (!state.screen2.length && state.apps.length) {
+      const used = new Set([...state.dockApps, ...state.screen1]);
+      state.screen2 = state.apps.filter(a => !used.has(a.packageName)).slice(0, 12).map(a => a.packageName);
+    }
+  }
+
+  function letterGradient(label) {
+    let h = 0;
+    for (let i = 0; i < label.length; i++) h = (h * 31 + label.charCodeAt(i)) % 360;
+    return `linear-gradient(145deg, hsl(${h}, 78%, 54%), hsl(${(h + 44) % 360}, 82%, 34%))`;
+  }
+
+  function getMonogram(label) {
+    const words = String(label || 'A').trim().split(/\s+/);
+    if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+    return words[0].slice(0, 2).toUpperCase();
+  }
+
+  function appIconContent(app) {
+    if (state.iconPack === 'letters') {
+      return `<div class="letter-tile" style="background:${letterGradient(app.label)}">${escapeHtml(getMonogram(app.label))}</div>`;
+    }
+    if (state.iconPack === 'outline') {
+      return `<div class="letter-outline">${escapeHtml(getMonogram(app.label))}</div>`;
+    }
+    if (app.icon) return `<img src="${app.icon}" alt="" loading="lazy" />`;
+    return `<div class="letter-tile" style="background:${app.fallbackColor || letterGradient(app.label)}">${escapeHtml((app.label || '?')[0].toUpperCase())}</div>`;
+  }
+
+  function appTileHtml(app, badge = '') {
+    return `<button class="app-tile" data-pkg="${escapeHtml(app.packageName)}">
+      <div class="app-icon-wrap">${appIconContent(app)}</div>
+      ${badge ? `<span style="position:absolute;top:-2px;right:8px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--accent);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:800;">${badge}</span>` : ''}
+      <span class="app-name">${escapeHtml(app.label)}</span>
+    </button>`;
+  }
+
+  let selectedPkg = null;
+  function bindTiles(container, onTap, enableLongPress = false) {
+    container.querySelectorAll('.app-tile').forEach(btn => {
+      let timer = null, lp = false;
+      const pkg = btn.dataset.pkg;
+      if (enableLongPress) {
+        btn.addEventListener('pointerdown', () => {
+          lp = false;
+          timer = setTimeout(() => { lp = true; openAppMenu(pkg); }, 460);
+        });
+        const stop = () => clearTimeout(timer);
+        btn.addEventListener('pointerup', stop);
+        btn.addEventListener('pointermove', stop);
+        btn.addEventListener('pointercancel', stop);
+        btn.addEventListener('contextmenu', e => { e.preventDefault(); openAppMenu(pkg); });
+      }
+      btn.addEventListener('click', () => { if (!lp) onTap(pkg); });
+    });
+  }
+
+  function launchApp(pkg) {
+    if (window.AndroidLauncher && window.AndroidLauncher.launchApp) window.AndroidLauncher.launchApp(pkg);
+    else showToast('Opening ' + (state.apps.find(a => a.packageName === pkg)?.label || pkg));
   }
 
   function getBattery() {
@@ -871,63 +1270,16 @@
     return '';
   }
 
-  function launchApp(pkg) {
-    if (window.AndroidLauncher && window.AndroidLauncher.launchApp) {
-      window.AndroidLauncher.launchApp(pkg);
-    } else {
-      showToast('Opening ' + (state.apps.find(a => a.packageName === pkg)?.label || pkg));
-    }
-  }
-
-  function appTileHtml(app, showStar = false) {
-    const icon = app.icon
-      ? `<img src="${app.icon}" alt="" loading="lazy" />`
-      : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;background:${app.fallbackColor || '#4f46e5'}">${(app.label || '?')[0].toUpperCase()}</div>`;
-    const pinned = showStar && state.favorites.includes(app.packageName);
-    return `<button class="app-tile" data-pkg="${escapeAttr(app.packageName)}" style="position:relative;">
-      <div class="app-icon-wrap">${icon}</div>
-      ${pinned ? '<span style="position:absolute;top:-2px;right:8px;width:18px;height:18px;border-radius:50%;background:#6366f1;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:800;">★</span>' : ''}
-      <span class="app-name">${escapeHtml(app.label)}</span>
-    </button>`;
-  }
-
-  function escapeHtml(s) {
-    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-  }
-  function escapeAttr(s) { return escapeHtml(s); }
-
-  let selectedPkg = null;
-  function bindTiles(container, onTap, enableLongPress = false) {
-    container.querySelectorAll('.app-tile').forEach(btn => {
-      let timer = null, longPressed = false;
-      const pkg = btn.dataset.pkg;
-      if (enableLongPress) {
-        btn.addEventListener('pointerdown', () => {
-          longPressed = false;
-          timer = setTimeout(() => { longPressed = true; openAppMenu(pkg); }, 480);
-        });
-        const cancel = () => clearTimeout(timer);
-        btn.addEventListener('pointerup', cancel);
-        btn.addEventListener('pointermove', cancel);
-        btn.addEventListener('pointercancel', cancel);
-        btn.addEventListener('contextmenu', e => { e.preventDefault(); openAppMenu(pkg); });
-      }
-      btn.addEventListener('click', () => {
-        if (longPressed) return;
-        onTap(pkg);
-      });
-    });
-  }
-
   function formatClock() {
     const now = new Date();
     const opts = { hour: '2-digit', minute: '2-digit' };
     if (state.showSeconds) opts.second = '2-digit';
     if (state.timeFormat === '12h') opts.hour12 = true;
     else if (state.timeFormat === '24h') opts.hour12 = false;
-    const t = now.toLocaleTimeString(undefined, opts);
-    const d = now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
-    return { t, d };
+    return {
+      t: now.toLocaleTimeString(undefined, opts),
+      d: now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
+    };
   }
 
   function updateClocks() {
@@ -935,304 +1287,362 @@
     const c = document.getElementById('heroClock');
     const dt = document.getElementById('heroDate');
     if (c) c.textContent = t;
-    if (dt) dt.textContent = d;
-    const now = new Date();
+    if (dt) dt.textContent = `${d} • ${(LANGS[state.lang] || LANGS.en).greet}`;
+    const n = new Date();
     const ah = document.getElementById('wAnalogH');
     const am = document.getElementById('wAnalogM');
     const as = document.getElementById('wAnalogS');
-    if (ah) ah.setAttribute('transform', `rotate(${(now.getHours()%12)*30 + now.getMinutes()*0.5} 28 28)`);
-    if (am) am.setAttribute('transform', `rotate(${now.getMinutes()*6 + now.getSeconds()*0.1} 28 28)`);
-    if (as) as.setAttribute('transform', `rotate(${now.getSeconds()*6} 28 28)`);
+    if (ah) ah.setAttribute('transform', `rotate(${(n.getHours()%12)*30 + n.getMinutes()*0.5} 28 28)`);
+    if (am) am.setAttribute('transform', `rotate(${n.getMinutes()*6 + n.getSeconds()*0.1} 28 28)`);
+    if (as) as.setAttribute('transform', `rotate(${n.getSeconds()*6} 28 28)`);
   }
 
-  /* =========================================================
-     MULTI-SCREEN RENDERING (Fits ANY Phone Screen!)
-     ========================================================= */
-  function renderScreens() {
+  function renderHomeScreens() {
+    applyAccent();
     const stage = document.getElementById('stage');
-    const pager = document.getElementById('pager');
-    const dotsEl = document.getElementById('pageDots');
-    const dockBar = document.getElementById('dockBar');
-    const tr = LANGS[state.lang] || LANGS.en;
-
-    const iconCls = state.iconKit && state.iconKit !== 'auto' ? ' icon-' + state.iconKit : '';
-    const fontCls = ' font-' + (state.fontKit || 'system');
-    stage.className = 'mode-' + state.mode + iconCls + fontCls + (state.showLabels ? '' : ' hide-labels');
-    document.documentElement.style.setProperty('--icon-size', state.iconSize + 'px');
+    stage.className = `mode-${state.mode} icon-${state.iconShape} pack-${state.iconPack} font-${state.fontKit}${state.is8D ? ' theme-8d' : ''}${state.showLabels ? '' : ' hide-labels'}`;
     stage.style.background = WALLPAPERS[state.wp] || WALLPAPERS[0];
-
-    // Dock shows first 4 pinned favorites (or first 4 installed apps)
-    const dockApps = state.favorites
-      .map(pkg => state.apps.find(a => a.packageName === pkg))
-      .filter(Boolean)
-      .slice(0, 4);
-    if (dockApps.length < 4) {
-      for (const a of state.apps) {
-        if (!dockApps.some(d => d.packageName === a.packageName)) dockApps.push(a);
-        if (dockApps.length >= 4) break;
-      }
+    const fsLayer = document.getElementById('fullAvatarLayer');
+    const fsImg = document.getElementById('fullAvatarImg');
+    const fsDim = document.getElementById('fullAvatarDim');
+    if (fsLayer && fsImg) {
+      const useFs = Boolean(state.fullScreenAvatar && state.avatarImg);
+      fsLayer.classList.toggle('active', useFs);
+      if (useFs) fsImg.src = state.avatarImg;
+      if (fsDim) fsDim.style.opacity = String((state.avatarDim || 45) / 100);
     }
-    const dockPkgs = new Set(dockApps.map(a => a.packageName));
-    const visibleApps = state.apps.filter(a => !state.hiddenApps.includes(a.packageName));
-    const sortedApps = [...visibleApps].sort((a, b) => {
-      if (state.sortOrder === 'za') return b.label.localeCompare(a.label);
-      if (state.sortOrder === 'fav') {
-        const af = state.favorites.includes(a.packageName) ? 0 : 1;
-        const bf = state.favorites.includes(b.packageName) ? 0 : 1;
-        if (af !== bf) return af - bf;
-      }
-      return a.label.localeCompare(b.label);
-    });
-    const gridApps = sortedApps.filter(a => !dockPkgs.has(a.packageName));
+    document.documentElement.style.setProperty('--icon-size', state.iconSize + 'px');
+    document.getElementById('floatDrawerFab').classList.toggle('hidden', !state.showFloatFab);
 
-    // Calculate how many apps fit cleanly per page based on mode & screen height
-    const h = window.innerHeight;
-    let firstPageCap, otherPageCap;
-    if (state.mode === 'windows') {
-      firstPageCap = state.showClock ? 6 : 8;
-      otherPageCap = h > 760 ? 12 : 10;
-    } else if (state.mode === 'nokia') {
-      firstPageCap = state.showClock ? 9 : 12;
-      otherPageCap = 12;
-    } else {
-      const cols = state.dense ? 5 : 4;
-      const rowsFirst = state.showClock ? (h > 780 ? 4 : 3) : (h > 780 ? 6 : 5);
-      const rowsOther = h > 780 ? 6 : 5;
-      firstPageCap = cols * rowsFirst;
-      otherPageCap = cols * rowsOther;
-    }
-
-    const pages = [];
-    pages.push(gridApps.slice(0, firstPageCap));
-    for (let i = firstPageCap; i < gridApps.length; i += otherPageCap) {
-      pages.push(gridApps.slice(i, i + otherPageCap));
-    }
-
+    const byPkg = Object.fromEntries(state.apps.map(a => [a.packageName, a]));
+    const s1Apps = state.screen1.map(p => byPkg[p]).filter(Boolean).filter(a => !state.hiddenApps.includes(a.packageName));
+    const s2Apps = state.screen2.map(p => byPkg[p]).filter(Boolean).filter(a => !state.hiddenApps.includes(a.packageName));
+    const gridCls = 'app-grid' + (state.dense && state.mode !== 'windows' ? ' cols-5' : '');
+    const tr = LANGS[state.lang] || LANGS.en;
     const { t, d } = formatClock();
     const bat = getBattery();
-    const gridClass = 'app-grid' + (state.dense && state.mode !== 'windows' && state.mode !== 'nokia' ? ' cols-5' : '');
+    const now = new Date();
+    const analogSvg = `<svg viewBox="0 0 56 56" width="54" height="54" style="flex-shrink:0;">
+      <circle cx="28" cy="28" r="25" fill="rgba(15,23,42,0.52)" stroke="var(--accent)" stroke-width="1.8"/>
+      <line id="wAnalogH" x1="28" y1="28" x2="28" y2="16" stroke="#fff" stroke-width="2.6" stroke-linecap="round" transform="rotate(${(now.getHours()%12)*30+now.getMinutes()*0.5} 28 28)"/>
+      <line id="wAnalogM" x1="28" y1="28" x2="28" y2="11" stroke="#fff" stroke-width="2" stroke-linecap="round" transform="rotate(${now.getMinutes()*6} 28 28)"/>
+      <line id="wAnalogS" x1="28" y1="31" x2="28" y2="9" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" transform="rotate(${now.getSeconds()*6} 28 28)"/>
+      <circle cx="28" cy="28" r="2.2" fill="var(--accent)"/>
+    </svg>`;
 
-    pager.innerHTML = pages.map((items, idx) => {
-      let header = '';
-      if (idx === 0) {
-        if (state.showClock) {
-          const dateLine = state.showGreeting ? `${d} • ${tr.greet}` : d;
-          const now = new Date();
-          const hDeg = (now.getHours() % 12) * 30 + now.getMinutes() * 0.5;
-          const mDeg = now.getMinutes() * 6;
-          const sDeg = now.getSeconds() * 6;
-          const analogSvg = `<svg viewBox="0 0 56 56" width="56" height="56" style="flex-shrink:0;">
-            <circle cx="28" cy="28" r="25" fill="rgba(15,23,42,0.5)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
-            <line id="wAnalogH" x1="28" y1="28" x2="28" y2="16" stroke="#fff" stroke-width="2.6" stroke-linecap="round" transform="rotate(${hDeg} 28 28)"/>
-            <line id="wAnalogM" x1="28" y1="28" x2="28" y2="11" stroke="#fff" stroke-width="2" stroke-linecap="round" transform="rotate(${mDeg} 28 28)"/>
-            <line id="wAnalogS" x1="28" y1="31" x2="28" y2="9" stroke="#f97316" stroke-width="1.3" stroke-linecap="round" transform="rotate(${sDeg} 28 28)"/>
-            <circle cx="28" cy="28" r="2.2" fill="#f97316"/>
-          </svg>`;
-          const clockFontSize = state.widgetStyle === 'minimal' ? 'clamp(28px, 8vw, 36px)' : '';
-          header += `
-            <div class="hero-widget ${state.mode === 'samsung' || state.mode === 'nokia' ? 'centered' : ''}">
-              <div style="display:flex;align-items:center;gap:12px;">
-                ${state.widgetStyle === 'analog' ? analogSvg : ''}
-                <div>
-                  <div class="hero-clock" id="heroClock" style="${clockFontSize ? 'font-size:'+clockFontSize+';font-weight:700;' : ''}">${t}</div>
-                  <div class="hero-date" id="heroDate">${dateLine}</div>
-                </div>
-              </div>
-              <button class="hero-chip" id="openMenuChip" type="button">
+    const wData = getWeatherData();
+    const wMood = getWeatherMood(wData.code, wData.isDay);
+    const wPanel = state.showWeather ? `
+      <div class="weather-4d-panel ${weatherPanelOpen ? 'open' : ''}" id="weather4dPanel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            ${weather4dSvg(wData.code, wData.isDay)}
+            <div>
+              <div style="font-size:12.5px;font-weight:800;">${escapeHtml(wData.city)} • ${Math.round(wData.temp)}°C</div>
+              <div style="font-size:10px;opacity:0.86;">${escapeHtml(wData.label)} • Live 4D Sky</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button class="sb-btn" id="w4dSpeakBtn" style="padding:4px 9px;font-size:10px;">🔊 Speak</button>
+            <button class="sb-btn" id="w4dRefreshBtn" style="padding:4px 9px;font-size:10px;">↻</button>
+          </div>
+        </div>
+        <div class="w4d-metrics">
+          <div class="w4d-metric"><b>${Math.round(wData.feels)}°C</b><span>Feels</span></div>
+          <div class="w4d-metric"><b>${wData.humidity}%</b><span>Humidity</span></div>
+          <div class="w4d-metric"><b>${Math.round(wData.wind)} km/h</b><span>Wind</span></div>
+          <div class="w4d-metric"><b>${wData.rainChance}%</b><span>Rain</span></div>
+        </div>
+        <div class="w4d-hourly">
+          ${wData.hourly.slice(0, 4).map(h => `<div><span style="opacity:0.78;">${escapeHtml(h.time)}</span><b>${h.emoji} ${Math.round(h.temp)}°</b></div>`).join('')}
+        </div>
+      </div>` : '';
+
+    const clockCard = state.showClock ? `
+      <div class="cw-split-card ${wMood.cls}" id="cwSplitCard">
+        <div class="cw-grid" style="${state.showWeather ? '' : 'grid-template-columns:1fr;'}">
+          <div class="cw-clock-half">
+            <div class="cw-top-row">
+              <span style="font-size:9.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;opacity:0.82;">${escapeHtml(tr.greet)}</span>
+              <button class="hero-chip" id="openMenuChip" type="button" style="padding:3px 7px;gap:4px;font-size:10.5px;">
                 ${(bat && state.showBattery) ? `<span>${bat}</span>` : ''}
                 <span>☰</span>
               </button>
-            </div>`;
-        }
-        if (state.showSearch) {
-          header += `
-            <button class="quick-search" id="heroSearchBtn" type="button">
-              <span style="opacity:0.8;">⌕</span>
-              <span>${tr.search}</span>
-            </button>`;
-        }
-      }
-      return `<section class="home-page">
-        ${header}
-        <div class="${gridClass}">${items.map(a => appTileHtml(a)).join('')}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:7px;margin-top:4px;">
+              ${state.widgetStyle === 'analog' ? analogSvg.replace('width="54" height="54"', 'width="40" height="40"') : ''}
+              <div style="min-width:0;">
+                <div class="hero-clock" id="heroClock" style="${state.widgetStyle === 'minimal' ? 'font-size:24px;font-weight:700;' : 'font-size:clamp(24px,6.8vw,34px);line-height:1.0;'}">${t}</div>
+                <div class="hero-date" id="heroDate" style="font-size:10px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d}</div>
+              </div>
+            </div>
+          </div>
+          ${state.showWeather ? `
+          <button class="cw-weather-half" id="weather4dBtn" type="button" title="Tap for 4D Weather Forecast">
+            <div class="cw-top-row">
+              <div>
+                <div class="cw-big-temp">${Math.round(wData.temp)}°C</div>
+                <div class="cw-city">📍 ${escapeHtml(wData.city)}</div>
+              </div>
+              <div style="transform:scale(1.18);transform-origin:center;">${weather4dSvg(wData.code, wData.isDay)}</div>
+            </div>
+            <div class="cw-cond">${escapeHtml(wData.label)}</div>
+            <div class="cw-mini-stats">
+              <span>💧 ${wData.humidity}%</span>
+              <span>🌧 ${wData.rainChance}%</span>
+            </div>
+          </button>` : ''}
+        </div>
+        ${wPanel}
+      </div>` : '';
+
+    const noteCard = state.showNote ? `
+      <div class="card-8d" style="padding:10px 14px;">
+        <div style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;opacity:0.7;margin-bottom:3px;">Quick Note Widget</div>
+        <input id="quickNoteInput" class="note-widget-input" value="${escapeHtml(state.quickNote)}" placeholder="Write a note..." />
+      </div>` : '';
+
+    const pager = document.getElementById('pager');
+    pager.innerHTML = `
+      <section class="home-page">
+        ${clockCard}
+        <div class="card-8d" id="morningCard" style="padding:11px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <span id="morningBadge" style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#fde68a;">☀ Morning Motivation • Tap to Listen</span>
+            <div style="display:flex;gap:5px;">
+              <button class="sb-btn" id="nextQuoteBtn" style="padding:3px 8px;font-size:10px;">↻ Next</button>
+              <button class="sb-btn active" id="speakBriefBtn" style="padding:3px 9px;font-size:10px;">🔊 Speak</button>
+            </div>
+          </div>
+          <div id="morningQuoteText" style="font-size:12.5px;font-weight:600;line-height:1.38;"></div>
+        </div>
+        ${(state.showAvatar && state.avatarImg) ? `
+          <div class="card-8d avatar-8d-card" id="avatarCard">
+            <button type="button" id="avatarTapSpeak" style="background:none;border:none;padding:0;cursor:pointer;">
+              <div class="avatar-8d-frame" id="avatarFrame">
+                <img src="${state.avatarImg}" alt="8D Avatar" />
+              </div>
+            </button>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span style="font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#e0e7ff;">8D Talking Avatar</span>
+                <span class="voice-waves" id="voiceWaves"><span></span><span></span><span></span><span></span></span>
+              </div>
+              <div style="font-size:10px;opacity:0.75;margin:2px 0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(state.avatarMeta || '8D Depth Enhanced • Accent Matched')}</div>
+              <input id="avatarLineInput" class="note-widget-input" style="background:rgba(255,255,255,0.1);padding:5px 9px;border-radius:10px;font-size:11px;" value="${escapeHtml(state.avatarLine)}" placeholder="Type what your avatar says..." />
+              <div style="display:flex;gap:5px;margin-top:6px;">
+                <button class="sb-btn active" id="avSpeakBtn" style="padding:4px 9px;font-size:10px;">▶ Speak</button>
+                <button class="sb-btn" id="avTimeBtn" style="padding:4px 8px;font-size:10px;">Time</button>
+                <button class="sb-btn" id="avBatBtn" style="padding:4px 8px;font-size:10px;">Battery</button>
+              </div>
+            </div>
+          </div>` : ''}
+        <div class="${gridCls}">
+          ${s1Apps.length ? s1Apps.map(a => appTileHtml(a)).join('') : `<button class="empty-screen-cta" id="addS1Empty">+ Tap to add apps to Screen 1</button>`}
+        </div>
+      </section>
+      <section class="home-page">
+        ${noteCard}
+        <div class="card-8d" style="padding:9px 14px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;font-weight:700;">Screen 2 • Custom Apps</span>
+          <button class="sb-btn" id="editS2Chip" style="padding:5px 10px;font-size:11px;">+ Add / Edit</button>
+        </div>
+        <div class="${gridCls}">
+          ${s2Apps.length ? s2Apps.map(a => appTileHtml(a)).join('') : `<button class="empty-screen-cta" id="addS2Empty">+ Tap to add apps to Screen 2</button>`}
+        </div>
       </section>`;
-    }).join('');
 
-    // Wire page 1 chip & search buttons
     document.getElementById('openMenuChip')?.addEventListener('click', openSidebar);
-    document.getElementById('heroSearchBtn')?.addEventListener('click', openSearch);
-
-    // Dock bar
-    dockBar.innerHTML = dockApps.map(a => appTileHtml(a)).join('');
-    bindTiles(pager, launchApp, true);
-    bindTiles(dockBar, launchApp, true);
-
-    // Page dots
-    dotsEl.innerHTML = pages.length > 1
-      ? pages.map((_, i) => `<button class="page-dot ${i === 0 ? 'active' : ''}" data-page="${i}" aria-label="Page ${i + 1}"></button>`).join('')
-      : '';
-    dotsEl.querySelectorAll('.page-dot').forEach(dot => {
-      dot.addEventListener('click', () => {
-        pager.scrollTo({ left: Number(dot.dataset.page) * pager.clientWidth, behavior: 'smooth' });
-      });
+    document.getElementById('weather4dBtn')?.addEventListener('click', () => {
+      weatherPanelOpen = !weatherPanelOpen;
+      document.getElementById('weather4dPanel')?.classList.toggle('open', weatherPanelOpen);
+    });
+    document.getElementById('w4dRefreshBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fetchLiveWeather(true);
+    });
+    document.getElementById('w4dSpeakBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      speakWeatherUpdate();
+    });
+    document.getElementById('addS1Empty')?.addEventListener('click', () => openPicker('screen1'));
+    document.getElementById('addS2Empty')?.addEventListener('click', () => openPicker('screen2'));
+    document.getElementById('editS2Chip')?.addEventListener('click', () => openPicker('screen2'));
+    const mText = document.getElementById('morningQuoteText');
+    const mBadge = document.getElementById('morningBadge');
+    const tod = getTimeOfDayGreeting();
+    if (mBadge) mBadge.textContent = tod.badge;
+    if (mText) mText.textContent = getCurrentQuote();
+    document.getElementById('morningCard')?.addEventListener('click', () => {
+      speakAvatar(`${getSlangGreeting()} ${getCurrentQuote()}`);
+    });
+    document.getElementById('nextQuoteBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.quoteIdx = (state.quoteIdx + 1) % getQuotesForLang().length;
+      save(); renderHomeScreens();
+    });
+    document.getElementById('speakBriefBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      readFullMorningBrief();
+    });
+    document.getElementById('quickNoteInput')?.addEventListener('input', e => { state.quickNote = e.target.value; save(); });
+    document.getElementById('avatarLineInput')?.addEventListener('input', e => { state.avatarLine = e.target.value; save(); });
+    document.getElementById('avatarTapSpeak')?.addEventListener('click', () => speakAvatar(state.avatarLine));
+    document.getElementById('avSpeakBtn')?.addEventListener('click', () => speakAvatar(state.avatarLine));
+    document.getElementById('avTimeBtn')?.addEventListener('click', () => {
+      const { t, d } = formatClock();
+      speakAvatar(getSpeakTpl().time(t, d));
+    });
+    document.getElementById('avBatBtn')?.addEventListener('click', () => {
+      const b = getBattery() || '85%';
+      speakAvatar(getSpeakTpl().bat(b));
     });
 
+    bindTiles(pager, launchApp, true);
+
+    // Dock bar (editable + Drawer icon!)
+    const dockBar = document.getElementById('dockBar');
+    const dockItems = state.dockApps.map(p => byPkg[p]).filter(Boolean).slice(0, 5);
+    dockBar.innerHTML = dockItems.map(a => appTileHtml(a)).join('') +
+      `<button class="dock-drawer-btn" id="dockDrawerBtn" title="All Apps">⊞</button>`;
+    bindTiles(dockBar, launchApp, true);
+    document.getElementById('dockDrawerBtn')?.addEventListener('click', openDrawer);
+
+    // Page dots (2 main screens)
+    const dots = document.getElementById('pageDots');
+    dots.innerHTML = `<button class="page-dot active" data-p="0"></button><button class="page-dot" data-p="1"></button>`;
+    dots.querySelectorAll('.page-dot').forEach(dot => {
+      dot.addEventListener('click', () => pager.scrollTo({ left: Number(dot.dataset.p) * pager.clientWidth, behavior: 'smooth' }));
+    });
     pager.onscroll = () => {
       const idx = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth));
-      dotsEl.querySelectorAll('.page-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+      dots.querySelectorAll('.page-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
     };
   }
 
-  /* =========================================================
-     SIDEBAR CONTROL CENTER
-     ========================================================= */
   function renderSidebar() {
-    const tr = LANGS[state.lang] || LANGS.en;
-    document.getElementById('sbAppCount').textContent = `${state.apps.length} installed apps • ${state.mode.toUpperCase()}`;
-    document.getElementById('lblInterface').textContent = tr.iface;
-    document.getElementById('lblQuick').textContent = tr.quick;
-    document.getElementById('lblLayout').textContent = tr.layout;
-    document.getElementById('lblWallpapers').textContent = tr.wp;
-    document.getElementById('lblLanguages').textContent = tr.lang;
-    document.getElementById('sbDefaultBtn').textContent = tr.setHome;
+    document.getElementById('sbAppCount').textContent = `${state.apps.length} apps • 2 screens • ${state.iconPack}`;
 
-    const sbModes = document.getElementById('sbModes');
-    sbModes.innerHTML = MODES.map(m =>
-      `<button class="sb-btn ${m.id === state.mode ? 'active' : ''}" data-mode="${m.id}">${m.name}</button>`
-    ).join('');
-    sbModes.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-      state.mode = b.dataset.mode;
-      save();
-      renderAll();
-      const stg = document.getElementById('stage');
-      stg.classList.remove('morph-flash');
-      void stg.offsetWidth;
-      stg.classList.add('morph-flash');
-      const pg = document.getElementById('pager');
-      pg.classList.remove('stagger-pop');
-      void pg.offsetWidth;
-      pg.classList.add('stagger-pop');
-      setTimeout(() => pg.classList.remove('stagger-pop'), 550);
-      showToast(`${b.textContent} mode`);
-    }));
+    const fill = (id, list, current, onPick) => {
+      const el = document.getElementById(id);
+      el.innerHTML = list.map(x => `<button class="sb-btn ${x.id === current ? 'active' : ''}" data-v="${x.id}">${x.name}</button>`).join('');
+      el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        onPick(b.dataset.v);
+        save();
+        renderAll();
+        const stg = document.getElementById('stage');
+        stg.classList.remove('morph-flash'); void stg.offsetWidth; stg.classList.add('morph-flash');
+      }));
+    };
+
+    fill('sbModes', MODES, state.mode, v => state.mode = v);
+    fill('sbIconPacks', ICON_PACKS, state.iconPack, v => state.iconPack = v);
+    fill('sbIconShapes', ICON_SHAPES, state.iconShape, v => state.iconShape = v);
+    fill('sbFontKits', FONT_KITS, state.fontKit, v => state.fontKit = v);
+    fill('sbWidgetStyle', [{id:'digital',name:'Digital'},{id:'analog',name:'Analog'},{id:'minimal',name:'Minimal'}], state.widgetStyle, v => state.widgetStyle = v);
+    fill('sbTimeFmt', [{id:'auto',name:'Auto'},{id:'12h',name:'12h AM/PM'},{id:'24h',name:'24h'}], state.timeFormat, v => state.timeFormat = v);
+
+    const sbColors = document.getElementById('sbColors');
+    sbColors.innerHTML = COLORS.map(c => `<button class="color-dot ${c.toLowerCase() === state.accent.toLowerCase() ? 'active' : ''}" data-c="${c}" style="background:${c}"></button>`).join('');
+    sbColors.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { state.accent = b.dataset.c; save(); renderAll(); }));
 
     const sbWps = document.getElementById('sbWallpapers');
-    sbWps.innerHTML = WALLPAPERS.map((bg, i) =>
-      `<button class="wp-chip ${i === state.wp ? 'active' : ''}" data-wp="${i}" style="background:${bg}"></button>`
-    ).join('');
-    sbWps.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-      state.wp = Number(b.dataset.wp);
-      save();
-      renderAll();
-    }));
+    sbWps.innerHTML = WALLPAPERS.map((bg, i) => `<button class="wp-chip ${i === state.wp ? 'active' : ''}" data-wp="${i}" style="background:${bg}"></button>`).join('');
+    sbWps.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { state.wp = Number(b.dataset.wp); save(); renderAll(); }));
 
     const sbLangs = document.getElementById('sbLangs');
-    sbLangs.innerHTML = Object.entries(LANGS).map(([k, v]) =>
-      `<button class="sb-btn ${k === state.lang ? 'active' : ''}" data-lang="${k}">${v.name}</button>`
-    ).join('');
-    sbLangs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-      state.lang = b.dataset.lang;
-      save();
-      renderAll();
-    }));
+    sbLangs.innerHTML = Object.entries(LANGS).map(([k, v]) => `<button class="sb-btn ${k === state.lang ? 'active' : ''}" data-l="${k}">${v.name}</button>`).join('');
+    sbLangs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { state.lang = b.dataset.l; save(); renderAll(); }));
 
+    document.getElementById('tgl8D').classList.toggle('on', state.is8D);
     document.getElementById('tglClock').classList.toggle('on', state.showClock);
-    document.getElementById('tglSearch').classList.toggle('on', state.showSearch);
-    const ICON_KITS = [
-      { id: 'auto', name: 'Auto' }, { id: 'squircle', name: 'Squircle' },
-      { id: 'circle', name: 'Circle' }, { id: 'teardrop', name: 'Teardrop' },
-      { id: 'hex', name: 'Hex' }, { id: 'mono', name: 'Mono' }
+    const tW = document.getElementById('tglWeather'); if (tW) tW.classList.toggle('on', state.showWeather !== false);
+    document.getElementById('tglNote').classList.toggle('on', state.showNote);
+    document.getElementById('tglAvatarCard').classList.toggle('on', state.showAvatar);
+    document.getElementById('tglFullAvatar').classList.toggle('on', state.fullScreenAvatar);
+    document.getElementById('avDimSlider').value = state.avatarDim;
+    document.getElementById('avDimVal').textContent = state.avatarDim + '%';
+    const vGenders = [
+      { id: 'female', name: 'Female ♀' },
+      { id: 'male', name: 'Male ♂' },
+      { id: 'auto', name: 'Auto' }
     ];
-    const sbIconKits = document.getElementById('sbIconKits');
-    sbIconKits.innerHTML = ICON_KITS.map(k => `<button class="sb-btn ${state.iconKit === k.id ? 'active' : ''}" data-ikit="${k.id}">${k.name}</button>`).join('');
-    sbIconKits.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-      state.iconKit = b.dataset.ikit; save(); renderAll(); showToast(`Icon kit: ${b.textContent}`);
-    }));
-
-    const FONT_KITS = [
-      { id: 'system', name: 'System' }, { id: 'rounded', name: 'Rounded' },
-      { id: 'serif', name: 'Serif' }, { id: 'mono', name: 'Mono' },
-      { id: 'bold', name: 'Bold' }
+    const sbVG = document.getElementById('sbVoiceGenders');
+    if (sbVG) {
+      sbVG.innerHTML = vGenders.map(g => `<button class="sb-btn ${(state.voiceGender || 'auto') === g.id ? 'active' : ''}" data-vg="${g.id}">${g.name}</button>`).join('');
+      sbVG.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        state.voiceGender = b.dataset.vg;
+        state.selectedVoice = '';
+        save(); renderSidebar();
+        speakAvatar(getSlangGreeting());
+      }));
+    }
+    const vStyles = [
+      { id: 'dost', name: 'Dost / Slang' }, { id: 'coach', name: 'Calm Coach' },
+      { id: 'deep', name: 'Deep Cinema' }, { id: 'news', name: 'Crisp News' },
+      { id: 'fast', name: 'Energetic' }, { id: 'soft', name: 'Soft Warm' }
     ];
-    const sbFontKits = document.getElementById('sbFontKits');
-    sbFontKits.innerHTML = FONT_KITS.map(k => `<button class="sb-btn ${state.fontKit === k.id ? 'active' : ''}" data-fkit="${k.id}">${k.name}</button>`).join('');
-    sbFontKits.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-      state.fontKit = b.dataset.fkit; save(); renderAll(); showToast(`Font: ${b.textContent}`);
-    }));
-
-    const W_STYLES = [
-      { id: 'digital', name: 'Digital' }, { id: 'analog', name: 'Analog' }, { id: 'minimal', name: 'Minimal' }
-    ];
-    const sbWS = document.getElementById('sbWidgetStyle');
-    sbWS.innerHTML = W_STYLES.map(k => `<button class="sb-btn ${state.widgetStyle === k.id ? 'active' : ''}" data-ws="${k.id}">${k.name}</button>`).join('');
-    sbWS.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-      state.widgetStyle = b.dataset.ws; save(); renderAll();
-    }));
-
-    const T_FMTS = [
-      { id: 'auto', name: 'Auto' }, { id: '12h', name: '12h AM/PM' }, { id: '24h', name: '24h' }
-    ];
-    const sbTF = document.getElementById('sbTimeFmt');
-    sbTF.innerHTML = T_FMTS.map(k => `<button class="sb-btn ${state.timeFormat === k.id ? 'active' : ''}" data-tf="${k.id}">${k.name}</button>`).join('');
-    sbTF.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-      state.timeFormat = b.dataset.tf; save(); renderAll();
-    }));
-
-    document.getElementById('tglBattery').classList.toggle('on', state.showBattery);
-    document.getElementById('tglGreeting').classList.toggle('on', state.showGreeting);
+    const sbVS = document.getElementById('sbVoiceStyles');
+    if (sbVS) {
+      sbVS.innerHTML = vStyles.map(v => `<button class="sb-btn ${state.voiceStyle === v.id ? 'active' : ''}" data-vs="${v.id}">${v.name}</button>`).join('');
+      sbVS.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        state.voiceStyle = b.dataset.vs; save(); renderSidebar();
+        speakAvatar(getSlangGreeting());
+      }));
+    }
+    populateVoiceSelect();
+    const ai = document.getElementById('avatarAnalysisInfo'); if (ai && state.avatarMeta) ai.textContent = state.avatarMeta;
     document.getElementById('tglSeconds').classList.toggle('on', state.showSeconds);
-
-    document.getElementById('tglDense').classList.toggle('on', state.dense);
+    document.getElementById('tglBattery').classList.toggle('on', state.showBattery);
+    document.getElementById('tglFloatFab').classList.toggle('on', state.showFloatFab);
     document.getElementById('tglLabels').classList.toggle('on', state.showLabels);
+    document.getElementById('tglDense').classList.toggle('on', state.dense);
     document.getElementById('tglFx').classList.toggle('on', state.fxEnabled);
-    document.getElementById('tglRipple').classList.toggle('on', state.rippleEnabled);
     document.getElementById('iconSizeSlider').value = state.iconSize;
     document.getElementById('iconSizeVal').textContent = state.iconSize + 'px';
-    document.getElementById('sortAZ').classList.toggle('active', state.sortOrder === 'az');
-    document.getElementById('sortZA').classList.toggle('active', state.sortOrder === 'za');
-    document.getElementById('sortFav').classList.toggle('active', state.sortOrder === 'fav');
   }
 
-  function openSidebar() {
-    document.getElementById('sidebar').classList.add('open');
-    document.getElementById('sidebarBackdrop').classList.add('open');
-  }
-  function closeSidebar() {
-    document.getElementById('sidebar').classList.remove('open');
-    document.getElementById('sidebarBackdrop').classList.remove('open');
-  }
+  function openSidebar() { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarBackdrop').classList.add('open'); }
+  function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarBackdrop').classList.remove('open'); }
 
-  function openSearch() {
+  function openDrawer() {
     closeSidebar();
-    document.getElementById('searchOverlay').classList.add('open');
-    const inp = document.getElementById('searchInput');
+    document.getElementById('drawerOverlay').classList.add('open');
+    const inp = document.getElementById('drawerSearch');
     inp.placeholder = (LANGS[state.lang] || LANGS.en).search;
     inp.value = '';
-    renderSearchResults('');
-    setTimeout(() => inp.focus(), 120);
+    renderDrawer('');
   }
-  function renderSearchResults(q) {
+  function renderDrawer(q) {
     const query = q.trim().toLowerCase();
-    const list = state.apps.filter(a => !query || a.label.toLowerCase().includes(query));
-    const el = document.getElementById('searchResults');
+    const list = state.apps.filter(a => !state.hiddenApps.includes(a.packageName)).filter(a => !query || a.label.toLowerCase().includes(query));
+    const el = document.getElementById('drawerGrid');
     el.innerHTML = list.map(a => appTileHtml(a)).join('');
-    bindTiles(el, pkg => { closeOverlays(); launchApp(pkg); });
+    bindTiles(el, pkg => { closeOverlays(); launchApp(pkg); }, true);
   }
 
-  function openFavorites() {
+  let pickerTarget = 'screen1';
+  function openPicker(target) {
+    pickerTarget = target;
     closeSidebar();
-    document.getElementById('favOverlay').classList.add('open');
-    renderFavPicker();
+    const titles = { screen1: 'Edit Screen 1 Apps', screen2: 'Edit Screen 2 Apps', dockApps: 'Edit Bottom Bar (Max 5)' };
+    const hints = { screen1: 'Tap apps to add/remove on Screen 1.', screen2: 'Tap apps to add/remove on Screen 2.', dockApps: 'Tap up to 5 apps for your Bottom Dock.' };
+    document.getElementById('pickerTitle').textContent = titles[target];
+    document.getElementById('pickerHint').textContent = hints[target];
+    document.getElementById('pickerOverlay').classList.add('open');
+    renderPicker();
   }
-  function renderFavPicker() {
-    const el = document.getElementById('favPickerGrid');
-    el.innerHTML = state.apps.map(a => appTileHtml(a, true)).join('');
+  function renderPicker() {
+    const arr = state[pickerTarget];
+    const el = document.getElementById('pickerGrid');
+    el.innerHTML = state.apps.map(a => appTileHtml(a, arr.includes(a.packageName) ? '✓' : '')).join('');
     bindTiles(el, pkg => {
-      if (state.favorites.includes(pkg)) state.favorites = state.favorites.filter(x => x !== pkg);
-      else state.favorites.unshift(pkg);
-      save();
-      renderFavPicker();
-      renderScreens();
+      if (state[pickerTarget].includes(pkg)) state[pickerTarget] = state[pickerTarget].filter(x => x !== pkg);
+      else {
+        if (pickerTarget === 'dockApps' && state.dockApps.length >= 5) { showToast('Max 5 apps on Bottom Bar'); return; }
+        state[pickerTarget].push(pkg);
+      }
+      save(); renderPicker(); renderHomeScreens();
     });
   }
 
@@ -1241,265 +1651,779 @@
     const app = state.apps.find(a => a.packageName === pkg);
     if (!app) return;
     document.getElementById('appMenuTitle').textContent = app.label;
-    document.getElementById('amFavBtn').textContent = state.favorites.includes(pkg) ? '★ Remove from Favorites' : '☆ Pin to Favorites / Dock';
-    document.getElementById('amHideBtn').textContent = state.hiddenApps.includes(pkg) ? 'Show on Home Screen' : 'Hide from Home Screen';
+    document.getElementById('amS1Btn').textContent = state.screen1.includes(pkg) ? '✓ Screen 1' : '+ Screen 1';
+    document.getElementById('amS2Btn').textContent = state.screen2.includes(pkg) ? '✓ Screen 2' : '+ Screen 2';
+    document.getElementById('amDockBtn').textContent = state.dockApps.includes(pkg) ? '✓ Bottom Bar' : '+ Bottom Bar';
+    document.getElementById('amHideBtn').textContent = state.hiddenApps.includes(pkg) ? 'Restore App' : 'Hide App';
     document.getElementById('appMenuOverlay').classList.add('open');
   }
 
-  function openHiddenManager() {
+  function openHidden() {
     closeSidebar();
     document.getElementById('hiddenOverlay').classList.add('open');
-    renderHiddenManager();
-  }
-  function renderHiddenManager() {
     const el = document.getElementById('hiddenGrid');
     const list = state.apps.filter(a => state.hiddenApps.includes(a.packageName));
-    if (!list.length) {
-      el.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:30px 10px;font-size:13px;">No hidden apps. Long-press any app icon on Home to hide it.</div>';
-      return;
-    }
+    if (!list.length) { el.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:30px;">No hidden apps.</div>'; return; }
     el.innerHTML = list.map(a => appTileHtml(a)).join('');
-    bindTiles(el, pkg => {
-      state.hiddenApps = state.hiddenApps.filter(x => x !== pkg);
-      save(); renderHiddenManager(); renderScreens();
-      showToast('App restored to Home');
-    });
+    bindTiles(el, pkg => { state.hiddenApps = state.hiddenApps.filter(x => x !== pkg); save(); openHidden(); renderHomeScreens(); });
   }
 
   function closeOverlays() {
     closeSidebar();
-    document.getElementById('searchOverlay').classList.remove('open');
-    document.getElementById('favOverlay').classList.remove('open');
-    document.getElementById('appMenuOverlay').classList.remove('open');
-    document.getElementById('hiddenOverlay').classList.remove('open');
+    ['drawerOverlay','pickerOverlay','appMenuOverlay','hiddenOverlay'].forEach(id => document.getElementById(id).classList.remove('open'));
   }
 
-  function renderAll() {
-    renderSidebar();
-    renderScreens();
-  }
+  function renderAll() { renderSidebar(); renderHomeScreens(); }
 
-  // Android hardware Back & Home hooks
   window.handleAndroidBack = () => closeOverlays();
-  window.handleAndroidHome = () => {
-    closeOverlays();
-    document.getElementById('pager')?.scrollTo({ left: 0, behavior: 'smooth' });
-  };
+  window.handleAndroidHome = () => { closeOverlays(); document.getElementById('pager')?.scrollTo({ left: 0, behavior: 'smooth' }); };
 
-  // Wire global buttons
+  // Bind UI controls
   document.getElementById('edgeHandle').addEventListener('click', openSidebar);
   document.getElementById('sidebarBackdrop').addEventListener('click', closeSidebar);
   document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
-  document.getElementById('sbFavBtn').addEventListener('click', openFavorites);
-  document.getElementById('sbSearchBtn').addEventListener('click', openSearch);
-  document.getElementById('sbSysWpBtn').addEventListener('click', () => {
-    if (window.AndroidLauncher && window.AndroidLauncher.openWallpaperPicker) {
-      window.AndroidLauncher.openWallpaperPicker();
-    } else showToast('System wallpaper picker opens on Android');
-  });
+  document.getElementById('sbAllAppsBtn').addEventListener('click', openDrawer);
+  document.getElementById('sbEditDockBtn').addEventListener('click', () => openPicker('dockApps'));
+  document.getElementById('sbEditS1Btn').addEventListener('click', () => openPicker('screen1'));
+  document.getElementById('sbEditS2Btn').addEventListener('click', () => openPicker('screen2'));
+  document.getElementById('sbHiddenBtn').addEventListener('click', openHidden);
   document.getElementById('sbDefaultBtn').addEventListener('click', () => {
-    if (window.AndroidLauncher && window.AndroidLauncher.openHomeSettings) {
-      window.AndroidLauncher.openHomeSettings();
-    } else showToast('Default Home settings opens on Android');
+    if (window.AndroidLauncher?.openHomeSettings) window.AndroidLauncher.openHomeSettings();
+    else showToast('Opens Android Default Home settings');
   });
-
-  document.getElementById('tglClock').addEventListener('click', () => { state.showClock = !state.showClock; save(); renderAll(); });
-  document.getElementById('tglSearch').addEventListener('click', () => { state.showSearch = !state.showSearch; save(); renderAll(); });
-  document.getElementById('tglDense').addEventListener('click', () => { state.dense = !state.dense; save(); renderAll(); });
-
-  document.getElementById('closeSearchBtn').addEventListener('click', closeOverlays);
-  document.getElementById('closeFavBtn').addEventListener('click', closeOverlays);
-  document.getElementById('searchInput').addEventListener('input', e => renderSearchResults(e.target.value));
-
-  document.getElementById('sbHiddenBtn').addEventListener('click', openHiddenManager);
-  document.getElementById('sbSysSetBtn').addEventListener('click', () => {
-    if (window.AndroidLauncher && window.AndroidLauncher.openSystemSettings) window.AndroidLauncher.openSystemSettings();
-    else showToast('System settings opens on Android');
+  document.getElementById('sbSysWpBtn').addEventListener('click', () => {
+    if (window.AndroidLauncher?.openWallpaperPicker) window.AndroidLauncher.openWallpaperPicker();
+    else showToast('Opens system wallpaper picker');
   });
-  document.getElementById('tglBattery').addEventListener('click', () => { state.showBattery = !state.showBattery; save(); renderAll(); });
-  document.getElementById('tglGreeting').addEventListener('click', () => { state.showGreeting = !state.showGreeting; save(); renderAll(); });
-  document.getElementById('tglSeconds').addEventListener('click', () => { state.showSeconds = !state.showSeconds; save(); renderAll(); });
-  document.getElementById('tglLabels').addEventListener('click', () => { state.showLabels = !state.showLabels; save(); renderAll(); });
+  document.getElementById('customColorPicker').addEventListener('input', e => { state.accent = e.target.value; save(); applyAccent(); renderSidebar(); });
+
+  const bindToggle = (id, key) => document.getElementById(id).addEventListener('click', () => { state[key] = !state[key]; save(); renderAll(); });
+  bindToggle('tgl8D', 'is8D');
+  bindToggle('tglClock', 'showClock');
+  bindToggle('tglNote', 'showNote');
+  bindToggle('tglSeconds', 'showSeconds');
+  bindToggle('tglBattery', 'showBattery');
+  bindToggle('tglFloatFab', 'showFloatFab');
+  bindToggle('tglLabels', 'showLabels');
+  bindToggle('tglDense', 'dense');
+  bindToggle('tglFx', 'fxEnabled');
+
   document.getElementById('iconSizeSlider').addEventListener('input', e => {
     state.iconSize = Number(e.target.value);
     document.getElementById('iconSizeVal').textContent = state.iconSize + 'px';
     document.documentElement.style.setProperty('--icon-size', state.iconSize + 'px');
     save();
   });
-  document.getElementById('sortAZ').addEventListener('click', () => { state.sortOrder = 'az'; save(); renderAll(); });
-  document.getElementById('sortZA').addEventListener('click', () => { state.sortOrder = 'za'; save(); renderAll(); });
-  document.getElementById('sortFav').addEventListener('click', () => { state.sortOrder = 'fav'; save(); renderAll(); });
 
+  document.getElementById('closeDrawerBtn').addEventListener('click', closeOverlays);
+  document.getElementById('drawerSearch').addEventListener('input', e => renderDrawer(e.target.value));
+  document.getElementById('closePickerBtn').addEventListener('click', closeOverlays);
   document.getElementById('closeAppMenuBtn').addEventListener('click', closeOverlays);
   document.getElementById('closeHiddenBtn').addEventListener('click', closeOverlays);
+
   document.getElementById('amOpenBtn').addEventListener('click', () => { const p = selectedPkg; closeOverlays(); if (p) launchApp(p); });
-  document.getElementById('amFavBtn').addEventListener('click', () => {
+  const toggleIn = (key, max = 99) => {
     if (!selectedPkg) return;
-    if (state.favorites.includes(selectedPkg)) state.favorites = state.favorites.filter(x => x !== selectedPkg);
-    else state.favorites.unshift(selectedPkg);
+    if (state[key].includes(selectedPkg)) state[key] = state[key].filter(x => x !== selectedPkg);
+    else { if (state[key].length >= max) { showToast(`Max ${max} apps`); return; } state[key].push(selectedPkg); }
     save(); closeOverlays(); renderAll();
-  });
-  document.getElementById('amHideBtn').addEventListener('click', () => {
-    if (!selectedPkg) return;
-    if (state.hiddenApps.includes(selectedPkg)) state.hiddenApps = state.hiddenApps.filter(x => x !== selectedPkg);
-    else state.hiddenApps.push(selectedPkg);
-    save(); closeOverlays(); renderAll(); showToast('Updated hidden apps');
-  });
+  };
+  document.getElementById('amS1Btn').addEventListener('click', () => toggleIn('screen1'));
+  document.getElementById('amS2Btn').addEventListener('click', () => toggleIn('screen2'));
+  document.getElementById('amDockBtn').addEventListener('click', () => toggleIn('dockApps', 5));
+  document.getElementById('amHideBtn').addEventListener('click', () => toggleIn('hiddenApps'));
   document.getElementById('amInfoBtn').addEventListener('click', () => {
-    if (window.AndroidLauncher && window.AndroidLauncher.openAppInfo && selectedPkg) window.AndroidLauncher.openAppInfo(selectedPkg);
-    else showToast('App Info opens on Android');
+    if (window.AndroidLauncher?.openAppInfo && selectedPkg) window.AndroidLauncher.openAppInfo(selectedPkg);
+    else showToast('Opens Android App Info');
     closeOverlays();
   });
   document.getElementById('amUninstallBtn').addEventListener('click', () => {
-    if (window.AndroidLauncher && window.AndroidLauncher.uninstallApp && selectedPkg) window.AndroidLauncher.uninstallApp(selectedPkg);
-    else showToast('Uninstall prompt opens on Android');
+    if (window.AndroidLauncher?.uninstallApp && selectedPkg) window.AndroidLauncher.uninstallApp(selectedPkg);
+    else showToast('Opens Android Uninstall');
     closeOverlays();
   });
 
-  window.addEventListener('resize', () => renderScreens());
-
-  /* =========================================================
-     MESMERIZING LIVE PARTICLE CANVAS + TOUCH RIPPLES + ZEN MODE
-     ========================================================= */
-  document.getElementById('tglFx')?.addEventListener('click', () => {
-    state.fxEnabled = !state.fxEnabled; save(); renderSidebar();
+  // Draggable Floating All-Apps Drawer Button
+  const fab = document.getElementById('floatDrawerFab');
+  let ds = null, moved = false;
+  fab.addEventListener('pointerdown', e => {
+    const r = fab.getBoundingClientRect();
+    ds = { x: e.clientX, y: e.clientY, left: r.left, top: r.top };
+    moved = false;
+    fab.setPointerCapture(e.pointerId);
   });
-  document.getElementById('tglRipple')?.addEventListener('click', () => {
-    state.rippleEnabled = !state.rippleEnabled; save(); renderSidebar();
+  fab.addEventListener('pointermove', e => {
+    if (!ds) return;
+    const dx = e.clientX - ds.x, dy = e.clientY - ds.y;
+    if (Math.hypot(dx, dy) > 6) moved = true;
+    fab.style.right = 'auto'; fab.style.bottom = 'auto';
+    fab.style.left = Math.max(8, Math.min(window.innerWidth - 56, ds.left + dx)) + 'px';
+    fab.style.top = Math.max(40, Math.min(window.innerHeight - 100, ds.top + dy)) + 'px';
   });
+  fab.addEventListener('pointerup', () => { if (ds && !moved) openDrawer(); ds = null; });
 
-  // Touch glow ripple on every tap
+  // Touch ripple
   document.addEventListener('pointerdown', e => {
-    if (!state.rippleEnabled || state.mode === 'nokia') return;
+    if (!state.fxEnabled || state.mode === 'nokia') return;
     const r = document.createElement('span');
     r.className = 'touch-ripple';
     r.style.left = e.clientX + 'px';
     r.style.top = e.clientY + 'px';
     document.body.appendChild(r);
-    setTimeout(() => r.remove(), 540);
+    setTimeout(() => r.remove(), 500);
   }, { passive: true });
 
-  // Double-tap empty space on stage for Zen Wallpaper Mode
-  let lastTap = 0;
-  document.getElementById('stage').addEventListener('click', e => {
-    if (e.target.closest('button, input, .hero-chip, .quick-search, .dock-bar, #sidebar')) return;
-    const now = Date.now();
-    if (now - lastTap < 300) {
-      const stg = document.getElementById('stage');
-      const zen = stg.classList.toggle('zen-mode');
-      showToast(zen ? 'Zen Mode (double-tap to restore)' : 'Home restored');
-    }
-    lastTap = now;
-  });
-
-  // Interactive Live Aurora Particle Engine
+  // Live 8D Aurora Particles
   const canvas = document.getElementById('fxCanvas');
   const ctx = canvas.getContext('2d');
-  let particles = [];
-  let pointer = { x: -999, y: -999, active: false };
-  let scrollParallax = 0;
-
-  function resizeFx() {
+  let pts = [];
+  function initFx() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    const count = Math.min(46, Math.max(24, Math.floor(window.innerWidth / 10)));
-    particles = Array.from({ length: count }, (_, i) => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      vx: (Math.random() - 0.5) * 0.42,
-      vy: (Math.random() - 0.5) * 0.38,
-      r: Math.random() * 2.4 + 0.9,
-      alpha: Math.random() * 0.55 + 0.25,
-      hue: (i * 23) % 360,
-      phase: Math.random() * Math.PI * 2
+    pts = Array.from({ length: 34 }, () => ({
+      x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.38, vy: (Math.random() - 0.5) * 0.34,
+      r: Math.random() * 2.2 + 0.8
     }));
   }
-
-  window.addEventListener('resize', resizeFx);
-  document.addEventListener('pointermove', e => {
-    pointer.x = e.clientX;
-    pointer.y = e.clientY;
-    pointer.active = true;
-  }, { passive: true });
-  document.addEventListener('pointerup', () => { pointer.active = false; }, { passive: true });
-
-  document.getElementById('pager').addEventListener('scroll', e => {
-    scrollParallax = e.target.scrollLeft * 0.12;
-  }, { passive: true });
-
-  let tick = 0;
-  function animateFx() {
-    requestAnimationFrame(animateFx);
+  function loopFx() {
+    requestAnimationFrame(loopFx);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (!state.fxEnabled || state.mode === 'nokia') return;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      p.x = (p.x + p.vx + canvas.width) % canvas.width;
+      p.y = (p.y + p.vy + canvas.height) % canvas.height;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = i % 5 === 0 ? hexToRgba(state.accent, 0.72) : 'rgba(255,255,255,0.45)';
+      ctx.fill();
+    }
+  }
+  window.addEventListener('resize', initFx);
+  initFx(); loopFx();
 
-    tick += 0.016;
-    const isNothing = state.mode === 'nothing';
-    const isWindows = state.mode === 'windows';
+  /* =========================================================
+     8D PHOTO ANALYZER + OFFLINE TALKING VOICE ENGINE
+     ========================================================= */
+  function analyzeAndSaveAvatar(file) {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        // Resize cleanly so it saves inside localStorage smoothly
+        const maxSide = 260;
+        const scale = Math.min(maxSide / img.width, maxSide / img.height, 1);
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const g = c.getContext('2d');
+        g.drawImage(img, 0, 0, w, h);
 
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      if (p.x < 0) p.x = canvas.width;
-      if (p.x > canvas.width) p.x = 0;
-      if (p.y < 0) p.y = canvas.height;
-      if (p.y > canvas.height) p.y = 0;
-
-      // Subtle magnetic drift toward touch
-      if (pointer.active) {
-        const dx = pointer.x - p.x;
-        const dy = pointer.y - p.y;
-        const d = Math.hypot(dx, dy);
-        if (d < 130 && d > 1) {
-          p.x += (dx / d) * 0.85;
-          p.y += (dy / d) * 0.85;
+        // Analyze dominant color & brightness
+        const data = g.getImageData(0, 0, w, h).data;
+        let rSum = 0, gSum = 0, bSum = 0, count = 0, lumSum = 0;
+        for (let i = 0; i < data.length; i += 16) {
+          const r = data[i], gr = data[i+1], b = data[i+2];
+          const lum = 0.299 * r + 0.587 * gr + 0.114 * b;
+          lumSum += lum;
+          if (lum > 35 && lum < 230) { rSum += r; gSum += gr; bSum += b; count++; }
         }
+        const avgR = count ? Math.round(rSum / count) : 99;
+        const avgG = count ? Math.round(gSum / count) : 102;
+        const avgB = count ? Math.round(bSum / count) : 241;
+        const avgLum = Math.round(lumSum / Math.max(1, data.length / 16));
+        const hex = '#' + [avgR, avgG, avgB].map(v => v.toString(16).padStart(2, '0')).join('');
+        const tone = avgLum > 140 ? 'Bright Portrait' : avgLum > 85 ? 'Balanced Studio' : 'Moody Cinematic';
+
+        state.avatarImg = c.toDataURL('image/jpeg', 0.84);
+        state.accent = hex;
+        state.fullScreenAvatar = true;
+        state.showAvatar = false;
+        state.avatarMeta = `8D Enhanced • ${tone} • Accent ${hex.toUpperCase()}`;
+        save();
+        renderAll();
+        showToast('8D Photo analyzed & theme matched!');
+        speakAvatar(getSpeakTpl().photoReady(tone.toLowerCase()));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  const QUOTES_BY_LANG = {
+    en: [
+      "Rise strong! Every sunrise gives you a fresh chance to build your dream.",
+      "Consistency beats talent when talent doesn't show up. Start today!",
+      "Your energy introduces you before you even speak. Shine bright!",
+      "Small daily steps create unstoppable momentum. You've got this!"
+    ],
+    te: [
+      "శుభోదయం మిత్రమా! ఈ రోజు నీ కలలను నిజం చేసుకునే కొత్త అవకాశం.",
+      "ధైర్యంగా ముందుకు వెళ్ళు—నిరంతర ప్రయత్నమే నిజమైన విజయం!",
+      "చిన్న చిన్న అడుగులే పెద్ద విజయాలకు దారి తీస్తాయి. నీ వల్ల అవుతుంది!"
+    ],
+    hi: [
+      "सुप्रभात यार! हर नई सुबह आपके सपनों की एक नई शुरुआत है।",
+      "हिम्मत मत हारो दोस्त—रोज़ की मेहनत एक दिन बड़ा कमाल करती है!",
+      "आपकी मुस्कान और सकारात्मक सोच ही आपकी सबसे बड़ी ताकत है।"
+    ],
+    ta: [
+      "காலை வணக்கம் நண்பா! இன்று உங்கள் கனவை நோக்கி ஒரு புது அடி எடுத்து வையுங்கள்.",
+      "விடாமுயற்சி எப்போதும் வெற்றியைத் தரும். நீங்க நிச்சயம் சாதிப்பீங்க!"
+    ],
+    kn: [
+      "ಶುಭೋದಯ ಗುರು! ಈ ದಿನ ನಿನ್ನ ಕನಸನ್ನು ನನಸು ಮಾಡುವ ಹೊಸ ಅವಕಾಶ.",
+      "ಸತತ ಪ್ರಯತ್ನವೇ ದೊಡ್ಡ ಗೆಲುವಿಗೆ ದಾರಿ. ನೀನು ಖಂಡಿತ ಸಾಧಿಸುತ್ತೀಯ!"
+    ],
+    ml: [
+      "സുപ്രഭാതം സുഹൃത്തേ! ഇന്ന് നിങ്ങളുടെ സ്വപ്നങ്ങളിലേക്കുള്ള പുതിയ തുടക്കമാണ്.",
+      "ചെറിയ ചുവടുകൾ വലിയ വിജയങ്ങളിലേക്ക് നയിക്കും!"
+    ],
+    bn: [
+      "সুপ্রভাত বন্ধু! প্রতিটি নতুন সকাল তোমার স্বপ্নের নতুন শুরু।",
+      "প্রতিদিনের ছোট চেষ্টাই তোমাকে বড় সাফল্যে পৌঁছে দেবে!"
+    ],
+    mr: [
+      "शुभ सकाळ मित्रा! प्रत्येक नवी पहाट तुझ्या स्वप्नांची नवी सुरुवात आहे.",
+      "सातत्याने केलेला छोटा प्रयत्नच मोठे यश देतो!"
+    ],
+    gu: [
+      "સુપ્રભાત મિત્ર! દરેક નવી સવાર તમારા સપનાની નવી શરૂઆત છે.",
+      "રોજની મહેનત એક દિવસ મોટી સફળતા લાવે છે!"
+    ]
+  };
+
+  const SLANG_GREET = {
+    en: "Hey dost! Ready to crush today?",
+    te: "ఏమండీ మిత్రమా! బాగున్నారా? ఈ రోజు అదరగొడదాం!",
+    hi: "क्या हाल है यार! आज का दिन एकदम जबरदस्त होने वाला है!",
+    ta: "எப்படி இருக்கீங்க நண்பா! இன்னைக்கு கலக்குவோம்!",
+    kn: "ಹೇಗಿದ್ದೀರಾ ಗುರು! ಇವತ್ತು ಸೂಪರ್ ಆಗಿ ಶುರು ಮಾಡೋಣ!",
+    ml: "എന്തൊക്കെയുണ്ട് കൂട്ടുകാരാ! ഇന്നത്തെ ദിവസം പൊളിക്കാം!",
+    bn: "কেমন আছো বন্ধু! আজ দারুণ কিছু করা যাক!",
+    mr: "कसा आहेस मित्रा! आजचा दिवस एकदम भारी जाणार आहे!",
+    gu: "કેમ છો દોસ્ત! આજનો દિવસ એકદમ ધમાકેદાર બનાવવાનો છે!"
+  };
+
+  function getQuotesForLang() { return QUOTES_BY_LANG[state.lang] || QUOTES_BY_LANG.en; }
+  function getCurrentQuote() { const q = getQuotesForLang(); return q[state.quoteIdx % q.length]; }
+  function getSlangGreeting() { return SLANG_GREET[state.lang] || SLANG_GREET.en; }
+
+  function getTimeOfDayGreeting() {
+    const h = new Date().getHours();
+    if (h < 12) return { badge: '☀ Early Morning Motivation', label: 'Good morning' };
+    if (h < 17) return { badge: '🌤 Afternoon Focus', label: 'Good afternoon' };
+    if (h < 21) return { badge: '🌆 Evening Reflection', label: 'Good evening' };
+    return { badge: '🌙 Late Night Calm', label: 'Good night' };
+  }
+
+  const LOC_MAP = { en:'en-IN', te:'te-IN', hi:'hi-IN', ta:'ta-IN', kn:'kn-IN', ml:'ml-IN', bn:'bn-IN', mr:'mr-IN', gu:'gu-IN' };
+
+  const SPEAK_TPL = {
+    en: {
+      time: (t, d) => `The time is ${t} on ${d}.`,
+      bat: (b) => `Your battery is at ${b}.`,
+      note: (n) => ` Your note says: ${n}.`,
+      weather: (w) => `Weather in ${w.city}: ${Math.round(w.temp)} degrees, ${w.label}. Humidity ${w.humidity} percent, wind ${Math.round(w.wind)} kilometers per hour.`,
+      photoReady: (tone) => `Hello! Your ${tone} photo is ready in 8D on MORPH OS.`
+    },
+    te: {
+      time: (t, d) => `ఇప్పుడు సమయం ${t}, ${d}.`,
+      bat: (b) => `మీ ఫోన్ బ్యాటరీ ${b} ఉంది.`,
+      note: (n) => ` మీ నోట్: ${n}.`,
+      weather: (w) => `${w.city} వాతావరణం: ${Math.round(w.temp)} డిగ్రీలు, ${w.label}. తేమ ${w.humidity} శాతం.`,
+      photoReady: () => `నమస్కారం! మీ ఫోటో 8D లో సిద్ధంగా ఉంది.`
+    },
+    hi: {
+      time: (t, d) => `अभी समय ${t} है, ${d}।`,
+      bat: (b) => `आपके फोन की बैटरी ${b} है।`,
+      note: (n) => ` आपका नोट है: ${n}।`,
+      weather: (w) => `${w.city} का मौसम: ${Math.round(w.temp)} डिग्री, ${w.label}। नमी ${w.humidity} प्रतिशत।`,
+      photoReady: () => `नमस्ते! आपकी फोटो 8D में तैयार है।`
+    },
+    ta: {
+      time: (t, d) => `இப்போது நேரம் ${t}, ${d}.`,
+      bat: (b) => `உங்கள் போன் பேட்டரி ${b} உள்ளது.`,
+      note: (n) => ` உங்கள் குறிப்பு: ${n}.`,
+      weather: (w) => `${w.city} வானிலை: ${Math.round(w.temp)} டிகிரி, ${w.label}.`,
+      photoReady: () => `வணக்கம்! உங்கள் புகைப்படம் 8D இல் தயாராக உள்ளது.`
+    },
+    kn: {
+      time: (t, d) => `ಈಗ ಸಮಯ ${t}, ${d}.`,
+      bat: (b) => `ನಿಮ್ಮ ಫೋನ್ ಬ್ಯಾಟರಿ ${b} ಇದೆ.`,
+      note: (n) => ` ನಿಮ್ಮ ಟಿಪ್ಪಣಿ: ${n}.`,
+      weather: (w) => `${w.city} ಹವಾಮಾನ: ${Math.round(w.temp)} ಡಿಗ್ರಿ, ${w.label}.`,
+      photoReady: () => `ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಫೋಟೋ 8D ಯಲ್ಲಿ ಸಿದ್ಧವಾಗಿದೆ.`
+    },
+    ml: {
+      time: (t, d) => `ഇപ്പോൾ സമയം ${t}, ${d}.`,
+      bat: (b) => `നിങ്ങളുടെ ബാറ്ററി ${b} ആണ്.`,
+      note: (n) => ` നിങ്ങളുടെ കുറിപ്പ്: ${n}.`,
+      weather: (w) => `${w.city} കാലാവസ്ഥ: ${Math.round(w.temp)} ഡിഗ്രി, ${w.label}.`,
+      photoReady: () => `നമസ്കാരം! നിങ്ങളുടെ ഫോട്ടോ 8D യിൽ തയ്യാറാണ്.`
+    },
+    bn: {
+      time: (t, d) => `এখন সময় ${t}, ${d}।`,
+      bat: (b) => `আপনার ব্যাটারি ${b} আছে।`,
+      note: (n) => ` আপনার নোট: ${n}।`,
+      weather: (w) => `${w.city} এর আবহাওয়া: ${Math.round(w.temp)} ডিগ্রি, ${w.label}।`,
+      photoReady: () => `নমস্কার! আপনার ছবি 8D তে প্রস্তুত।`
+    },
+    mr: {
+      time: (t, d) => `आता वेळ ${t} आहे, ${d}.`,
+      bat: (b) => `तुमच्या फोनची बॅटरी ${b} आहे.`,
+      note: (n) => ` तुमची नोंद: ${n}.`,
+      weather: (w) => `${w.city} हवामान: ${Math.round(w.temp)} अंश, ${w.label}.`,
+      photoReady: () => `नमस्कार! तुमचा फोटो 8D मध्ये तयार आहे.`
+    },
+    gu: {
+      time: (t, d) => `અત્યારે સમય ${t} છે, ${d}.`,
+      bat: (b) => `તમારા ફોનની બેટરી ${b} છે.`,
+      note: (n) => ` તમારી નોંધ: ${n}.`,
+      weather: (w) => `${w.city} હવામાન: ${Math.round(w.temp)} ડિગ્રી, ${w.label}.`,
+      photoReady: () => `નમસ્તે! તમારો ફોટો 8D માં તૈયાર છે.`
+    }
+  };
+  function getSpeakTpl() { return SPEAK_TPL[state.lang] || SPEAK_TPL.en; }
+
+  // 4D Weather System (Open-Meteo live + graceful offline default)
+  let weatherPanelOpen = false;
+  const WMO_MAP = {
+    0: ['Clear Sky', 'Clear', '☀'],
+    1: ['Mainly Clear', 'Clear', '🌤'],
+    2: ['Partly Cloudy', 'Cloudy', '⛅'],
+    3: ['Overcast', 'Overcast', '☁'],
+    45: ['Foggy', 'Fog', '🌫'],
+    48: ['Misty', 'Mist', '🌫'],
+    51: ['Light Drizzle', 'Drizzle', '🌦'],
+    53: ['Drizzle', 'Drizzle', '🌦'],
+    55: ['Dense Drizzle', 'Drizzle', '🌧'],
+    61: ['Light Rain', 'Rain', '🌧'],
+    63: ['Moderate Rain', 'Rain', '🌧'],
+    65: ['Heavy Rain', 'Heavy Rain', '⛈'],
+    80: ['Rain Showers', 'Showers', '🌦'],
+    81: ['Rain Showers', 'Showers', '🌧'],
+    82: ['Storm Showers', 'Storm', '⛈'],
+    95: ['Thunderstorm', 'Storm', '⛈'],
+    96: ['Thunderstorm', 'Storm', '⛈']
+  };
+
+  function getDefaultWeather() {
+    const h = new Date().getHours();
+    const isDay = h >= 6 && h < 19;
+    return {
+      city: 'Bapatla',
+      temp: isDay ? 30 : 25,
+      feels: isDay ? 32 : 26,
+      humidity: 66,
+      wind: 12,
+      rainChance: 20,
+      code: isDay ? 2 : 1,
+      isDay,
+      label: isDay ? 'Partly Cloudy' : 'Clear Night',
+      shortLabel: isDay ? 'Cloudy' : 'Clear',
+      hourly: [
+        { time: 'Now', temp: isDay ? 30 : 25, emoji: isDay ? '⛅' : '🌙' },
+        { time: '+2h', temp: isDay ? 31 : 24, emoji: isDay ? '☀' : '🌙' },
+        { time: '+4h', temp: isDay ? 29 : 23, emoji: '☁' },
+        { time: '+6h', temp: isDay ? 27 : 22, emoji: '🌦' }
+      ]
+    };
+  }
+
+  function getWeatherMood(code, isDay) {
+    const c = Number(code) || 0;
+    if (c >= 95) return { cls: 'wm-storm', name: 'Storm' };
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return { cls: 'wm-rain', name: 'Rain' };
+    if (c === 45 || c === 48) return { cls: 'wm-fog', name: 'Fog' };
+    if (!isDay) return { cls: 'wm-night', name: 'Night' };
+    if (c === 2 || c === 3) return { cls: 'wm-cloudy', name: 'Cloudy' };
+    return { cls: 'wm-sunny', name: 'Sunny' };
+  }
+
+  function getWeatherData() {
+    return (state.weatherCache && typeof state.weatherCache.temp === 'number') ? state.weatherCache : getDefaultWeather();
+  }
+
+  function weather4dSvg(code, isDay) {
+    const c = Number(code) || 0;
+    const isRain = (c >= 51 && c <= 67) || (c >= 80 && c <= 82);
+    const isStorm = c >= 95;
+    const isCloudy = c === 2 || c === 3 || c === 45 || c === 48;
+    const uid = 'w' + Math.floor(Math.random() * 9000);
+    if (isStorm || isRain) {
+      return `<svg class="w4d-icon" viewBox="0 0 32 32">
+        <defs><linearGradient id="${uid}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient></defs>
+        <g class="w4d-cloud-drift">
+          <path d="M9 19h14a5 5 0 0 0 .8-9.9A6.5 6.5 0 0 0 11 10.5 4.2 4.2 0 0 0 9 19z" fill="url(#${uid}c)"/>
+        </g>
+        ${isStorm ? `<polygon class="w4d-bolt" points="16,18 12,24 15.5,24 14,29 20,22 16.5,22" fill="#facc15"/>` : `
+          <line class="w4d-rain-drop" x1="11" y1="21" x2="9.5" y2="25" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+          <line class="w4d-rain-drop d2" x1="16" y1="21" x2="14.5" y2="25" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/>
+          <line class="w4d-rain-drop d3" x1="21" y1="21" x2="19.5" y2="25" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>`}
+      </svg>`;
+    }
+    if (isCloudy) {
+      return `<svg class="w4d-icon" viewBox="0 0 32 32">
+        <defs>
+          <radialGradient id="${uid}s"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#f59e0b"/></radialGradient>
+          <linearGradient id="${uid}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>
+        </defs>
+        ${isDay ? `<circle cx="19" cy="12" r="5.5" fill="url(#${uid}s)"/>` : `<path d="M21 7a5.5 5.5 0 1 0 4 9.2 4.5 4.5 0 0 1-4-9.2z" fill="#e0e7ff"/>`}
+        <g class="w4d-cloud-drift">
+          <path d="M8 23h15.5a4.5 4.5 0 0 0 .5-8.95A6 6 0 0 0 12.2 15 4 4 0 0 0 8 23z" fill="url(#${uid}c)"/>
+        </g>
+      </svg>`;
+    }
+    if (!isDay) {
+      return `<svg class="w4d-icon" viewBox="0 0 32 32">
+        <circle class="w4d-star" cx="9" cy="9" r="1.3" fill="#fef08a"/>
+        <circle class="w4d-star" cx="24" cy="10" r="1.1" fill="#e0e7ff" style="animation-delay:0.7s"/>
+        <circle class="w4d-star" cx="22" cy="23" r="1" fill="#fde68a" style="animation-delay:1.2s"/>
+        <path d="M18.5 7A8.5 8.5 0 1 0 25 20.5 7 7 0 0 1 18.5 7z" fill="#fde68a"/>
+      </svg>`;
+    }
+    return `<svg class="w4d-icon" viewBox="0 0 32 32">
+      <defs><radialGradient id="${uid}s"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#f59e0b"/></radialGradient></defs>
+      <g class="w4d-sun-spin" stroke="#fde047" stroke-width="2" stroke-linecap="round">
+        <line x1="16" y1="3" x2="16" y2="6.5"/><line x1="16" y1="25.5" x2="16" y2="29"/>
+        <line x1="3" y1="16" x2="6.5" y2="16"/><line x1="25.5" y1="16" x2="29" y2="16"/>
+        <line x1="6.8" y1="6.8" x2="9.3" y2="9.3"/><line x1="22.7" y1="22.7" x2="25.2" y2="25.2"/>
+        <line x1="6.8" y1="25.2" x2="9.3" y2="22.7"/><line x1="22.7" y1="9.3" x2="25.2" y2="6.8"/>
+      </g>
+      <circle cx="16" cy="16" r="6.5" fill="url(#${uid}s)"/>
+    </svg>`;
+  }
+
+  function fetchLiveWeather(forceToast) {
+    const query = (lat, lon, cityLabel) => {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&forecast_days=1&timezone=auto`;
+      fetch(url).then(r => r.json()).then(data => {
+        if (!data || !data.current) return;
+        const cur = data.current;
+        const wmo = WMO_MAP[cur.weather_code] || ['Clear', 'Clear', cur.is_day ? '☀' : '🌙'];
+        const nowH = new Date().getHours();
+        const hourly = [];
+        for (let i = 0; i < 4; i++) {
+          const idx = Math.min(23, nowH + i * 2);
+          const hc = data.hourly?.weather_code?.[idx] ?? cur.weather_code;
+          const he = (WMO_MAP[hc] || ['', '', '⛅'])[2];
+          const ht = data.hourly?.temperature_2m?.[idx] ?? cur.temperature_2m;
+          hourly.push({ time: i === 0 ? 'Now' : `+${i*2}h`, temp: ht, emoji: he });
+        }
+        state.weatherCache = {
+          city: cityLabel || 'Local',
+          temp: cur.temperature_2m,
+          feels: cur.apparent_temperature,
+          humidity: cur.relative_humidity_2m,
+          wind: cur.wind_speed_10m,
+          rainChance: data.hourly?.precipitation_probability?.[nowH] ?? 10,
+          code: cur.weather_code,
+          isDay: Boolean(cur.is_day),
+          label: wmo[0],
+          shortLabel: wmo[1],
+          hourly
+        };
+        save();
+        renderHomeScreens();
+        if (forceToast) showToast(`4D Weather updated: ${Math.round(cur.temperature_2m)}°C`);
+      }).catch(() => {
+        if (forceToast) showToast('Offline — showing last weather');
+      });
+    };
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = pos.coords.latitude.toFixed(4);
+          const lon = pos.coords.longitude.toFixed(4);
+          query(lat, lon, 'Local');
+          fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10`)
+            .then(r => r.json())
+            .then(g => {
+              const nm = g?.address?.city || g?.address?.town || g?.address?.village || g?.address?.county;
+              if (nm && state.weatherCache) { state.weatherCache.city = nm; save(); renderHomeScreens(); }
+            }).catch(() => {});
+        },
+        () => query(15.9044, 80.4675, 'Bapatla'),
+        { timeout: 4000 }
+      );
+    } else {
+      query(15.9044, 80.4675, 'Bapatla');
+    }
+  }
+
+  function speakWeatherUpdate() {
+    speakAvatar(getSpeakTpl().weather(getWeatherData()));
+  }
+
+  // Female / Male voice detection + Human/Neural voice quality scoring
+  function detectVoiceGender(v) {
+    const s = ((v.name || '') + ' ' + (v.voiceURI || '')).toLowerCase();
+    if (/female|woman|girl|lekha|neerja|kalpana|aditi|raveena|pallavi|shruti|ananya|swara|meera|vijaya|hema|zoya|kavya|sobhana|tanvi|kajal|aarti|sagarika|tithi|priya|sneha|rekha|divya|maya|heera|samantha|victoria|karen|zira|aria|jenny|ava|emma|f1|f2|f3|-tea|-teb|-hia|-hic|-tac|-knc|-mlc|-bna|-mra|-gua|-ena|-enc|-end|#female/.test(s)) return 'female';
+    if (/\bmale\b|\bman\b|\bboy\b|rishi|prabhat|mohan|madhur|arjun|valluvar|gagan|midhun|bashkar|manohar|niranjan|sagar|kumar|david|mark|daniel|guy|ryan|andrew|-ted|-hid|-tad|-knd|-mld|-bnd|-mrd|-gud|-enb|#male/.test(s)) return 'male';
+    return 'unknown';
+  }
+
+  function voiceQualityScore(v) {
+    const s = ((v.name || '') + ' ' + (v.voiceURI || '')).toLowerCase();
+    let score = 0;
+    if (/natural|neural|wavenet|enhanced|premium|studio|online/.test(s)) score += 6;
+    if (/google/.test(s)) score += 4;
+    if (/microsoft/.test(s)) score += 2;
+    if (!v.localService) score += 2;
+    return score;
+  }
+
+  function pickBestVoice(targetLang, genderPref) {
+    const voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
+    if (!voices.length) return null;
+    if (state.selectedVoice) {
+      const exact = voices.find(v => v.name === state.selectedVoice);
+      if (exact) return exact;
+    }
+    const base = targetLang.split('-')[0].toLowerCase();
+    const byQuality = arr => [...arr].sort((a, b) => voiceQualityScore(b) - voiceQualityScore(a));
+    const matchLocale = byQuality(voices.filter(v => (v.lang || '').toLowerCase() === targetLang.toLowerCase()));
+    const matchBase = byQuality(voices.filter(v => (v.lang || '').toLowerCase().startsWith(base)));
+    const matchIndia = byQuality(voices.filter(v => /en-IN|hi-IN|te-IN|ta-IN|kn-IN|ml-IN|bn-IN|mr-IN|gu-IN|India/i.test((v.lang || '') + ' ' + (v.name || ''))));
+    const pools = [matchLocale, matchBase, matchIndia, byQuality(voices)];
+    if (genderPref && genderPref !== 'auto') {
+      for (const p of pools) {
+        const gHit = p.find(v => detectVoiceGender(v) === genderPref);
+        if (gHit) return gHit;
       }
+    }
+    return matchLocale[0] || matchBase[0] || matchIndia[0] || voices[0];
+  }
 
-      const drawX = (p.x - scrollParallax % canvas.width + canvas.width) % canvas.width;
-      const pulse = 0.72 + Math.sin(tick * 2 + p.phase) * 0.28;
-
-      if (isWindows) {
-        ctx.fillStyle = `hsla(${p.hue}, 85%, 70%, ${p.alpha * 0.45 * pulse})`;
-        ctx.fillRect(drawX, p.y, p.r * 2.4, p.r * 2.4);
-      } else if (isNothing) {
-        ctx.beginPath();
-        ctx.arc(drawX, p.y, p.r * 0.9, 0, Math.PI * 2);
-        ctx.fillStyle = i % 9 === 0 ? `rgba(239,68,68,${0.8 * pulse})` : `rgba(255,255,255,${p.alpha * 0.55 * pulse})`;
-        ctx.fill();
+  function populateVoiceSelect() {
+    const sel = document.getElementById('sbVoiceSelect');
+    const status = document.getElementById('voiceStatusLine');
+    if (!sel || !('speechSynthesis' in window)) return;
+    const targetLang = LOC_MAP[state.lang] || 'en-IN';
+    const base = targetLang.split('-')[0].toLowerCase();
+    const voices = window.speechSynthesis.getVoices() || [];
+    const appLangVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith(base));
+    const otherIndian = voices.filter(v => !appLangVoices.includes(v) && /en-IN|hi-IN|te-IN|ta-IN|kn-IN|ml-IN|bn-IN|mr-IN|gu-IN|India/i.test((v.lang || '') + ' ' + (v.name || '')));
+    const list = [...appLangVoices, ...otherIndian];
+    const finalList = list.length ? list : voices.slice(0, 30);
+    const current = state.selectedVoice || '';
+    const gBadge = v => { const g = detectVoiceGender(v); return g === 'female' ? ' ♀' : g === 'male' ? ' ♂' : ''; };
+    sel.innerHTML = `<option value="">Auto (${targetLang} • ${state.voiceGender === 'female' ? 'Female ♀' : state.voiceGender === 'male' ? 'Male ♂' : 'Best'})</option>` +
+      finalList.map(v => `<option value="${escapeHtml(v.name)}" ${v.name === current ? 'selected' : ''}>${escapeHtml(v.name)}${gBadge(v)} (${v.lang})</option>`).join('');
+    if (status) {
+      const picked = pickBestVoice(targetLang, state.voiceGender || 'female');
+      if (appLangVoices.length) {
+        status.style.color = '#86efac';
+        status.textContent = picked
+          ? `Active: ${picked.name}${gBadge(picked)} • ${picked.lang}`
+          : `${appLangVoices.length} voice(s) ready for ${targetLang}`;
       } else {
-        ctx.beginPath();
-        ctx.arc(drawX, p.y, p.r * pulse, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,255,255,${p.alpha * pulse})`;
-        ctx.fill();
-      }
-
-      // Delicate constellation links between nearby particles
-      for (let j = i + 1; j < particles.length; j++) {
-        const q = particles[j];
-        const qx = (q.x - scrollParallax % canvas.width + canvas.width) % canvas.width;
-        const dist = Math.hypot(drawX - qx, p.y - q.y);
-        if (dist < 78) {
-          ctx.beginPath();
-          ctx.moveTo(drawX, p.y);
-          ctx.lineTo(qx, q.y);
-          ctx.strokeStyle = isNothing
-            ? `rgba(255,255,255,${(1 - dist / 78) * 0.14})`
-            : `hsla(${p.hue}, 90%, 78%, ${(1 - dist / 78) * 0.18})`;
-          ctx.lineWidth = 0.7;
-          ctx.stroke();
-        }
+        status.style.color = '#fcd34d';
+        status.textContent = `No ${targetLang} voice pack installed yet. Android Settings → Text-to-speech → install ${targetLang}.`;
       }
     }
   }
 
-  resizeFx();
-  animateFx();
+  function readFullMorningBrief() {
+    const { t, d } = formatClock();
+    const bat = getBattery();
+    const tpl = getSpeakTpl();
+    const note = state.quickNote ? tpl.note(state.quickNote) : '';
+    const brief = `${getSlangGreeting()} ${tpl.time(t, d)} ${bat ? tpl.bat(bat) : ''} ${getCurrentQuote()}${note}`;
+    speakAvatar(brief);
+  }
 
-  // Init
+  function detectTextLang(text, fallback) {
+    const s = String(text || '');
+    if (/[\u0C00-\u0C7F]/.test(s)) return 'te-IN'; // Telugu
+    if (/[\u0B80-\u0BFF]/.test(s)) return 'ta-IN'; // Tamil
+    if (/[\u0C80-\u0CFF]/.test(s)) return 'kn-IN'; // Kannada
+    if (/[\u0D00-\u0D7F]/.test(s)) return 'ml-IN'; // Malayalam
+    if (/[\u0980-\u09FF]/.test(s)) return 'bn-IN'; // Bengali
+    if (/[\u0A80-\u0AFF]/.test(s)) return 'gu-IN'; // Gujarati
+    if (/[\u0900-\u097F]/.test(s)) return state.lang === 'mr' ? 'mr-IN' : 'hi-IN'; // Hindi / Marathi
+    return fallback || 'en-IN';
+  }
+
+  function pickStrictLangVoice(targetLang, genderPref) {
+    const voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
+    if (!voices.length) return null;
+    const base = targetLang.split('-')[0].toLowerCase();
+    const byQuality = arr => [...arr].sort((a, b) => voiceQualityScore(b) - voiceQualityScore(a));
+    // Only consider voices that ACTUALLY match this language so Telugu/Hindi/Tamil never get silenced by an English voice
+    const exactPool = byQuality(voices.filter(v => (v.lang || '').toLowerCase() === targetLang.toLowerCase()));
+    const basePool = byQuality(voices.filter(v => (v.lang || '').toLowerCase().startsWith(base)));
+    if (state.selectedVoice) {
+      const manual = voices.find(v => v.name === state.selectedVoice && (v.lang || '').toLowerCase().startsWith(base));
+      if (manual) return manual;
+    }
+    if (genderPref && genderPref !== 'auto') {
+      for (const p of [exactPool, basePool]) {
+        const gHit = p.find(v => detectVoiceGender(v) === genderPref);
+        if (gHit) return gHit;
+      }
+    }
+    return exactPool[0] || basePool[0] || null;
+  }
+
+  let speakTimer = null;
+  function speakAvatar(text) {
+    const raw = String(text || '').trim();
+    if (!raw) return;
+    // Normalize symbols so the voice reads like a real human
+    const clean = raw
+      .replace(/°C/g, ' degrees ')
+      .replace(/°/g, ' degrees ')
+      .replace(/km\/h/gi, ' kilometers per hour ')
+      .replace(/%/g, ' percent ')
+      .replace(/[•|]/g, ', ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const frame = document.getElementById('avatarFrame');
+    const waves = document.getElementById('voiceWaves');
+    const edge = document.getElementById('speakEdgeGlow');
+    const mCard = document.getElementById('morningCard');
+    const setTalking = on => {
+      if (frame) frame.classList.toggle('speaking', on);
+      if (waves) waves.classList.toggle('active', on);
+      if (edge) edge.classList.toggle('active', on);
+      if (mCard) mCard.classList.toggle('speaking', on);
+    };
+    clearTimeout(speakTimer);
+    setTalking(true);
+
+    const appLang = LOC_MAP[state.lang] || 'en-IN';
+    const targetLang = detectTextLang(clean, appLang);
+    const genderPref = state.voiceGender || 'female';
+    const styleMap = {
+      dost:  { rate: 0.96, pitch: 1.04 },
+      coach: { rate: 0.88, pitch: 0.98 },
+      deep:  { rate: 0.86, pitch: 0.82 },
+      news:  { rate: 0.95, pitch: 1.00 },
+      fast:  { rate: 1.08, pitch: 1.06 },
+      soft:  { rate: 0.89, pitch: 1.10 }
+    };
+    const st = styleMap[state.voiceStyle] || styleMap.dost;
+    let basePitch = st.pitch;
+
+    // 1) Prefer Native Android TextToSpeech inside the MORPH OS APK (reads ALL Indian scripts natively!)
+    if (window.AndroidLauncher && typeof window.AndroidLauncher.speak === 'function') {
+      try {
+        const ok = window.AndroidLauncher.speak(clean, targetLang, Number(st.rate), Number(basePitch), genderPref);
+        if (ok) {
+          speakTimer = setTimeout(() => setTalking(false), Math.min(20000, Math.max(2800, clean.length * 95)));
+          return;
+        }
+      } catch (e) {}
+    }
+
+    // 2) Web / Chrome / Preview fallback with strict script-language voice matching
+    try {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const chosen = pickStrictLangVoice(targetLang, genderPref);
+        const detected = chosen ? detectVoiceGender(chosen) : 'unknown';
+        if (genderPref === 'female' && detected !== 'female') basePitch = Math.min(1.38, basePitch + 0.16);
+        if (genderPref === 'male' && detected !== 'male') basePitch = Math.max(0.72, basePitch - 0.15);
+
+        // Safe sentence split (no lookbehind regex so older Android WebViews never break)
+        const parts = clean.split(/([.!?।]+)/);
+        const chunks = [];
+        for (let i = 0; i < parts.length; i += 2) {
+          const sent = ((parts[i] || '') + (parts[i + 1] || '')).trim();
+          if (sent) chunks.push(sent);
+        }
+        if (!chunks.length) chunks.push(clean);
+
+        let idx = 0;
+        const speakNext = () => {
+          if (idx >= chunks.length) { setTalking(false); return; }
+          const chunk = chunks[idx];
+          const ut = new SpeechSynthesisUtterance(chunk);
+          // Critical fix: NEVER assign an English voice object to Telugu/Hindi/Tamil text
+          const chunkLang = detectTextLang(chunk, targetLang);
+          const chunkVoice = pickStrictLangVoice(chunkLang, genderPref);
+          ut.lang = chunkVoice && chunkVoice.lang ? chunkVoice.lang : chunkLang;
+          if (chunkVoice) ut.voice = chunkVoice;
+          const lift = chunk.endsWith('!') ? 0.04 : chunk.endsWith('?') ? 0.06 : (idx % 2 === 1 ? -0.02 : 0.01);
+          ut.pitch = Math.max(0.7, Math.min(1.45, basePitch + lift));
+          ut.rate = Math.max(0.78, Math.min(1.22, st.rate));
+          idx++;
+          ut.onend = () => { speakTimer = setTimeout(speakNext, idx < chunks.length ? 180 : 60); };
+          ut.onerror = () => {
+            if (idx < chunks.length) { speakTimer = setTimeout(speakNext, 120); }
+            else { setTalking(false); }
+          };
+          window.speechSynthesis.speak(ut);
+        };
+        // Short delay after cancel() prevents Android WebView from dropping the utterance
+        speakTimer = setTimeout(speakNext, 80);
+        if (!chosen && targetLang !== 'en-IN') {
+          showToast(`Tip: Install ${targetLang} voice in Android Settings → Text-to-speech`);
+        }
+      } else {
+        setTimeout(() => setTalking(false), 2000);
+        showToast(clean);
+      }
+    } catch (e) {
+      setTimeout(() => setTalking(false), 1800);
+    }
+  }
+
+    document.getElementById('avatarUploadInput').addEventListener('change', e => {
+    const f = e.target.files?.[0];
+    if (f) analyzeAndSaveAvatar(f);
+  });
+  document.getElementById('sbSpeakNowBtn').addEventListener('click', () => {
+    if (!state.avatarImg) { showToast('Upload a photo first'); return; }
+    closeSidebar();
+    speakAvatar(state.avatarLine);
+  });
+  document.getElementById('sbRemoveAvatarBtn').addEventListener('click', () => {
+    state.avatarImg = '';
+    state.avatarMeta = '';
+    save();
+    renderAll();
+    showToast('Avatar photo removed');
+  });
+  bindToggle('tglAvatarCard', 'showAvatar');
+  bindToggle('tglWeather', 'showWeather');
+  bindToggle('tglFullAvatar', 'fullScreenAvatar');
+  document.getElementById('avDimSlider').addEventListener('input', e => {
+    state.avatarDim = Number(e.target.value);
+    document.getElementById('avDimVal').textContent = state.avatarDim + '%';
+    const d = document.getElementById('fullAvatarDim');
+    if (d) d.style.opacity = String(state.avatarDim / 100);
+    save();
+  });
+  document.getElementById('sbVoiceSelect').addEventListener('change', e => {
+    state.selectedVoice = e.target.value; save();
+  });
+  document.getElementById('sbReadNotifBtn').addEventListener('click', () => {
+    closeSidebar(); readFullMorningBrief();
+  });
+  if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = populateVoiceSelect;
+
+  // Subtle 8D portrait tilt following finger/mouse drag
+  document.addEventListener('pointermove', e => {
+    const f = document.getElementById('avatarFrame');
+    const fs = document.getElementById('fullAvatarImg');
+    const mx = (e.clientX / window.innerWidth - 0.5) * -18;
+    const my = (e.clientY / window.innerHeight - 0.5) * -14;
+    if (fs && state.is8D && state.fullScreenAvatar && state.avatarImg) fs.style.transform = `scale(1.06) translate(${mx.toFixed(1)}px, ${my.toFixed(1)}px)`;
+    if (!f || !state.is8D) return;
+    const dx = (e.clientX / window.innerWidth - 0.5) * 14;
+    const dy = (e.clientY / window.innerHeight - 0.5) * -14;
+    f.style.transform = `perspective(500px) rotateY(${dx.toFixed(1)}deg) rotateX(${dy.toFixed(1)}deg)`;
+  }, { passive: true });
+
   loadInstalledApps();
   renderAll();
+  fetchLiveWeather(false);
   setInterval(updateClocks, 1000);
 })();
 </script>
