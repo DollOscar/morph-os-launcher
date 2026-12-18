@@ -36,6 +36,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    @Volatile private var nextFilePickerMode: String = ""
     private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -87,11 +88,29 @@ class MainActivity : AppCompatActivity() {
                 fileUploadCallback?.onReceiveValue(null)
                 fileUploadCallback = callback
                 return try {
+                    val accept = params?.acceptTypes?.joinToString(",")?.lowercase() ?: ""
+                    val isAudio = nextFilePickerMode == "audio" ||
+                        accept.contains("audio") || accept.contains(".mp3") ||
+                        accept.contains(".wav") || accept.contains(".m4a") ||
+                        accept.contains(".ogg") || accept.contains(".aac") ||
+                        accept.contains(".flac") || accept.contains(".webm")
+                    nextFilePickerMode = ""
+                    val allowMulti = params?.mode == FileChooserParams.MODE_OPEN_MULTIPLE
                     val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "image/*"
+                        if (isAudio) {
+                            type = "audio/*"
+                            putExtra(
+                                Intent.EXTRA_MIME_TYPES,
+                                arrayOf("audio/mpeg", "audio/wav", "audio/x-wav", "audio/mp4", "audio/m4a", "audio/ogg", "audio/aac", "audio/flac", "audio/webm", "audio/*")
+                            )
+                        } else {
+                            type = "image/*"
+                            if (allowMulti) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                        }
                     }
-                    fileChooserLauncher.launch(Intent.createChooser(intent, "Pick 8D Avatar Photo"))
+                    val title = if (isAudio) "Pick Audio File" else if (allowMulti) "Pick Photos / Folder" else "Pick Photo"
+                    fileChooserLauncher.launch(Intent.createChooser(intent, title))
                     true
                 } catch (_: Exception) {
                     fileUploadCallback?.onReceiveValue(null)
@@ -262,6 +281,11 @@ class MainActivity : AppCompatActivity() {
             } catch (_: Exception) {
                 false
             }
+        }
+
+        @JavascriptInterface
+        fun setNextFileMode(mode: String) {
+            nextFilePickerMode = mode.lowercase()
         }
 
         @JavascriptInterface
