@@ -1116,10 +1116,20 @@
     .gallery-widget-stage img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      background: #090d16;
       display: block;
       transition: opacity 0.45s ease;
     }
+    .gallery-widget-stage.fill-mode img { object-fit: cover; }
+    .app-widget-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+    .app-widget-card img { width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0; }
     .gal-nav-btn {
       position: absolute;
       top: 50%;
@@ -1265,6 +1275,10 @@
 
     <div class="sb-section">
       <div class="sb-title">Screens & Dock Manager</div>
+      <div class="sb-grid-2" style="margin-bottom:6px;">
+        <button class="sb-btn active" id="sbAddScreenBtn" type="button">+ Add Screen</button>
+        <button class="sb-btn" id="sbDelScreenBtn" type="button">− Remove Last</button>
+      </div>
       <div class="sb-grid-2">
         <button class="sb-btn active" id="sbAllAppsBtn">⊞ All Apps Drawer</button>
         <button class="sb-btn" id="sbEditDockBtn">Edit Bottom Bar</button>
@@ -1332,9 +1346,9 @@
             <button class="sb-btn active" id="cvSaveBtn" type="button">+ Save Voice</button>
           </div>
           <div id="cvSavedList" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
-          <label class="sb-btn" style="text-align:center;cursor:pointer;display:block;font-size:10.5px;margin-top:2px;">
+          <label class="sb-btn" id="cvAudioLabel" style="text-align:center;cursor:pointer;display:block;font-size:10.5px;margin-top:2px;">
             + Upload Voice Audio (MP3/WAV/M4A/OGG)
-            <input id="cvAudioUpload" type="file" accept="audio/*" style="display:none;" />
+            <input id="cvAudioUpload" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac,.webm" style="display:none;" />
           </label>
           <div id="cvAudioList" style="display:flex;flex-direction:column;gap:4px;"></div>
         </div>
@@ -1449,11 +1463,17 @@
         <button class="sb-btn" id="closeAppMenuBtn" style="padding:5px 11px;">✕</button>
       </div>
       <button class="sb-btn active" id="amOpenBtn">Open App</button>
+      <div class="sb-grid-2">
+        <button class="sb-btn" id="amMoveLeftBtn">← Move Left</button>
+        <button class="sb-btn" id="amMoveRightBtn">Move Right →</button>
+      </div>
       <div class="sb-grid-3">
         <button class="sb-btn" id="amS1Btn">Screen 1</button>
         <button class="sb-btn" id="amS2Btn">Screen 2</button>
         <button class="sb-btn" id="amDockBtn">Bottom Bar</button>
       </div>
+      <div id="amExtraScreensRow" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      <button class="sb-btn" id="amPinWidgetBtn">+ Pin as App Widget on Screen 1</button>
       <button class="sb-btn" id="amHideBtn">Hide App</button>
       <button class="sb-btn" id="amInfoBtn">App Info</button>
       <button class="sb-btn" id="amUninstallBtn" style="background:rgba(225,29,72,0.22);border-color:rgba(244,63,94,0.45);color:#fda4af;">Uninstall App</button>
@@ -1552,6 +1572,10 @@
     widgetSizes: { clock: 'm', morning: 'm', gallery: 'm', avatar: 'm', note: 'm' },
     galleryIntervalSec: 4,
     galleryAutoplay: true,
+    galleryFolder: 'All',
+    galleryFitMode: 'contain',
+    extraScreens: [],
+    appWidgets: [],
     hasCustomWp: false,
     showAvatar: false,
     fullScreenAvatar: true,
@@ -1921,27 +1945,47 @@
         <div id="morningQuoteText" style="font-size:12.5px;font-weight:700;line-height:1.38;"></div>
       </div>`;
 
-    const galSizePx = { s: 125, m: 180, l: 240, xl: 310 }[(state.widgetSizes && state.widgetSizes.gallery) || 'm'] || 180;
-    const curGalPhoto = runtimeGalleryPhotos.length ? runtimeGalleryPhotos[galleryIdx % runtimeGalleryPhotos.length] : null;
+    const galFolders = ['All', ...Array.from(new Set(runtimeGalleryPhotos.map(p => p.folder || 'General')))];
+    const activeFolder = galFolders.includes(state.galleryFolder) ? state.galleryFolder : 'All';
+    const visibleGalPhotos = activeFolder === 'All'
+      ? runtimeGalleryPhotos
+      : runtimeGalleryPhotos.filter(p => (p.folder || 'General') === activeFolder);
+    const galSizePx = { s: 125, m: 185, l: 250, xl: 320 }[(state.widgetSizes && state.widgetSizes.gallery) || 'm'] || 185;
+    const curGalPhoto = visibleGalPhotos.length ? visibleGalPhotos[galleryIdx % visibleGalPhotos.length] : null;
     const galleryWidgetHtml = state.showGallery ? `
       <div class="card-8d" id="galleryWidget" style="padding:10px 12px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px;">
-          <span style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#fde68a;">🖼 Photo Gallery</span>
-          <div style="display:flex;gap:4px;">
-            <button class="sb-btn" id="galPlayBtn" style="padding:3px 7px;font-size:10px;">${state.galleryAutoplay ? '⏸' : '▶'}</button>
-            <button class="sb-btn" id="galSpeedBtn" style="padding:3px 7px;font-size:10px;">${state.galleryIntervalSec || 4}s</button>
-            <label class="sb-btn active" style="padding:3px 8px;font-size:10px;cursor:pointer;">+ Photos<input id="galUploadInput" type="file" accept="image/*" multiple style="display:none;" /></label>
-            ${curGalPhoto ? `<button class="sb-btn" id="galDelBtn" style="padding:3px 7px;font-size:10px;color:#fca5a5;">×</button>` : ''}
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:6px;flex-wrap:wrap;">
+          <span style="font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fde68a;">🖼 Gallery</span>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <select id="galFolderSel" style="background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.22);border-radius:8px;padding:2px 5px;font-size:9.5px;max-width:86px;">
+              ${galFolders.map(fn => `<option value="${escapeHtml(fn)}" ${fn===activeFolder?'selected':''}>${escapeHtml(fn)}</option>`).join('')}
+            </select>
+            <button class="sb-btn" id="galFitBtn" style="padding:3px 6px;font-size:9.5px;">${state.galleryFitMode==='cover'?'Fill':'Fit'}</button>
+            <button class="sb-btn" id="galPlayBtn" style="padding:3px 6px;font-size:9.5px;">${state.galleryAutoplay ? '⏸' : '▶'}</button>
+            <button class="sb-btn" id="galSpeedBtn" style="padding:3px 6px;font-size:9.5px;">${state.galleryIntervalSec || 4}s</button>
+            <label class="sb-btn active" id="galPhotosLbl" style="padding:3px 7px;font-size:9.5px;cursor:pointer;">+ Photos<input id="galUploadInput" type="file" accept="image/*" multiple style="display:none;" /></label>
+            <label class="sb-btn" id="galFolderLbl" style="padding:3px 7px;font-size:9.5px;cursor:pointer;">+ Folder<input id="galFolderInput" type="file" accept="image/*" webkitdirectory directory multiple style="display:none;" /></label>
+            ${curGalPhoto ? `<button class="sb-btn" id="galDelBtn" style="padding:3px 6px;font-size:9.5px;color:#fca5a5;">×</button>` : ''}
           </div>
         </div>
-        <div class="gallery-widget-stage" style="height:${galSizePx}px;">
+        <div class="gallery-widget-stage ${state.galleryFitMode==='cover'?'fill-mode':''}" style="height:${galSizePx}px;">
           ${curGalPhoto
             ? `<img id="galActiveImg" src="${curGalPhoto.url}" alt="Gallery" />
-               ${runtimeGalleryPhotos.length > 1 ? `<button class="gal-nav-btn" id="galPrevBtn" style="left:6px;">‹</button><button class="gal-nav-btn" id="galNextBtn" style="right:6px;">›</button>` : ''}
-               <div class="gal-badge">${(galleryIdx % runtimeGalleryPhotos.length) + 1} / ${runtimeGalleryPhotos.length} • ${state.galleryAutoplay ? 'Auto' : 'Paused'}</div>`
-            : `<span style="font-size:11.5px;color:#cbd5e1;text-align:center;padding:12px;">Tap <b>+ Photos</b> to add multiple photos for autoplay slideshow.</span>`}
+               ${visibleGalPhotos.length > 1 ? `<button class="gal-nav-btn" id="galPrevBtn" style="left:6px;">‹</button><button class="gal-nav-btn" id="galNextBtn" style="right:6px;">›</button>` : ''}
+               <div class="gal-badge">${escapeHtml(curGalPhoto.folder || 'General')} • ${(galleryIdx % visibleGalPhotos.length) + 1}/${visibleGalPhotos.length}</div>`
+            : `<span style="font-size:11px;color:#cbd5e1;text-align:center;padding:12px;">Tap <b>+ Photos</b> or <b>+ Folder</b> to add photos with autoplay (Fit shows full photo without cropping).</span>`}
         </div>
       </div>` : '';
+
+    const appWidgetsHtml = (state.appWidgets || []).map(p => byPkg[p]).filter(Boolean).map(a => `
+      <div class="card-8d app-widget-card" data-awlaunch="${escapeHtml(a.packageName)}">
+        ${a.icon ? `<img src="${a.icon}" alt="" />` : `<div style="width:42px;height:42px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;">${escapeHtml((a.label||'A').charAt(0))}</div>`}
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(a.label)}</div>
+          <div style="font-size:10px;opacity:0.8;">App Shortcut Widget • Tap to Open</div>
+        </div>
+        <button class="sb-btn" data-awrm="${escapeHtml(a.packageName)}" style="padding:4px 8px;font-size:10px;color:#fca5a5;">×</button>
+      </div>`).join('');
 
     const avatarCardHtml = (state.showAvatar && state.avatarImg) ? `
       <div class="card-8d avatar-8d-card" id="avatarCard">
@@ -1969,6 +2013,7 @@
     pager.innerHTML = `
       <section class="home-page" id="homePage1">
         ${buildOrderedWidgetsHtml(clockCard, morningCardHtml, galleryWidgetHtml, avatarCardHtml, noteCard)}
+        ${appWidgetsHtml}
         <div class="${gridCls}">
           ${s1Apps.length ? s1Apps.map(a => appTileHtml(a)).join('') : `<button class="empty-screen-cta" id="addS1Empty">+ Tap to add apps to Screen 1</button>`}
         </div>
@@ -1982,7 +2027,19 @@
         <div class="${gridCls}">
           ${s2Apps.length ? s2Apps.map(a => appTileHtml(a)).join('') : `<button class="empty-screen-cta" id="addS2Empty">+ Tap to add apps to Screen 2</button>`}
         </div>
-      </section>`;
+      </section>
+      ${(state.extraScreens || []).map((sc, sIdx) => {
+        const scApps = (sc.apps || []).map(p => byPkg[p]).filter(Boolean).filter(a => !state.hiddenApps.includes(a.packageName));
+        return `<section class="home-page">
+          <div class="card-8d" style="padding:9px 14px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;font-weight:700;">${escapeHtml(sc.name || ('Screen ' + (sIdx + 3)))} • Custom Apps</span>
+            <button class="sb-btn" data-edit-extra="${escapeHtml(sc.id)}" style="padding:5px 10px;font-size:11px;">+ Add / Edit</button>
+          </div>
+          <div class="${gridCls}">
+            ${scApps.length ? scApps.map(a => appTileHtml(a)).join('') : `<button class="empty-screen-cta" data-edit-extra="${escapeHtml(sc.id)}">+ Tap to add apps to ${escapeHtml(sc.name || ('Screen ' + (sIdx + 3)))}</button>`}
+          </div>
+        </section>`;
+      }).join('')}`;
 
     document.getElementById('openMenuChip')?.addEventListener('click', openSidebar);
     document.getElementById('weather4dBtn')?.addEventListener('click', () => {
@@ -2024,6 +2081,17 @@
       readFullMorningBrief();
     });
     document.getElementById('quickNoteInput')?.addEventListener('input', e => { state.quickNote = e.target.value; save(); });
+    document.querySelectorAll('[data-edit-extra]').forEach(b => b.addEventListener('click', () => openPicker('extra:' + b.dataset.editExtra)));
+    document.querySelectorAll('[data-awlaunch]').forEach(card => card.addEventListener('click', e => {
+      if (e.target.closest('[data-awrm]')) return;
+      launchApp(card.dataset.awlaunch);
+    }));
+    document.querySelectorAll('[data-awrm]').forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation();
+      state.appWidgets = (state.appWidgets || []).filter(x => x !== b.dataset.awrm);
+      save(); renderHomeScreens();
+      showToast('App widget removed');
+    }));
     bindWidgetEditControls();
     bindGalleryControls();
     bindHomeLongPress();
@@ -2051,7 +2119,8 @@
 
     // Page dots (2 main screens)
     const dots = document.getElementById('pageDots');
-    dots.innerHTML = `<button class="page-dot active" data-p="0"></button><button class="page-dot" data-p="1"></button>`;
+    const totalPages = 2 + (state.extraScreens || []).length;
+    dots.innerHTML = Array.from({ length: totalPages }, (_, idx) => `<button class="page-dot ${idx===0?'active':''}" data-p="${idx}"></button>`).join('');
     dots.querySelectorAll('.page-dot').forEach(dot => {
       dot.addEventListener('click', () => pager.scrollTo({ left: Number(dot.dataset.p) * pager.clientWidth, behavior: 'smooth' }));
     });
@@ -2221,22 +2290,34 @@
   function openPicker(target) {
     pickerTarget = target;
     closeSidebar();
+    const ex = target.startsWith('extra:') ? (state.extraScreens||[]).find(s => s.id === target.slice(6)) : null;
     const titles = { screen1: 'Edit Screen 1 Apps', screen2: 'Edit Screen 2 Apps', dockApps: 'Edit Bottom Bar (Max 5)' };
+    if (ex) titles[target] = 'Edit ' + ex.name;
     const hints = { screen1: 'Tap apps to add/remove on Screen 1.', screen2: 'Tap apps to add/remove on Screen 2.', dockApps: 'Tap up to 5 apps for your Bottom Dock.' };
+    if (ex) hints[target] = 'Tap apps to add/remove on ' + ex.name + '.';
     document.getElementById('pickerTitle').textContent = titles[target];
     document.getElementById('pickerHint').textContent = hints[target];
     document.getElementById('pickerOverlay').classList.add('open');
     renderPicker();
   }
+  function getPickerArray() {
+    if (pickerTarget.startsWith('extra:')) {
+      const sc = (state.extraScreens || []).find(s => s.id === pickerTarget.slice(6));
+      return sc ? (sc.apps = sc.apps || []) : [];
+    }
+    return state[pickerTarget] || [];
+  }
   function renderPicker() {
-    const arr = state[pickerTarget];
+    const arr = getPickerArray();
     const el = document.getElementById('pickerGrid');
     el.innerHTML = state.apps.map(a => appTileHtml(a, arr.includes(a.packageName) ? '✓' : '')).join('');
     bindTiles(el, pkg => {
-      if (state[pickerTarget].includes(pkg)) state[pickerTarget] = state[pickerTarget].filter(x => x !== pkg);
+      const targetArr = getPickerArray();
+      const idx = targetArr.indexOf(pkg);
+      if (idx >= 0) targetArr.splice(idx, 1);
       else {
-        if (pickerTarget === 'dockApps' && state.dockApps.length >= 5) { showToast('Max 5 apps on Bottom Bar'); return; }
-        state[pickerTarget].push(pkg);
+        if (pickerTarget === 'dockApps' && targetArr.length >= 5) { showToast('Max 5 apps on Bottom Bar'); return; }
+        targetArr.push(pkg);
       }
       save(); renderPicker(); renderHomeScreens();
     });
@@ -2251,6 +2332,23 @@
     document.getElementById('amS2Btn').textContent = state.screen2.includes(pkg) ? '✓ Screen 2' : '+ Screen 2';
     document.getElementById('amDockBtn').textContent = state.dockApps.includes(pkg) ? '✓ Bottom Bar' : '+ Bottom Bar';
     document.getElementById('amHideBtn').textContent = state.hiddenApps.includes(pkg) ? 'Restore App' : 'Hide App';
+    const exRow = document.getElementById('amExtraScreensRow');
+    if (exRow) {
+      exRow.innerHTML = (state.extraScreens || []).map(sc => {
+        const has = (sc.apps || []).includes(pkg);
+        return `<button class="sb-btn ${has?'active':''}" data-am-ex="${escapeHtml(sc.id)}" style="font-size:11px;padding:6px 10px;">${has?'✓':'+'} ${escapeHtml(sc.name)}</button>`;
+      }).join('');
+      exRow.querySelectorAll('[data-am-ex]').forEach(b => b.addEventListener('click', () => {
+        const sc = (state.extraScreens || []).find(s => s.id === b.dataset.amEx);
+        if (!sc) return;
+        sc.apps = sc.apps || [];
+        if (sc.apps.includes(pkg)) sc.apps = sc.apps.filter(x => x !== pkg);
+        else sc.apps.push(pkg);
+        save(); renderHomeScreens(); openAppMenu(pkg);
+      }));
+    }
+    const pwBtn = document.getElementById('amPinWidgetBtn');
+    if (pwBtn) pwBtn.textContent = (state.appWidgets || []).includes(pkg) ? '✓ Remove App Widget' : '+ Pin as App Widget on Screen 1';
     document.getElementById('appMenuOverlay').classList.add('open');
   }
 
@@ -3309,7 +3407,21 @@
     }, ms);
   }
 
+  function getVisibleGalleryPhotos() {
+    const f = state.galleryFolder || 'All';
+    return f === 'All' ? runtimeGalleryPhotos : runtimeGalleryPhotos.filter(p => (p.folder || 'General') === f);
+  }
   function bindGalleryControls() {
+    document.getElementById('galFolderSel')?.addEventListener('change', e => {
+      state.galleryFolder = e.target.value;
+      galleryIdx = 0;
+      save(); renderHomeScreens(); startGalleryAutoplay();
+    });
+    document.getElementById('galFitBtn')?.addEventListener('click', () => {
+      state.galleryFitMode = state.galleryFitMode === 'cover' ? 'contain' : 'cover';
+      save(); renderHomeScreens();
+      showToast(state.galleryFitMode === 'cover' ? 'Gallery: Fill frame' : 'Gallery: Fit full photo');
+    });
     document.getElementById('galPlayBtn')?.addEventListener('click', () => {
       state.galleryAutoplay = !state.galleryAutoplay;
       save(); renderHomeScreens(); startGalleryAutoplay();
@@ -3321,36 +3433,50 @@
       save(); renderHomeScreens(); startGalleryAutoplay();
     });
     document.getElementById('galPrevBtn')?.addEventListener('click', () => {
-      if (!runtimeGalleryPhotos.length) return;
-      galleryIdx = (galleryIdx - 1 + runtimeGalleryPhotos.length) % runtimeGalleryPhotos.length;
+      const vis = getVisibleGalleryPhotos();
+      if (!vis.length) return;
+      galleryIdx = (galleryIdx - 1 + vis.length) % vis.length;
       renderHomeScreens();
     });
     document.getElementById('galNextBtn')?.addEventListener('click', () => {
-      if (!runtimeGalleryPhotos.length) return;
-      galleryIdx = (galleryIdx + 1) % runtimeGalleryPhotos.length;
+      const vis = getVisibleGalleryPhotos();
+      if (!vis.length) return;
+      galleryIdx = (galleryIdx + 1) % vis.length;
       renderHomeScreens();
     });
     document.getElementById('galDelBtn')?.addEventListener('click', async () => {
-      if (!runtimeGalleryPhotos.length) return;
-      runtimeGalleryPhotos.splice(galleryIdx % runtimeGalleryPhotos.length, 1);
+      const vis = getVisibleGalleryPhotos();
+      if (!vis.length) return;
+      const target = vis[galleryIdx % vis.length];
+      runtimeGalleryPhotos = runtimeGalleryPhotos.filter(x => x.id !== target.id);
       galleryIdx = 0;
       await idbSet('gallery_photos', runtimeGalleryPhotos);
       renderHomeScreens(); startGalleryAutoplay();
-      showToast('Photo removed from gallery widget');
+      showToast('Photo removed from gallery');
     });
-    document.getElementById('galUploadInput')?.addEventListener('change', async e => {
-      const files = Array.from(e.target.files || []);
+    document.getElementById('galPhotosLbl')?.addEventListener('pointerdown', () => {
+      try { window.AndroidLauncher?.setNextFileMode?.('image'); } catch (_) {}
+    });
+    document.getElementById('galFolderLbl')?.addEventListener('pointerdown', () => {
+      try { window.AndroidLauncher?.setNextFileMode?.('image'); } catch (_) {}
+    });
+    const ingestFiles = async (files, forcedFolder) => {
       if (!files.length) return;
       showToast(`Adding ${files.length} photo(s)...`);
       for (const f of files) {
+        if (f.type && !f.type.startsWith('image/')) continue;
+        const rel = f.webkitRelativePath || '';
+        const folderName = rel.includes('/') ? rel.split('/')[0] : (forcedFolder || 'General');
         const dataUrl = await readAndScaleImage(f, 1280, 0.88);
-        runtimeGalleryPhotos.push({ id: 'g_' + Date.now() + Math.random(), url: dataUrl });
+        runtimeGalleryPhotos.push({ id: 'g_' + Date.now() + Math.random(), folder: folderName, url: dataUrl });
       }
       await idbSet('gallery_photos', runtimeGalleryPhotos);
       state.showGallery = true;
       save(); renderHomeScreens(); startGalleryAutoplay();
-      showToast(`${files.length} photo(s) added to Gallery!`);
-    });
+      showToast(`${files.length} photo(s) added!`);
+    };
+    document.getElementById('galUploadInput')?.addEventListener('change', e => ingestFiles(Array.from(e.target.files || []), state.galleryFolder !== 'All' ? state.galleryFolder : 'General'));
+    document.getElementById('galFolderInput')?.addEventListener('change', e => ingestFiles(Array.from(e.target.files || []), 'Album'));
   }
 
   function readAndScaleImage(file, maxSide, quality) {
@@ -3510,6 +3636,59 @@
     gOrb.addEventListener('pointerup', endOrb);
     gOrb.addEventListener('pointercancel', endOrb);
   }
+
+
+  document.getElementById('cvAudioLabel')?.addEventListener('pointerdown', () => {
+    try { window.AndroidLauncher?.setNextFileMode?.('audio'); } catch (_) {}
+  });
+  document.getElementById('cvAudioUpload')?.addEventListener('click', () => {
+    try { window.AndroidLauncher?.setNextFileMode?.('audio'); } catch (_) {}
+  });
+  document.getElementById('sbAddScreenBtn')?.addEventListener('click', () => {
+    const n = 3 + (state.extraScreens || []).length;
+    state.extraScreens = [...(state.extraScreens || []), { id: 'sc_' + Date.now(), name: 'Screen ' + n, apps: [] }];
+    save(); renderAll();
+    showToast(`Added Screen ${n}! Swipe right to open it.`);
+  });
+  document.getElementById('sbDelScreenBtn')?.addEventListener('click', () => {
+    if (!(state.extraScreens || []).length) { showToast('Minimum 2 main screens kept'); return; }
+    const removed = state.extraScreens.pop();
+    save(); renderAll();
+    showToast(`Removed ${removed.name}`);
+  });
+  function moveSelectedApp(dir) {
+    if (!selectedPkg) return;
+    const lists = [state.screen1, state.screen2, ...(state.extraScreens || []).map(s => s.apps || [])];
+    for (const arr of lists) {
+      const i = arr.indexOf(selectedPkg);
+      if (i !== -1) {
+        const j = i + dir;
+        if (j >= 0 && j < arr.length) {
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+          save(); renderHomeScreens();
+          showToast(dir < 0 ? 'Moved left' : 'Moved right');
+        } else {
+          showToast(dir < 0 ? 'Already first on screen' : 'Already last on screen');
+        }
+        return;
+      }
+    }
+    showToast('Add this app to a screen first to move it');
+  }
+  document.getElementById('amMoveLeftBtn')?.addEventListener('click', () => moveSelectedApp(-1));
+  document.getElementById('amMoveRightBtn')?.addEventListener('click', () => moveSelectedApp(1));
+  document.getElementById('amPinWidgetBtn')?.addEventListener('click', () => {
+    if (!selectedPkg) return;
+    state.appWidgets = state.appWidgets || [];
+    if (state.appWidgets.includes(selectedPkg)) {
+      state.appWidgets = state.appWidgets.filter(x => x !== selectedPkg);
+      showToast('Removed from App Widgets');
+    } else {
+      state.appWidgets.push(selectedPkg);
+      showToast('Pinned as App Widget on Screen 1!');
+    }
+    save(); renderHomeScreens(); openAppMenu(selectedPkg);
+  });
 
   loadInstalledApps();
   hydrateMediaFromDb();
