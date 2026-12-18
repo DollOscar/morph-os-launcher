@@ -2067,8 +2067,10 @@
     });
     document.getElementById('nextQuoteBtn')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      state.quoteIdx = (state.quoteIdx + 1) % getQuotesForLang().length;
-      save(); renderHomeScreens();
+      state.quoteIdx = (state.quoteIdx || 0) + 1;
+      const nextQ = pickNonRepeatingQuote(true);
+      const mq = document.getElementById('morningQuoteText');
+      if (mq) mq.textContent = nextQ;
     });
     document.getElementById('minQuoteOrbBtn')?.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -2677,9 +2679,119 @@
     const bucket = TIME_QUOTES[tod] || TIME_QUOTES.morning;
     return bucket[state.lang] || bucket.en;
   }
+  const EXTRA_DAILY_EN = {
+    morning: [
+      "Wake up with determination; go to bed with satisfaction.",
+      "Do something today that your future self will thank you for.",
+      "Great days start with a clear mind and one brave first step.",
+      "Don't wait for the perfect moment—make this morning count.",
+      "Your habits today are quietly building the life you want tomorrow.",
+      "Focus on what you can control and pour your energy there.",
+      "Every sunrise is proof that you always get another beginning.",
+      "Discipline weighs ounces; regret weighs tons. Start strong today.",
+      "You don't have to be extreme—just be consistent every single morning.",
+      "Kindness, courage, and steady effort will take you further than rush."
+    ],
+    afternoon: [
+      "Energy dips are normal—reset your posture, sip water, and finish strong.",
+      "One focused hour beats four distracted ones. Protect your attention.",
+      "You are closer to your goal than you were this morning.",
+      "Done is better than stuck in perfection. Keep shipping progress.",
+      "Let calm clarity guide your decisions this afternoon."
+    ],
+    evening: [
+      "Pause and notice three things that went right today.",
+      "Rest is part of the work—reward yourself with real peace tonight.",
+      "Tomorrow becomes lighter when you release today's worries now.",
+      "Growth is often quiet. Trust the work you put in today."
+    ],
+    night: [
+      "Sleep is where strength rebuilds. Give yourself permission to rest deeply.",
+      "You survived every hard moment today—lay your head down proud.",
+      "Let go of unfinished lists; tomorrow has fresh hours waiting for you.",
+      "Silence the noise, soften your breath, and welcome peaceful dreams."
+    ]
+  };
+
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function getAllQuotesForCurrentSlot() {
+    const tod = getTimeOfDayGreeting().key;
+    const base = getQuotesForLang();
+    if (state.lang === 'en') {
+      return [...base, ...(EXTRA_DAILY_EN[tod] || [])];
+    }
+    return base;
+  }
+
+  function getDailyQuoteKey() {
+    return `${state.lang}_${getTimeOfDayGreeting().key}`;
+  }
+
+  function pickNonRepeatingQuote(forceNext) {
+    const pool = getAllQuotesForCurrentSlot();
+    const slotKey = getDailyQuoteKey();
+    const today = getTodayKey();
+    state.dailyQuotePick = state.dailyQuotePick || {};
+    state.seenQuoteIdx = state.seenQuoteIdx || {};
+    state.seenQuoteIdx[slotKey] = Array.isArray(state.seenQuoteIdx[slotKey]) ? state.seenQuoteIdx[slotKey] : [];
+
+    const existing = state.dailyQuotePick[slotKey];
+    if (!forceNext && existing && existing.date === today) {
+      if (existing.customText) return existing.customText;
+      if (pool[existing.idx]) return pool[existing.idx];
+    }
+
+    let seen = state.seenQuoteIdx[slotKey];
+    let unseen = pool.map((_, i) => i).filter(i => !seen.includes(i));
+    if (!unseen.length) {
+      // All quotes seen across past days -> reset cleanly without immediately repeating the last one
+      const lastIdx = existing ? existing.idx : -1;
+      state.seenQuoteIdx[slotKey] = [];
+      seen = state.seenQuoteIdx[slotKey];
+      unseen = pool.map((_, i) => i).filter(i => i !== lastIdx);
+      if (!unseen.length) unseen = [0];
+    }
+    const daySeed = Number(today.replace(/-/g, '')) + (state.quoteIdx || 0) * 7;
+    const chosenIdx = forceNext
+      ? unseen[Math.floor(Math.random() * unseen.length)]
+      : unseen[daySeed % unseen.length];
+    seen.push(chosenIdx);
+    state.dailyQuotePick[slotKey] = { date: today, idx: chosenIdx };
+    try { save(); } catch (_) {}
+    return pool[chosenIdx] || pool[0];
+  }
+
   function getCurrentQuote() {
-    const q = getQuotesForLang();
-    return q[(state.quoteIdx || 0) % q.length];
+    return pickNonRepeatingQuote(false);
+  }
+
+  // Optional online fresh daily quote for English (silent fallback offline)
+  function fetchFreshOnlineQuote() {
+    if (state.lang !== 'en') return;
+    const slotKey = getDailyQuoteKey();
+    const today = getTodayKey();
+    state.dailyQuotePick = state.dailyQuotePick || {};
+    if (state.dailyQuotePick[slotKey]?.date === today && state.dailyQuotePick[slotKey]?.online) return;
+    fetch('https://dummyjson.com/quotes/random')
+      .then(r => r.json())
+      .then(q => {
+        if (q && q.quote && q.quote.length <= 135) {
+          state.seenOnlineQuotes = state.seenOnlineQuotes || [];
+          if (!state.seenOnlineQuotes.includes(q.quote)) {
+            state.seenOnlineQuotes.push(q.quote);
+            if (state.seenOnlineQuotes.length > 200) state.seenOnlineQuotes.shift();
+            state.dailyQuotePick[slotKey] = { date: today, idx: 0, customText: `${q.quote} — ${q.author || ''}`.replace(/ — $/, ''), online: true };
+            save();
+            const mq = document.getElementById('morningQuoteText');
+            if (mq) mq.textContent = state.dailyQuotePick[slotKey].customText;
+          }
+        }
+      })
+      .catch(() => {});
   }
   const NIGHT_GREET = {
     en: "Peaceful night, friend. Breathe slow and unwind.",
@@ -3694,6 +3806,7 @@
   hydrateMediaFromDb();
   renderAll();
   fetchLiveWeather(false);
+  fetchFreshOnlineQuote();
   setInterval(updateClocks, 1000);
 })();
 </script>
