@@ -18,6 +18,7 @@ import java.util.Locale
 import android.util.Base64
 import android.view.View
 import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import androidx.activity.result.contract.ActivityResultContracts
@@ -80,6 +81,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest?) {
+                runOnUiThread {
+                    try { request?.grant(request.resources) } catch (_: Exception) {}
+                }
+            }
             override fun onShowFileChooser(
                 view: WebView?,
                 callback: ValueCallback<Array<Uri>>?,
