@@ -1342,6 +1342,43 @@
     body.zen-mode .app-grid,
     body.zen-mode .app-widget-card { opacity: 0.08; pointer-events: none; transition: opacity 0.35s ease; }
 
+  
+    /* Cinematic Live Atmospheric Weather Overlay */
+    #weatherFxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.78;
+    }
+    /* Specular Glass Light Reflection on Cards */
+    .card-8d, .cw-split-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .card-8d::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(240px circle at var(--gx, 50%) var(--gy, 20%), rgba(255,255,255,0.13), transparent 60%);
+      opacity: 0.85;
+      transition: background 0.15s ease;
+    }
+    /* Cinematic Home Card Entrance Sweep */
+    @keyframes cinemaRise {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .w-box { animation: cinemaRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .rec-live {
+      background: rgba(225,29,72,0.85) !important;
+      border-color: #fda4af !important;
+      animation: orbBreath 1s ease-in-out infinite;
+    }
+
   </style>
 </head>
 <body>
@@ -1382,6 +1419,7 @@
     <div id="fullAvatarLayer"><img id="fullAvatarImg" alt="" /><div id="fullAvatarDim"></div></div>
     <div id="speakEdgeGlow"></div>
     <canvas id="fxCanvas"></canvas>
+  <canvas id="weatherFxCanvas"></canvas>
 
     <!-- 2 Main Customizable Home Screens -->
     <div id="pager"></div>
@@ -1488,6 +1526,8 @@
             + Upload Voice Audio (MP3/WAV/M4A/OGG)
             <input id="cvAudioUpload" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.flac,.webm" style="display:none;" />
           </label>
+          <button class="sb-btn" id="cvRecordBtn" type="button" style="font-size:10.5px;">🎙 Record My Voice (Live)</button>
+          <div style="font-size:9.5px;color:#cbd5e1;line-height:1.3;">Tip: Record your voice or tap <b>Note</b> on any clip so Quick Note reads it back in your real voice.</div>
           <div id="cvAudioList" style="display:flex;flex-direction:column;gap:4px;"></div>
         </div>
         <div class="toggle-row">
@@ -1524,6 +1564,7 @@
       <div class="toggle-row"><span>Show Clock Widget</span><button class="switch on" id="tglClock"><span></span></button></div>
       <div class="toggle-row"><span>Show 4D Weather in Time Bar</span><button class="switch on" id="tglWeather"><span></span></button></div>
       <div class="toggle-row"><span>Show Quick Note Widget</span><button class="switch on" id="tglNote"><span></span></button></div>
+      <div class="toggle-row"><span>Cinematic Sky Weather FX</span><button class="switch on" id="tglSkyFx"><span></span></button></div>
       <div class="toggle-row"><span>Show Photo Gallery Widget</span><button class="switch on" id="tglGallery"><span></span></button></div>
       <div class="toggle-row"><span>Move / Resize Layout Mode</span><button class="switch" id="tglEditLayout"><span></span></button></div>
       <div class="toggle-row"><span>Show Seconds</span><button class="switch" id="tglSeconds"><span></span></button></div>
@@ -1756,6 +1797,9 @@
     dense: false,
     iconSize: 54,
     fxEnabled: true,
+    skyFxEnabled: true,
+    noteAudioClipId: '',
+    quoteAudioClipId: '',
     screen1: [],
     screen2: [],
     dockApps: [],
@@ -2076,9 +2120,16 @@
         ${wPanel}
       </div>` : '';
 
+    const hasNoteClip = Boolean(state.noteAudioClipId && runtimeAudioClips.some(c => c.id === state.noteAudioClipId));
     const noteCard = state.showNote ? `
-      <div class="card-8d" style="padding:10px 14px;">
-        <div style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;opacity:0.7;margin-bottom:3px;">Quick Note Widget</div>
+      <div class="card-8d" id="quickNoteCard" style="padding:10px 14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">
+          <span style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#fde68a;">📝 Quick Note ${hasNoteClip ? '• My Voice' : ''}</span>
+          <div style="display:flex;gap:4px;">
+            <button class="sb-btn" id="noteRecBtn" type="button" style="padding:3px 7px;font-size:10px;">🎙</button>
+            <button class="sb-btn active" id="noteSpeakBtn" type="button" style="padding:3px 9px;font-size:10px;">🔊 Read</button>
+          </div>
+        </div>
         <input id="quickNoteInput" class="note-widget-input" value="${escapeHtml(state.quickNote)}" placeholder="Write a note..." />
       </div>` : '';
 
@@ -2219,6 +2270,7 @@
     if (mBadge) mBadge.textContent = tod.badge;
     if (mText) mText.textContent = getCurrentQuote();
     document.getElementById('morningCard')?.addEventListener('click', () => {
+      if (state.quoteAudioClipId && playClipById(state.quoteAudioClipId)) { showToast('Playing your custom quote voice'); return; }
       speakAvatar(`${getSlangGreeting()} ${getCurrentQuote()}`);
     });
     document.getElementById('nextQuoteBtn')?.addEventListener('click', (e) => {
@@ -2239,6 +2291,8 @@
       readFullMorningBrief();
     });
     document.getElementById('quickNoteInput')?.addEventListener('input', e => { state.quickNote = e.target.value; save(); });
+    document.getElementById('noteSpeakBtn')?.addEventListener('click', () => playNoteVoice());
+    document.getElementById('noteRecBtn')?.addEventListener('click', (e) => toggleVoiceRecording('note', e.currentTarget));
     document.querySelectorAll('[data-edit-extra]').forEach(b => b.addEventListener('click', () => openPicker('extra:' + b.dataset.editExtra)));
     document.querySelectorAll('[data-awlaunch]').forEach(card => card.addEventListener('click', e => {
       if (e.target.closest('[data-awrm]')) return;
@@ -2379,6 +2433,7 @@
     document.getElementById('tglLabels').classList.toggle('on', state.showLabels);
     document.getElementById('tglDense').classList.toggle('on', state.dense);
     document.getElementById('tglFx').classList.toggle('on', state.fxEnabled);
+    document.getElementById('tglSkyFx')?.classList.toggle('on', state.skyFxEnabled !== false);
     document.getElementById('iconSizeSlider').value = state.iconSize;
     document.getElementById('iconSizeVal').textContent = state.iconSize + 'px';
   }
@@ -3863,32 +3918,108 @@
   });
 
   // Custom Voice Audio File Upload (any audio format playable by Android/Browser)
+  function playClipById(id) {
+    const clip = runtimeAudioClips.find(x => x.id === id);
+    if (!clip) return false;
+    try {
+      if (activeAudioEl) activeAudioEl.pause();
+      activeAudioEl = new Audio(clip.dataUrl);
+      activeAudioEl.play().catch(() => showToast('Could not play audio clip'));
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function playNoteVoice() {
+    if (state.noteAudioClipId && playClipById(state.noteAudioClipId)) {
+      showToast('Playing your voice note');
+      return;
+    }
+    const txt = (state.quickNote || '').trim();
+    if (!txt) { showToast('Write a note first'); return; }
+    speakAvatar(txt);
+  }
+
   function renderAudioClipList() {
     const box = document.getElementById('cvAudioList');
     if (!box) return;
     if (!runtimeAudioClips.length) { box.innerHTML = ''; return; }
-    box.innerHTML = runtimeAudioClips.map(c => `
-      <div class="audio-clip-row">
-        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">🎵 ${escapeHtml(c.name)}</span>
-        <button class="sb-btn" data-aplay="${escapeHtml(c.id)}" style="padding:2px 7px;font-size:10px;">▶</button>
-        <button class="sb-btn" data-adel="${escapeHtml(c.id)}" style="padding:2px 7px;font-size:10px;color:#fca5a5;">×</button>
-      </div>`).join('');
-    box.querySelectorAll('[data-aplay]').forEach(b => b.addEventListener('click', () => {
-      const clip = runtimeAudioClips.find(x => x.id === b.dataset.aplay);
-      if (!clip) return;
-      try {
-        if (activeAudioEl) activeAudioEl.pause();
-        activeAudioEl = new Audio(clip.dataUrl);
-        activeAudioEl.play().catch(() => showToast('Could not play audio clip'));
-      } catch (_) {}
+    box.innerHTML = runtimeAudioClips.map(c => {
+      const isNote = state.noteAudioClipId === c.id;
+      const isQuote = state.quoteAudioClipId === c.id;
+      return `
+      <div class="audio-clip-row" style="flex-wrap:wrap;">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:90px;">🎵 ${escapeHtml(c.name)}</span>
+        <div style="display:flex;gap:3px;">
+          <button class="sb-btn" data-aplay="${escapeHtml(c.id)}" style="padding:2px 6px;font-size:9.5px;">▶</button>
+          <button class="sb-btn ${isNote?'active':''}" data-anote="${escapeHtml(c.id)}" style="padding:2px 6px;font-size:9.5px;">${isNote?'✓ Note':'Note'}</button>
+          <button class="sb-btn ${isQuote?'active':''}" data-aquote="${escapeHtml(c.id)}" style="padding:2px 6px;font-size:9.5px;">${isQuote?'✓ Quote':'Quote'}</button>
+          <button class="sb-btn" data-adel="${escapeHtml(c.id)}" style="padding:2px 6px;font-size:9.5px;color:#fca5a5;">×</button>
+        </div>
+      </div>`;
+    }).join('');
+    box.querySelectorAll('[data-aplay]').forEach(b => b.addEventListener('click', () => playClipById(b.dataset.aplay)));
+    box.querySelectorAll('[data-anote]').forEach(b => b.addEventListener('click', () => {
+      state.noteAudioClipId = state.noteAudioClipId === b.dataset.anote ? '' : b.dataset.anote;
+      save(); renderAudioClipList(); renderHomeScreens();
+      showToast(state.noteAudioClipId ? 'Assigned to Quick Note!' : 'Quick Note reset to TTS voice');
+    }));
+    box.querySelectorAll('[data-aquote]').forEach(b => b.addEventListener('click', () => {
+      state.quoteAudioClipId = state.quoteAudioClipId === b.dataset.aquote ? '' : b.dataset.aquote;
+      save(); renderAudioClipList();
+      showToast(state.quoteAudioClipId ? 'Assigned to Morning/Night Quote!' : 'Quote reset to TTS voice');
     }));
     box.querySelectorAll('[data-adel]').forEach(b => b.addEventListener('click', async () => {
-      runtimeAudioClips = runtimeAudioClips.filter(x => x.id !== b.dataset.adel);
+      const id = b.dataset.adel;
+      runtimeAudioClips = runtimeAudioClips.filter(x => x.id !== id);
+      if (state.noteAudioClipId === id) state.noteAudioClipId = '';
+      if (state.quoteAudioClipId === id) state.quoteAudioClipId = '';
       await idbSet('custom_audio_clips', runtimeAudioClips);
-      renderAudioClipList();
+      save(); renderAudioClipList(); renderHomeScreens();
       showToast('Audio clip deleted');
     }));
   }
+
+  // Live In-App Voice Recorder (records your real voice straight to IndexedDB)
+  let activeRecorder = null;
+  let recChunks = [];
+  async function toggleVoiceRecording(targetKind, btnEl) {
+    if (activeRecorder && activeRecorder.state === 'recording') {
+      activeRecorder.stop();
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast('Mic recording not supported here — use Upload Audio');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recChunks = [];
+      activeRecorder = new MediaRecorder(stream);
+      if (btnEl) { btnEl.classList.add('rec-live'); btnEl.textContent = '⏹ Stop'; }
+      showToast('Recording your voice... tap Stop when done');
+      activeRecorder.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
+      activeRecorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        if (btnEl) { btnEl.classList.remove('rec-live'); btnEl.textContent = targetKind === 'note' ? '🎙' : '🎙 Record My Voice (Live)'; }
+        const blob = new Blob(recChunks, { type: activeRecorder.mimeType || 'audio/webm' });
+        const reader = new FileReader();
+        reader.onload = async ev => {
+          const nm = targetKind === 'note' ? 'My Note Voice' : 'My Voice ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const clip = { id: 'rec_' + Date.now(), name: nm, dataUrl: ev.target.result };
+          runtimeAudioClips.push(clip);
+          if (targetKind === 'note') state.noteAudioClipId = clip.id;
+          await idbSet('custom_audio_clips', runtimeAudioClips);
+          save(); renderAudioClipList(); renderHomeScreens();
+          showToast(`Saved "${nm}"!`);
+        };
+        reader.readAsDataURL(blob);
+      };
+      activeRecorder.start();
+    } catch (_) {
+      showToast('Allow Microphone permission to record your voice');
+    }
+  }
+  document.getElementById('cvRecordBtn')?.addEventListener('click', e => toggleVoiceRecording('studio', e.currentTarget));
   document.getElementById('cvAudioUpload')?.addEventListener('change', e => {
     const f = e.target.files?.[0];
     if (!f) return;
@@ -4123,6 +4254,97 @@
     };
     r.readAsText(f);
   });
+
+
+  /* =========================================================
+     CINEMATIC ATMOSPHERIC WEATHER FX + SPECULAR GLASS SHEEN
+     ========================================================= */
+  const wCanvas = document.getElementById('weatherFxCanvas');
+  const wCtx = wCanvas ? wCanvas.getContext('2d') : null;
+  let wParticles = [];
+  let lightningAlpha = 0;
+
+  function initWeatherFx() {
+    if (!wCanvas) return;
+    wCanvas.width = window.innerWidth;
+    wCanvas.height = window.innerHeight;
+    wParticles = Array.from({ length: 55 }, () => ({
+      x: Math.random() * wCanvas.width,
+      y: Math.random() * wCanvas.height,
+      len: Math.random() * 16 + 10,
+      spd: Math.random() * 4 + 3.5,
+      r: Math.random() * 2.2 + 0.8,
+      a: Math.random() * 0.55 + 0.2
+    }));
+  }
+
+  function stepWeatherFx() {
+    if (wCtx && wCanvas) {
+      wCtx.clearRect(0, 0, wCanvas.width, wCanvas.height);
+      if (state.skyFxEnabled !== false && state.mode !== 'nokia') {
+        const w = getWeatherData();
+        const mood = getWeatherMood(w.code, w.isDay).cls;
+        if (mood === 'wm-rain' || mood === 'wm-storm') {
+          wCtx.strokeStyle = 'rgba(186,230,253,0.42)';
+          wCtx.lineWidth = 1.3;
+          wCtx.beginPath();
+          for (const p of wParticles) {
+            wCtx.moveTo(p.x, p.y);
+            wCtx.lineTo(p.x - 3, p.y + p.len);
+            p.x -= 1.2; p.y += p.spd * 2.1;
+            if (p.y > wCanvas.height) { p.y = -20; p.x = Math.random() * wCanvas.width; }
+          }
+          wCtx.stroke();
+          if (mood === 'wm-storm') {
+            if (Math.random() < 0.004) lightningAlpha = 0.28;
+            if (lightningAlpha > 0.01) {
+              wCtx.fillStyle = `rgba(224,231,255,${lightningAlpha.toFixed(3)})`;
+              wCtx.fillRect(0, 0, wCanvas.width, wCanvas.height);
+              lightningAlpha *= 0.84;
+            }
+          }
+        } else if (mood === 'wm-sunny') {
+          for (const p of wParticles.slice(0, 26)) {
+            wCtx.fillStyle = `rgba(254,240,138,${(p.a * 0.55).toFixed(2)})`;
+            wCtx.beginPath(); wCtx.arc(p.x, p.y, p.r * 1.4, 0, Math.PI * 2); wCtx.fill();
+            p.y -= p.spd * 0.14; p.x += Math.sin(p.y * 0.02) * 0.4;
+            if (p.y < -10) { p.y = wCanvas.height + 10; p.x = Math.random() * wCanvas.width; }
+          }
+        } else if (mood === 'wm-night') {
+          const t = Date.now() * 0.002;
+          for (let i = 0; i < 32; i++) {
+            const p = wParticles[i];
+            const tw = 0.25 + 0.6 * Math.abs(Math.sin(t + i * 1.7));
+            wCtx.fillStyle = `rgba(224,231,255,${(tw * p.a).toFixed(2)})`;
+            wCtx.beginPath(); wCtx.arc(p.x, (p.y * 0.65) % (wCanvas.height * 0.72), p.r * 0.9, 0, Math.PI * 2); wCtx.fill();
+          }
+        }
+      }
+    }
+    requestAnimationFrame(stepWeatherFx);
+  }
+  initWeatherFx();
+  window.addEventListener('resize', initWeatherFx);
+  requestAnimationFrame(stepWeatherFx);
+
+  // Specular Glass Light Reflection following finger/tilt
+  const setGlassGlow = (xPct, yPct) => {
+    document.querySelectorAll('.card-8d, .cw-split-card').forEach(el => {
+      el.style.setProperty('--gx', xPct + '%');
+      el.style.setProperty('--gy', yPct + '%');
+    });
+  };
+  document.addEventListener('pointermove', e => {
+    setGlassGlow(Math.round((e.clientX / window.innerWidth) * 100), Math.round((e.clientY / window.innerHeight) * 100));
+  }, { passive: true });
+  window.addEventListener('deviceorientation', e => {
+    if (e.gamma == null || e.beta == null) return;
+    const gx = Math.max(10, Math.min(90, 50 + e.gamma * 1.2));
+    const gy = Math.max(10, Math.min(90, 50 + (e.beta - 45) * 0.9));
+    setGlassGlow(Math.round(gx), Math.round(gy));
+  }, { passive: true });
+
+  bindToggle('tglSkyFx', 'skyFxEnabled');
 
   loadInstalledApps();
   hydrateMediaFromDb();
