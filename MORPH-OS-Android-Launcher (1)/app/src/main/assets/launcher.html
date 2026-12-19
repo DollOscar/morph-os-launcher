@@ -1237,9 +1237,147 @@
       50% { transform: scale(1.08); filter: brightness(1.18); }
     }
 
+  
+    /* Dynamic Island Smart Capsule */
+    #dynIsland {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 66;
+      background: rgba(9, 13, 24, 0.88);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 999px;
+      padding: 5px 14px;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.18);
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: calc(100vw - 24px);
+    }
+    #dynIsland.expanded {
+      border-radius: 24px;
+      padding: 12px 14px;
+      width: min(350px, calc(100vw - 24px));
+      flex-direction: column;
+      align-items: stretch;
+      gap: 9px;
+    }
+    .di-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent, #6366f1); box-shadow: 0 0 8px var(--accent, #6366f1); flex-shrink: 0; }
+    .di-dot.running { background: #22c55e; box-shadow: 0 0 10px #22c55e; animation: orbBreath 1.2s ease-in-out infinite; }
+    .di-body { display: none; flex-direction: column; gap: 8px; }
+    #dynIsland.expanded .di-body { display: flex; }
+    .di-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .di-actions button {
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #fff;
+      border-radius: 12px;
+      padding: 7px 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .di-actions button.active { background: var(--accent, #6366f1); border-color: rgba(255,255,255,0.4); }
+
+    /* Spotlight Instant Calc & Action Card */
+    .spotlight-card {
+      background: linear-gradient(135deg, rgba(99,102,241,0.28), rgba(15,23,42,0.82));
+      border: 1px solid rgba(165,180,252,0.42);
+      border-radius: 16px;
+      padding: 10px 13px;
+      margin: 8px 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #fff;
+    }
+    .spotlight-card b { font-size: 18px; color: #fde047; }
+
+    /* App Drawer Smart Category Chips & Frequent Strip */
+    .cat-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px 0 4px;
+      scrollbar-width: none;
+    }
+    .cat-chips::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      flex-shrink: 0;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #e2e8f0;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cat-chip.active { background: var(--accent, #6366f1); color: #fff; border-color: rgba(255,255,255,0.42); }
+
+    /* Night Eye-Comfort Screen Dimmer */
+    #nightDimOverlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      pointer-events: none;
+      z-index: 120;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    /* Zen Calm Mode */
+    body.zen-mode #dockBar,
+    body.zen-mode #floatDrawerFab,
+    body.zen-mode #pageDots,
+    body.zen-mode #quoteGlowOrb,
+    body.zen-mode .app-grid,
+    body.zen-mode .app-widget-card { opacity: 0.08; pointer-events: none; transition: opacity 0.35s ease; }
+
   </style>
 </head>
 <body>
+  <div id="nightDimOverlay"></div>
+  <div id="dynIsland" title="Tap for Smart Controls & Focus Timer">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;">
+      <div style="display:flex;align-items:center;gap:7px;">
+        <span class="di-dot" id="diDot"></span>
+        <span id="diLabel">MORPH OS • Focus & Quick Hub</span>
+      </div>
+      <span id="diTimerBadge" style="font-size:10px;color:#fde047;font-variant-numeric:tabular-nums;"></span>
+    </div>
+    <div class="di-body" id="diBody">
+      <div class="di-actions">
+        <button type="button" id="diBriefBtn">🔊 Brief</button>
+        <button type="button" id="diSearchBtn">🔍 Search</button>
+        <button type="button" id="diZenBtn">🧘 Zen</button>
+        <button type="button" id="diLayoutBtn">📐 Layout</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(255,255,255,0.06);padding:7px 9px;border-radius:12px;">
+        <span style="font-size:10px;color:#cbd5e1;">Focus Timer</span>
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="sb-btn" data-ft="5" style="padding:3px 7px;font-size:9.5px;">5m</button>
+          <button type="button" class="sb-btn" data-ft="15" style="padding:3px 7px;font-size:9.5px;">15m</button>
+          <button type="button" class="sb-btn active" data-ft="25" style="padding:3px 7px;font-size:9.5px;">25m</button>
+          <button type="button" class="sb-btn" id="diStopTimerBtn" style="padding:3px 7px;font-size:9.5px;color:#fca5a5;">■</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:10px;color:#cbd5e1;">
+        <span style="white-space:nowrap;">Night Dim</span>
+        <input id="diDimSlider" type="range" min="0" max="65" value="0" style="flex:1;accent-color:var(--accent);" />
+        <span id="diDimVal" style="width:28px;text-align:right;">0%</span>
+      </div>
+    </div>
+  </div>
+
   <div id="stage" class="mode-ios theme-8d pack-original font-system">
     <div id="fullAvatarLayer"><img id="fullAvatarImg" alt="" /><div id="fullAvatarDim"></div></div>
     <div id="speakEdgeGlow"></div>
@@ -1414,6 +1552,18 @@
     </div>
 
     <div class="sb-section">
+      <div class="sb-title">Backup & Restore Settings</div>
+      <div class="sb-grid-2">
+        <button class="sb-btn active" id="sbExportBackupBtn" type="button">⬇ Export JSON</button>
+        <label class="sb-btn" style="text-align:center;cursor:pointer;display:block;">
+          ⬆ Import JSON
+          <input id="sbImportBackupInput" type="file" accept=".json,application/json" style="display:none;" />
+        </label>
+      </div>
+      <div style="font-size:10px;color:#94a3b8;margin-top:5px;">Saves screens, dock, custom voices, widgets, colors & notes.</div>
+    </div>
+
+    <div class="sb-section">
       <div class="sb-title">Indian Languages</div>
       <div class="sb-grid-3" id="sbLangs"></div>
     </div>
@@ -1435,7 +1585,12 @@
       <input id="drawerSearch" class="search-field" type="search" placeholder="Search all apps..." />
       <button class="sb-btn" id="closeDrawerBtn" style="padding:11px 14px;">✕</button>
     </div>
-    <div style="font-size:11px;color:#94a3b8;margin-top:8px;">Tap to open • Long-press any app to add to Screen 1, Screen 2, or Bottom Bar</div>
+    <div id="spotlightResult"></div>
+    <div id="drawerCatChips" class="cat-chips"></div>
+    <div id="drawerFreqBox" style="display:none;margin-bottom:6px;">
+      <div style="font-size:9.5px;font-weight:800;letter-spacing:0.08em;color:#fde047;text-transform:uppercase;margin-bottom:4px;">🔥 Most Used</div>
+      <div id="drawerFreqGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-right:26px;"></div>
+    </div>
     <div class="overlay-scroll" id="drawerScrollBox">
       <div id="drawerGrid" class="app-grid drawer-4col"></div>
     </div>
@@ -1759,6 +1914,7 @@
   }
 
   function launchApp(pkg) {
+    try { state.launchCounts = state.launchCounts || {}; state.launchCounts[pkg] = (state.launchCounts[pkg] || 0) + 1; save(); } catch (_) {}
     if (window.AndroidLauncher && window.AndroidLauncher.launchApp) window.AndroidLauncher.launchApp(pkg);
     else showToast('Opening ' + (state.apps.find(a => a.packageName === pkg)?.label || pkg));
   }
@@ -2239,10 +2395,84 @@
     inp.value = '';
     renderDrawer('');
   }
+  let activeDrawerCat = 'All';
+  function classifyApp(app) {
+    const s = ((app.label || '') + ' ' + (app.packageName || '')).toLowerCase();
+    if (/whatsapp|instagram|facebook|telegram|snapchat|twitter|x\.com|linkedin|discord|signal|messenger|sharechat/.test(s)) return 'Social';
+    if (/youtube|spotify|netflix|prime|hotstar|jio|wynk|music|video|mx|vlc|gallery|photo|camera/.test(s)) return 'Media';
+    if (/amazon|flipkart|meesho|myntra|swiggy|zomato|blinkit|zepto|phonepe|paytm|gpay|tez|bhim|bank|upi/.test(s)) return 'Shopping';
+    if (/gmail|mail|docs|sheets|drive|zoom|meet|teams|office|word|excel|pdf|notes|keep|chrome|browser|slack/.test(s)) return 'Work';
+    return 'Tools';
+  }
+  function safeCalc(expr) {
+    const cleaned = String(expr || '').replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '');
+    if (!/^[0-9+\-*/().%]+$/.test(cleaned) || !/[0-9]/.test(cleaned) || !/[+\-*/%]/.test(cleaned)) return null;
+    try {
+      const val = Function('"use strict";return (' + cleaned + ')')();
+      if (typeof val === 'number' && Number.isFinite(val)) return Math.round(val * 10000) / 10000;
+    } catch (_) {}
+    return null;
+  }
+
   function renderDrawer(q) {
-    const query = q.trim().toLowerCase();
+    const rawQ = String(q || '').trim();
+    const query = rawQ.toLowerCase();
+
+    // Spotlight Instant Calculator / Quick Actions
+    const spot = document.getElementById('spotlightResult');
+    if (spot) {
+      const calcVal = safeCalc(rawQ);
+      const qActions = [
+        { k: 'zen', label: '🧘 Toggle Zen Mode', fn: () => { closeOverlays(); document.body.classList.toggle('zen-mode'); } },
+        { k: 'weather', label: '🌤 Refresh 4D Weather', fn: () => { closeOverlays(); fetchLiveWeather(true); } },
+        { k: 'voice', label: '🔊 Read Morning Brief', fn: () => { closeOverlays(); readFullMorningBrief(); } },
+        { k: 'backup', label: '⬇ Export Backup JSON', fn: () => { closeOverlays(); exportLauncherBackup(); } },
+        { k: 'nokia', label: '📟 Switch Classic Mode', fn: () => { state.mode='nokia'; save(); renderAll(); closeOverlays(); } },
+        { k: 'layout', label: '📐 Edit Widget Layout', fn: () => { state.editLayout=!state.editLayout; save(); renderAll(); closeOverlays(); } }
+      ];
+      const hitAct = query ? qActions.find(a => a.k.includes(query) || a.label.toLowerCase().includes(query)) : null;
+      if (calcVal !== null) {
+        spot.innerHTML = `<div class="spotlight-card"><div><div style="font-size:10px;opacity:0.75;">Instant Calculator</div><div style="font-size:12px;">${escapeHtml(rawQ)} =</div></div><b>${calcVal}</b></div>`;
+      } else if (hitAct) {
+        spot.innerHTML = `<div class="spotlight-card" id="spotActBtn" style="cursor:pointer;"><span>${hitAct.label}</span><span style="font-size:11px;color:#fde047;">Tap →</span></div>`;
+        document.getElementById('spotActBtn')?.addEventListener('click', hitAct.fn);
+      } else {
+        spot.innerHTML = '';
+      }
+    }
+
+    // Smart Category Chips
+    const catBar = document.getElementById('drawerCatChips');
+    if (catBar) {
+      const cats = ['All', 'Social', 'Media', 'Shopping', 'Work', 'Tools'];
+      catBar.innerHTML = cats.map(c => `<button type="button" class="cat-chip ${activeDrawerCat===c?'active':''}" data-dcat="${c}">${c}</button>`).join('');
+      catBar.querySelectorAll('[data-dcat]').forEach(b => b.addEventListener('click', () => {
+        activeDrawerCat = b.dataset.dcat;
+        renderDrawer(document.getElementById('drawerSearch')?.value || '');
+      }));
+    }
+
+    // Frequent / Most Used strip (when not searching)
+    const freqBox = document.getElementById('drawerFreqBox');
+    const freqGrid = document.getElementById('drawerFreqGrid');
+    const counts = state.launchCounts || {};
+    const topApps = !query && activeDrawerCat === 'All'
+      ? [...state.apps].filter(a => !state.hiddenApps.includes(a.packageName) && (counts[a.packageName] || 0) > 0)
+          .sort((a, b) => (counts[b.packageName] || 0) - (counts[a.packageName] || 0)).slice(0, 4)
+      : [];
+    if (freqBox && freqGrid) {
+      if (topApps.length) {
+        freqBox.style.display = 'block';
+        freqGrid.innerHTML = topApps.map(a => appTileHtml(a)).join('');
+        bindTiles(freqGrid, pkg => { closeOverlays(); launchApp(pkg); }, true);
+      } else {
+        freqBox.style.display = 'none';
+      }
+    }
+
     const list = state.apps
       .filter(a => !state.hiddenApps.includes(a.packageName))
+      .filter(a => activeDrawerCat === 'All' || classifyApp(a) === activeDrawerCat)
       .filter(a => !query || a.label.toLowerCase().includes(query))
       .sort((a, b) => a.label.localeCompare(b.label));
     const el = document.getElementById('drawerGrid');
@@ -2253,7 +2483,7 @@
     for (const a of list) {
       const ch = (a.label || '#').trim().charAt(0).toUpperCase();
       const letter = /[A-Z]/.test(ch) ? ch : '#';
-      if (!query && letter !== lastL) {
+      if (!query && activeDrawerCat === 'All' && letter !== lastL) {
         lastL = letter;
         lettersPresent.add(letter);
         htmlOut += `<div class="drawer-letter-hdr" data-letter="${letter}">${letter}</div>`;
@@ -3800,6 +4030,98 @@
       showToast('Pinned as App Widget on Screen 1!');
     }
     save(); renderHomeScreens(); openAppMenu(selectedPkg);
+  });
+
+
+  /* =========================================================
+     DYNAMIC ISLAND SMART HUB + FOCUS TIMER + BACKUP/RESTORE
+     ========================================================= */
+  const dyn = document.getElementById('dynIsland');
+  let focusSecs = 0, focusInterval = null;
+  function updateFocusUi() {
+    const b = document.getElementById('diTimerBadge');
+    const dot = document.getElementById('diDot');
+    if (focusSecs > 0) {
+      const m = String(Math.floor(focusSecs / 60)).padStart(2, '0');
+      const s = String(focusSecs % 60).padStart(2, '0');
+      if (b) b.textContent = `⏱ ${m}:${s}`;
+      if (dot) dot.classList.add('running');
+    } else {
+      if (b) b.textContent = '';
+      if (dot) dot.classList.remove('running');
+    }
+  }
+  function startFocusTimer(mins) {
+    clearInterval(focusInterval);
+    focusSecs = mins * 60;
+    updateFocusUi();
+    showToast(`Focus timer started: ${mins}m`);
+    focusInterval = setInterval(() => {
+      focusSecs--;
+      updateFocusUi();
+      if (focusSecs <= 0) {
+        clearInterval(focusInterval);
+        showToast('Focus session complete! Great job!');
+        speakAvatar('Your focus session is complete. Take a short breath and stretch.');
+      }
+    }, 1000);
+  }
+  dyn?.addEventListener('click', e => {
+    if (e.target.closest('button, input')) return;
+    dyn.classList.toggle('expanded');
+  });
+  document.getElementById('diBriefBtn')?.addEventListener('click', () => { dyn?.classList.remove('expanded'); readFullMorningBrief(); });
+  document.getElementById('diSearchBtn')?.addEventListener('click', () => { dyn?.classList.remove('expanded'); openDrawer(); setTimeout(() => document.getElementById('drawerSearch')?.focus(), 120); });
+  document.getElementById('diZenBtn')?.addEventListener('click', e => {
+    document.body.classList.toggle('zen-mode');
+    e.currentTarget.classList.toggle('active', document.body.classList.contains('zen-mode'));
+    showToast(document.body.classList.contains('zen-mode') ? 'Zen Calm Mode ON' : 'Zen Calm Mode OFF');
+  });
+  document.getElementById('diLayoutBtn')?.addEventListener('click', () => {
+    state.editLayout = !state.editLayout;
+    save(); renderAll(); dyn?.classList.remove('expanded');
+    showToast(state.editLayout ? 'Move / Resize Mode ON' : 'Layout Saved');
+  });
+  document.querySelectorAll('[data-ft]').forEach(btn => btn.addEventListener('click', () => startFocusTimer(Number(btn.dataset.ft))));
+  document.getElementById('diStopTimerBtn')?.addEventListener('click', () => {
+    clearInterval(focusInterval); focusSecs = 0; updateFocusUi(); showToast('Focus timer stopped');
+  });
+  document.getElementById('diDimSlider')?.addEventListener('input', e => {
+    const v = Number(e.target.value) || 0;
+    document.getElementById('diDimVal').textContent = v + '%';
+    const ov = document.getElementById('nightDimOverlay');
+    if (ov) ov.style.opacity = String(v / 100);
+  });
+
+  function exportLauncherBackup() {
+    try {
+      const exportObj = Object.assign({}, state);
+      delete exportObj.apps; // don't bloat backup with installed app icons
+      delete exportObj.avatarImg;
+      const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `morphos-backup-${getTodayKey()}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      showToast('Backup JSON exported!');
+    } catch (_) { showToast('Export failed'); }
+  }
+  document.getElementById('sbExportBackupBtn')?.addEventListener('click', exportLauncherBackup);
+  document.getElementById('sbImportBackupInput')?.addEventListener('change', e => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        const keepApps = state.apps;
+        const keepAv = state.avatarImg;
+        state = Object.assign(state, parsed, { apps: keepApps, avatarImg: keepAv });
+        save(); renderAll();
+        showToast('Backup restored successfully!');
+      } catch (_) { showToast('Invalid backup JSON file'); }
+    };
+    r.readAsText(f);
   });
 
   loadInstalledApps();
