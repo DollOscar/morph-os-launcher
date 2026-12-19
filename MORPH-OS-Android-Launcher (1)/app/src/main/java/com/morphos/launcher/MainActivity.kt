@@ -2,7 +2,11 @@ package com.morphos.launcher
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.Context
 import android.content.IntentFilter
+import android.media.AudioManager
+import android.os.SystemClock
+import android.view.KeyEvent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -129,7 +133,6 @@ class MainActivity : AppCompatActivity() {
         webView.addJavascriptInterface(LauncherBridge(), "AndroidLauncher")
         webView.loadUrl("file:///android_asset/launcher.html")
 
-        // Home launchers should return to home screen rather than closing on Back
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 webView.evaluateJavascript("if(window.handleAndroidBack){window.handleAndroidBack();}", null)
@@ -139,7 +142,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        // When user presses the system Home button, go back to launcher home
         if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)) {
             webView.evaluateJavascript("if(window.handleAndroidHome){window.handleAndroidHome();}", null)
         }
@@ -301,6 +303,26 @@ class MainActivity : AppCompatActivity() {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 })
             } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun sendMediaKey(action: String): Boolean {
+            return try {
+                val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                val keyCode = when (action.lowercase()) {
+                    "next" -> KeyEvent.KEYCODE_MEDIA_NEXT
+                    "prev", "previous" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
+                    "play" -> KeyEvent.KEYCODE_MEDIA_PLAY
+                    "pause" -> KeyEvent.KEYCODE_MEDIA_PAUSE
+                    else -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+                }
+                val now = SystemClock.uptimeMillis()
+                audioManager.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0))
+                audioManager.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0))
+                true
+            } catch (_: Exception) {
+                false
+            }
         }
 
         @JavascriptInterface
