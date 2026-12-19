@@ -1482,6 +1482,116 @@
       100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
     }
 
+  
+    /* Ultra-Sensitive Instant Touch Feel */
+    button, .app-tile, .card-8d, .cw-weather-half, .cat-chip, .sb-btn, .tile-item {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app-tile:active { transform: scale(0.90) !important; transition: transform 0.08s ease !important; }
+    .sb-btn:active { transform: scale(0.93) !important; transition: transform 0.07s ease !important; }
+
+    /* Screen Tiles Mode (2-Column Glassmorphic Sensitive Tiles) */
+    .app-grid.tiles-mode {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+    }
+    .app-grid.tiles-mode .app-tile {
+      flex-direction: row !important;
+      justify-content: flex-start !important;
+      align-items: center !important;
+      gap: 11px !important;
+      padding: 12px 13px !important;
+      border-radius: 18px !important;
+      background: linear-gradient(135deg, rgba(15,23,42,0.72), rgba(30,41,59,0.58)) !important;
+      border: 1px solid rgba(255,255,255,0.22) !important;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.25) !important;
+    }
+    .app-grid.tiles-mode .app-icon-wrap {
+      width: 42px !important;
+      height: 42px !important;
+      flex-shrink: 0 !important;
+    }
+    .app-grid.tiles-mode .app-name {
+      text-align: left !important;
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      max-width: none !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    /* Fullscreen Bike Mode & Car Mode HUD Overlay */
+    #driveHudOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 16px 26px;
+      color: #fff;
+      font-family: inherit;
+    }
+    #driveHudOverlay.open { display: flex; }
+    #driveHudOverlay.hud-bike {
+      background: radial-gradient(circle at 50% 25%, #451a03 0%, #090d16 70%);
+    }
+    #driveHudOverlay.hud-car {
+      background: radial-gradient(circle at 50% 15%, #0c4a6e 0%, #020617 75%);
+    }
+    .hud-speed-ring {
+      margin: 8px auto;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15,23,42,0.68);
+      border: 4px solid #f59e0b;
+      box-shadow: 0 0 42px rgba(245,158,11,0.42), inset 0 0 28px rgba(0,0,0,0.65);
+    }
+    #driveHudOverlay.hud-car .hud-speed-ring {
+      border-color: #38bdf8;
+      box-shadow: 0 0 42px rgba(56,189,248,0.42), inset 0 0 28px rgba(0,0,0,0.65);
+    }
+    .hud-speed-num { font-size: 68px; font-weight: 900; line-height: 0.95; font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }
+    .hud-btn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .hud-big-btn {
+      padding: 20px 14px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.10);
+      border: 1.5px solid rgba(255,255,255,0.28);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+    .hud-big-btn:active { transform: scale(0.94); background: rgba(255,255,255,0.22); }
+    .hud-media-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .hud-media-row button {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(15,23,42,0.8);
+      border: 1.5px solid rgba(255,255,255,0.26);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .hud-media-row button:active { transform: scale(0.92); background: var(--accent, #6366f1); }
+
   </style>
 </head>
 <body>
@@ -1498,9 +1608,9 @@
     <div class="di-body" id="diBody">
       <div class="di-actions">
         <button type="button" id="diBriefBtn">🔊 Brief</button>
-        <button type="button" id="diSearchBtn">🔍 Search</button>
-        <button type="button" id="diZenBtn">🧘 Zen</button>
-        <button type="button" id="diLayoutBtn">📐 Layout</button>
+        <button type="button" id="diBikeBtn">🏍 Bike</button>
+        <button type="button" id="diCarBtn">🚗 Car</button>
+        <button type="button" id="diTilesBtn">⊞ Tiles</button>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(255,255,255,0.06);padding:7px 9px;border-radius:12px;">
         <span style="font-size:10px;color:#cbd5e1;">Focus Timer</span>
@@ -1572,6 +1682,11 @@
     <div class="sb-section">
       <div class="sb-title">Phone Interface</div>
       <div class="sb-grid-3" id="sbModes"></div>
+      <div class="sb-grid-3" style="margin-top:6px;">
+        <button class="sb-btn" id="sbBikeModeBtn" type="button">🏍 Bike Mode</button>
+        <button class="sb-btn" id="sbCarModeBtn" type="button">🚗 Car Mode</button>
+        <button class="sb-btn" id="sbTilesModeBtn" type="button">⊞ Screen Tiles</button>
+      </div>
     </div>
 
     <div class="sb-section">
@@ -1800,6 +1915,47 @@
     <div class="overlay-scroll"><div id="hiddenGrid" class="app-grid"></div></div>
   </div>
 
+    <!-- Bike Mode & Car Mode Fullscreen Cockpit HUD -->
+  <div id="driveHudOverlay">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div id="hudModeTitle" style="font-size:18px;font-weight:900;letter-spacing:0.06em;">🏍 BIKE MODE</div>
+        <div id="hudSubMeta" style="font-size:12px;opacity:0.86;">GPS Ready • Live Weather</div>
+      </div>
+      <button class="sb-btn active" id="hudExitBtn" type="button" style="padding:10px 16px;font-size:13px;">Exit</button>
+    </div>
+    <div style="text-align:center;">
+      <div class="hud-speed-ring">
+        <div class="hud-speed-num" id="hudSpeedVal">0</div>
+        <div style="font-size:13px;font-weight:800;letter-spacing:0.12em;opacity:0.8;">KM/H</div>
+      </div>
+      <div id="hudClockText" style="font-size:28px;font-weight:800;letter-spacing:0.02em;margin-top:6px;">--:--</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="hud-media-row">
+        <button type="button" id="hudPrevBtn">⏮</button>
+        <button type="button" id="hudPlayBtn">⏯</button>
+        <button type="button" id="hudNextBtn">⏭</button>
+      </div>
+      <div class="hud-btn-grid">
+        <button type="button" class="hud-big-btn" id="hudMapsBtn">🗺 Maps</button>
+        <button type="button" class="hud-big-btn" id="hudCallBtn">📞 Phone</button>
+        <button type="button" class="hud-big-btn" id="hudMusicBtn">🎵 Music Apps</button>
+        <button type="button" class="hud-big-btn" id="hudVoiceBtn">🔊 Brief</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- All Music Apps Picker Sheet -->
+  <div id="musicAppsOverlay" class="overlay">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:16px;">All Music & Media Apps</strong>
+      <button class="sb-btn active" id="closeMusicAppsBtn" style="padding:7px 14px;">Done</button>
+    </div>
+    <div style="font-size:11px;color:#cbd5e1;margin-bottom:10px;">Tap any music app to open it, then use ⏮ / ⏯ / ⏭ on the Music Bar to control playback.</div>
+    <div class="overlay-scroll"><div id="musicAppsGrid" class="app-grid drawer-4col"></div></div>
+  </div>
+
   <div id="toast"></div>
 
 <script>
@@ -1915,6 +2071,7 @@
     skyFxEnabled: true,
     showSearchWidget: true,
     showMusicWidget: true,
+    tileLayout: 'icons',
     showTouches: false,
     waterRipple: true,
     hapticVibrate: true,
@@ -2164,7 +2321,7 @@
     const byPkg = Object.fromEntries(state.apps.map(a => [a.packageName, a]));
     const s1Apps = state.screen1.map(p => byPkg[p]).filter(Boolean).filter(a => !state.hiddenApps.includes(a.packageName));
     const s2Apps = state.screen2.map(p => byPkg[p]).filter(Boolean).filter(a => !state.hiddenApps.includes(a.packageName));
-    const gridCls = 'app-grid' + (state.dense && state.mode !== 'windows' ? ' cols-5' : '');
+    const gridCls = 'app-grid' + (state.tileLayout === 'tiles' ? ' tiles-mode' : (state.dense && state.mode !== 'windows' ? ' cols-5' : ''));
     const tr = LANGS[state.lang] || LANGS.en;
     const { t, d } = formatClock();
     const bat = getBattery();
@@ -2279,8 +2436,9 @@
           <div style="font-size:9.5px;opacity:0.78;">${activeTrack ? (isMusicPlaying ? 'Playing your clip' : 'Ready • Tap Play') : 'Add audio in Voice Studio or open Music'}</div>
         </div>
         <div style="display:flex;gap:4px;flex-shrink:0;">
+          <button class="sb-btn" id="musAppsBtn" type="button" title="All Music Apps" style="padding:4px 7px;font-size:10px;">🎵</button>
           <button class="sb-btn" id="musPrevBtn" type="button" style="padding:4px 7px;font-size:10px;">⏮</button>
-          <button class="sb-btn active" id="musPlayBtn" type="button" style="padding:4px 9px;font-size:10px;">${isMusicPlaying ? '⏸' : '▶'}</button>
+          <button class="sb-btn active" id="musPlayBtn" type="button" style="padding:4px 9px;font-size:10px;">${isMusicPlaying ? '⏸' : '⏯'}</button>
           <button class="sb-btn" id="musNextBtn" type="button" style="padding:4px 7px;font-size:10px;">⏭</button>
         </div>
       </div>` : '';
@@ -2461,31 +2619,41 @@
     document.getElementById('homeSearchInput')?.addEventListener('keydown', e => {
       if (e.key === 'Enter') document.getElementById('homeSearchGoBtn')?.click();
     });
+    document.getElementById('musAppsBtn')?.addEventListener('click', openMusicAppsSheet);
     document.getElementById('musPlayBtn')?.addEventListener('click', () => {
-      if (!runtimeAudioClips.length) {
-        const musicApp = state.apps.find(a => /music|spotify|wynk|jiosaavn|youtube/i.test(a.label + ' ' + a.packageName));
-        if (musicApp) launchApp(musicApp.packageName);
-        else showToast('Upload/record an audio clip in Voice Studio first');
+      if (activeAudioEl && !activeAudioEl.paused) { activeAudioEl.pause(); renderHomeScreens(); return; }
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.sendMediaKey === 'function') {
+        window.AndroidLauncher.sendMediaKey('toggle');
+        showToast('Media Play / Pause sent');
         return;
       }
-      if (activeAudioEl && !activeAudioEl.paused) {
-        activeAudioEl.pause();
-        renderHomeScreens();
-      } else {
+      if (runtimeAudioClips.length) {
         const clip = runtimeAudioClips[musicTrackIdx % runtimeAudioClips.length];
         if (playClipById(clip.id)) {
           if (activeAudioEl) activeAudioEl.onended = () => renderHomeScreens();
           renderHomeScreens();
         }
+      } else {
+        openMusicAppsSheet();
       }
     });
     document.getElementById('musPrevBtn')?.addEventListener('click', () => {
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.sendMediaKey === 'function') {
+        window.AndroidLauncher.sendMediaKey('prev');
+        showToast('Previous Track');
+        return;
+      }
       if (!runtimeAudioClips.length) return;
       musicTrackIdx = (musicTrackIdx - 1 + runtimeAudioClips.length) % runtimeAudioClips.length;
       playClipById(runtimeAudioClips[musicTrackIdx].id);
       renderHomeScreens();
     });
     document.getElementById('musNextBtn')?.addEventListener('click', () => {
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.sendMediaKey === 'function') {
+        window.AndroidLauncher.sendMediaKey('next');
+        showToast('Next Track');
+        return;
+      }
       if (!runtimeAudioClips.length) return;
       musicTrackIdx = (musicTrackIdx + 1) % runtimeAudioClips.length;
       playClipById(runtimeAudioClips[musicTrackIdx].id);
@@ -2854,7 +3022,7 @@
 
   function closeOverlays() {
     closeSidebar();
-    ['drawerOverlay','pickerOverlay','appMenuOverlay','hiddenOverlay','addWidgetOverlay'].forEach(id => document.getElementById(id).classList.remove('open'));
+    ['drawerOverlay','pickerOverlay','appMenuOverlay','hiddenOverlay','addWidgetOverlay','musicAppsOverlay'].forEach(id => document.getElementById(id).classList.remove('open'));
   }
 
   function renderAll() { renderSidebar(); renderHomeScreens(); }
@@ -4622,6 +4790,97 @@
     document.getElementById('rippleSizeVal').textContent = state.rippleSize + 'px';
     save();
   });
+
+
+  /* =========================================================
+     BIKE MODE / CAR MODE HUD + ALL MUSIC APPS + SCREEN TILES
+     ========================================================= */
+  let gpsWatchId = null;
+  let hudClockTimer = null;
+
+  function triggerMedia(action) {
+    if (window.AndroidLauncher && typeof window.AndroidLauncher.sendMediaKey === 'function') {
+      window.AndroidLauncher.sendMediaKey(action);
+      showToast(action === 'next' ? 'Next Track' : action === 'prev' ? 'Previous Track' : 'Play / Pause');
+      return;
+    }
+    showToast('Media control active in Android APK');
+  }
+
+  function openDriveHud(kind) {
+    closeOverlays();
+    const ov = document.getElementById('driveHudOverlay');
+    if (!ov) return;
+    ov.className = `open ${kind === 'car' ? 'hud-car' : 'hud-bike'}`;
+    document.getElementById('hudModeTitle').textContent = kind === 'car' ? '🚗 CAR MODE' : '🏍 BIKE MODE';
+    const w = getWeatherData();
+    document.getElementById('hudSubMeta').textContent = `${w.city} • ${Math.round(w.temp)}°C • ${w.label}`;
+    const tick = () => {
+      const { t, d } = formatClock();
+      const el = document.getElementById('hudClockText');
+      if (el) el.textContent = `${t}  •  ${d}`;
+    };
+    tick();
+    clearInterval(hudClockTimer);
+    hudClockTimer = setInterval(tick, 1000);
+    if (navigator.geolocation) {
+      try {
+        gpsWatchId = navigator.geolocation.watchPosition(pos => {
+          const sp = pos.coords.speed;
+          const kmh = sp && sp > 0 ? Math.round(sp * 3.6) : 0;
+          const sv = document.getElementById('hudSpeedVal');
+          if (sv) sv.textContent = String(kmh);
+        }, () => {}, { enableHighAccuracy: true, maximumAge: 1000 });
+      } catch (_) {}
+    }
+  }
+  function closeDriveHud() {
+    document.getElementById('driveHudOverlay')?.classList.remove('open');
+    clearInterval(hudClockTimer);
+    if (gpsWatchId !== null && navigator.geolocation) {
+      try { navigator.geolocation.clearWatch(gpsWatchId); } catch (_) {}
+      gpsWatchId = null;
+    }
+  }
+
+  function openMusicAppsSheet() {
+    closeSidebar();
+    const el = document.getElementById('musicAppsGrid');
+    const ov = document.getElementById('musicAppsOverlay');
+    if (!el || !ov) return;
+    const musicApps = state.apps.filter(a => /music|spotify|wynk|saavn|gaana|youtube|amazon|prime|soundcloud|apple|tidal|vlc|mx|player|audio|fm|radio|pod|hungama/i.test((a.label || '') + ' ' + (a.packageName || '')));
+    const list = musicApps.length ? musicApps : state.apps.slice(0, 12);
+    el.innerHTML = list.map(a => appTileHtml(a)).join('');
+    bindTiles(el, pkg => { ov.classList.remove('open'); launchApp(pkg); }, true);
+    ov.classList.add('open');
+  }
+  document.getElementById('closeMusicAppsBtn')?.addEventListener('click', () => document.getElementById('musicAppsOverlay')?.classList.remove('open'));
+  document.getElementById('hudExitBtn')?.addEventListener('click', closeDriveHud);
+  document.getElementById('hudPrevBtn')?.addEventListener('click', () => triggerMedia('prev'));
+  document.getElementById('hudPlayBtn')?.addEventListener('click', () => triggerMedia('toggle'));
+  document.getElementById('hudNextBtn')?.addEventListener('click', () => triggerMedia('next'));
+  document.getElementById('hudMusicBtn')?.addEventListener('click', () => { closeDriveHud(); openMusicAppsSheet(); });
+  document.getElementById('hudVoiceBtn')?.addEventListener('click', readFullMorningBrief);
+  document.getElementById('hudMapsBtn')?.addEventListener('click', () => {
+    const m = state.apps.find(a => /maps|nav|waze/i.test((a.label || '') + ' ' + (a.packageName || '')));
+    if (m) launchApp(m.packageName); else showToast('Install or search Google Maps');
+  });
+  document.getElementById('hudCallBtn')?.addEventListener('click', () => {
+    const p = state.apps.find(a => /phone|dialer|call|contacts/i.test((a.label || '') + ' ' + (a.packageName || '')));
+    if (p) launchApp(p.packageName); else showToast('Opening phone dialer');
+  });
+
+  document.getElementById('sbBikeModeBtn')?.addEventListener('click', () => openDriveHud('bike'));
+  document.getElementById('sbCarModeBtn')?.addEventListener('click', () => openDriveHud('car'));
+  document.getElementById('diBikeBtn')?.addEventListener('click', () => { dyn?.classList.remove('expanded'); openDriveHud('bike'); });
+  document.getElementById('diCarBtn')?.addEventListener('click', () => { dyn?.classList.remove('expanded'); openDriveHud('car'); });
+  const toggleTiles = () => {
+    state.tileLayout = state.tileLayout === 'tiles' ? 'icons' : 'tiles';
+    save(); renderAll();
+    showToast(state.tileLayout === 'tiles' ? 'Screen Tiles layout ON' : 'Icon Grid layout ON');
+  };
+  document.getElementById('sbTilesModeBtn')?.addEventListener('click', () => { toggleTiles(); closeSidebar(); });
+  document.getElementById('diTilesBtn')?.addEventListener('click', () => { dyn?.classList.remove('expanded'); toggleTiles(); });
 
   loadInstalledApps();
   hydrateMediaFromDb();
