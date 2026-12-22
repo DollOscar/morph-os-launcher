@@ -1,48 +1,77 @@
 package com.morphos.launcher
 
 import android.annotation.SuppressLint
-import android.content.Intent
+import android.appwidget.AppWidgetHost
+import android.appwidget.AppWidgetHostView
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
+import android.content.Intent
 import android.content.IntentFilter
-import android.media.AudioManager
-import android.os.SystemClock
-import android.view.KeyEvent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.media.AudioManager
 import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import android.speech.tts.TextToSpeech
-import java.util.Locale
 import android.util.Base64
+import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
-import androidx.activity.result.contract.ActivityResultContracts
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var rootLayout: FrameLayout
     private lateinit var webView: WebView
+    private lateinit var widgetOverlay: LinearLayout
+    private lateinit var widgetListLayout: LinearLayout
+    private lateinit var widgetCountTitle: TextView
+
+    private lateinit var appWidgetManager: AppWidgetManager
+    private lateinit var appWidgetHost: AppWidgetHost
+    private val APPWIDGET_HOST_ID = 1024
+    private val PREFS_WIDGETS = "morphos_official_widgets"
+    private val KEY_WIDGET_IDS = "widget_ids_csv"
+    private val savedWidgetIds = mutableListOf<Int>()
+    private var pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     @Volatile private var nextFilePickerMode: String = ""
     private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
+
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -57,18 +86,72 @@ class MainActivity : AppCompatActivity() {
         fileUploadCallback = null
     }
 
+    private val widgetPickLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val id = result.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingWidgetId) ?: pendingWidgetId
+        if (result.resultCode == RESULT_OK && id != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            configureOrAddWidget(id)
+        } else if (id != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            appWidgetHost.deleteAppWidgetId(id)
+        }
+        pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    }
+
+    private val widgetBindLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val id = result.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingWidgetId) ?: pendingWidgetId
+        if (result.resultCode == RESULT_OK && id != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            configureOrAddWidget(id)
+        } else if (id != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            appWidgetHost.deleteAppWidgetId(id)
+        }
+        pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    }
+
+    private val widgetConfigureLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val id = result.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, pendingWidgetId) ?: pendingWidgetId
+        if (result.resultCode == RESULT_OK && id != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            persistAndRenderWidget(id)
+        } else if (id != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            appWidgetHost.deleteAppWidgetId(id)
+        }
+        pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = (
             View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                 or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
         )
 
+        appWidgetManager = AppWidgetManager.getInstance(this)
+        appWidgetHost = AppWidgetHost(this, APPWIDGET_HOST_ID)
+
+        rootLayout = FrameLayout(this)
         webView = WebView(this)
-        setContentView(webView)
+        rootLayout.addView(
+            webView,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+
+        buildOfficialWidgetOverlay()
+        rootLayout.addView(
+            widgetOverlay,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        setContentView(rootLayout)
+
+        loadSavedWidgets()
+
         tts = TextToSpeech(this) { status ->
             ttsReady = (status == TextToSpeech.SUCCESS)
         }
@@ -135,19 +218,296 @@ class MainActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                webView.evaluateJavascript("if(window.handleAndroidBack){window.handleAndroidBack();}", null)
+                if (widgetOverlay.visibility == View.VISIBLE) {
+                    widgetOverlay.visibility = View.GONE
+                } else {
+                    webView.evaluateJavascript("if(window.handleAndroidBack){window.handleAndroidBack();}", null)
+                }
             }
         })
+    }
+
+    override fun onStart() {
+        super.onStart()
+        try { appWidgetHost.startListening() } catch (_: Exception) {}
+    }
+
+    override fun onStop() {
+        try { appWidgetHost.stopListening() } catch (_: Exception) {}
+        super.onStop()
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun buildOfficialWidgetOverlay() {
+        widgetOverlay = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            setBackgroundColor(Color.parseColor("#E6060A14"))
+            setPadding(dp(14), dp(42), dp(14), dp(22))
+        }
+
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(4), dp(4), dp(12))
+        }
+
+        widgetCountTitle = TextView(this).apply {
+            text = "Official Widgets (0)"
+            setTextColor(Color.WHITE)
+            textSize = 17f
+            paint.isFakeBoldText = true
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+
+        val addBtn = Button(this).apply {
+            text = "+ Add Widget"
+            textSize = 12f
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#6366F1"))
+                cornerRadius = dp(20).toFloat()
+            }
+            setPadding(dp(14), dp(6), dp(14), dp(6))
+            setOnClickListener { launchOfficialWidgetPicker() }
+        }
+
+        val closeBtn = Button(this).apply {
+            text = "✕"
+            textSize = 14f
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#33FFFFFF"))
+                cornerRadius = dp(20).toFloat()
+            }
+            val lp = LinearLayout.LayoutParams(dp(38), dp(38)).apply { leftMargin = dp(8) }
+            layoutParams = lp
+            setOnClickListener { widgetOverlay.visibility = View.GONE }
+        }
+
+        header.addView(widgetCountTitle)
+        header.addView(addBtn)
+        header.addView(closeBtn)
+
+        val scroll = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+        }
+
+        widgetListLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        scroll.addView(widgetListLayout)
+
+        val hint = TextView(this).apply {
+            text = "Tip: Tap 'Remove' on any widget card to delete it."
+            setTextColor(Color.parseColor("#94A3B8"))
+            textSize = 11.5f
+            gravity = Gravity.CENTER
+            setPadding(0, dp(8), 0, 0)
+        }
+
+        widgetOverlay.addView(header)
+        widgetOverlay.addView(scroll)
+        widgetOverlay.addView(hint)
+    }
+
+    private fun launchOfficialWidgetPicker() {
+        try {
+            val id = appWidgetHost.allocateAppWidgetId()
+            pendingWidgetId = id
+            val pickIntent = Intent(AppWidgetManager.ACTION_APPWIDGET_PICK).apply {
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+            }
+            widgetPickLauncher.launch(pickIntent)
+        } catch (e: Exception) {
+            Toast.makeText(this, "Could not open widget picker: ${e.message}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun configureOrAddWidget(appWidgetId: Int) {
+        val info: AppWidgetProviderInfo? = appWidgetManager.getAppWidgetInfo(appWidgetId)
+        if (info == null) {
+            appWidgetHost.deleteAppWidgetId(appWidgetId)
+            Toast.makeText(this, "Widget info unavailable", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (info.configure != null) {
+            pendingWidgetId = appWidgetId
+            try {
+                val cfgIntent = Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE).apply {
+                    component = info.configure
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                }
+                widgetConfigureLauncher.launch(cfgIntent)
+            } catch (_: Exception) {
+                persistAndRenderWidget(appWidgetId)
+            }
+        } else {
+            persistAndRenderWidget(appWidgetId)
+        }
+    }
+
+    private fun persistAndRenderWidget(appWidgetId: Int) {
+        if (!savedWidgetIds.contains(appWidgetId)) {
+            savedWidgetIds.add(appWidgetId)
+            saveWidgetIds()
+        }
+        renderWidgetViews()
+        widgetOverlay.visibility = View.VISIBLE
+        notifyWebWidgetCount()
+    }
+
+    private fun removeOfficialWidget(appWidgetId: Int) {
+        AlertDialog.Builder(this)
+            .setTitle("Remove Widget?")
+            .setMessage("Remove this official widget from your MORPH OS home screen?")
+            .setPositiveButton("Remove") { _, _ ->
+                savedWidgetIds.remove(appWidgetId)
+                try { appWidgetHost.deleteAppWidgetId(appWidgetId) } catch (_: Exception) {}
+                saveWidgetIds()
+                renderWidgetViews()
+                notifyWebWidgetCount()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun saveWidgetIds() {
+        val prefs = getSharedPreferences(PREFS_WIDGETS, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_WIDGET_IDS, savedWidgetIds.joinToString(",")).apply()
+    }
+
+    private fun loadSavedWidgets() {
+        val prefs = getSharedPreferences(PREFS_WIDGETS, Context.MODE_PRIVATE)
+        val csv = prefs.getString(KEY_WIDGET_IDS, "") ?: ""
+        savedWidgetIds.clear()
+        if (csv.isNotBlank()) {
+            csv.split(",").mapNotNull { it.toIntOrNull() }.forEach { id ->
+                if (appWidgetManager.getAppWidgetInfo(id) != null) {
+                    savedWidgetIds.add(id)
+                }
+            }
+        }
+        renderWidgetViews()
+    }
+
+    private fun renderWidgetViews() {
+        widgetListLayout.removeAllViews()
+        widgetCountTitle.text = "Official Widgets (${savedWidgetIds.size})"
+        if (savedWidgetIds.isEmpty()) {
+            val empty = TextView(this).apply {
+                text = "No official widgets added yet.\n\nTap '+ Add Widget' above to pin real widgets from Google, WhatsApp, Spotify, Clock, Calendar, and any installed app."
+                setTextColor(Color.parseColor("#CBD5E1"))
+                textSize = 13.5f
+                gravity = Gravity.CENTER
+                setPadding(dp(18), dp(42), dp(18), dp(42))
+            }
+            widgetListLayout.addView(empty)
+            return
+        }
+
+        for (widgetId in savedWidgetIds) {
+            val info = appWidgetManager.getAppWidgetInfo(widgetId) ?: continue
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = GradientDrawable().apply {
+                    setColor(Color.parseColor("#24FFFFFF"))
+                    setStroke(dp(1), Color.parseColor("#30FFFFFF"))
+                    cornerRadius = dp(18).toFloat()
+                }
+                setPadding(dp(10), dp(8), dp(10), dp(10))
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(12) }
+            }
+
+            val topRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(4), 0, dp(4), dp(6))
+            }
+
+            val label = TextView(this).apply {
+                text = info.loadLabel(packageManager) ?: "Widget"
+                setTextColor(Color.parseColor("#E2E8F0"))
+                textSize = 12f
+                paint.isFakeBoldText = true
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            }
+
+            val remBtn = TextView(this).apply {
+                text = "Remove"
+                setTextColor(Color.parseColor("#FCA5A5"))
+                textSize = 11.5f
+                setPadding(dp(8), dp(2), dp(8), dp(2))
+                setOnClickListener { removeOfficialWidget(widgetId) }
+            }
+            topRow.addView(label)
+            topRow.addView(remBtn)
+            card.addView(topRow)
+
+            try {
+                val hostView: AppWidgetHostView = appWidgetHost.createView(this, widgetId, info)
+                hostView.setAppWidget(widgetId, info)
+                val minH = maxOf(dp(110), info.minHeight.coerceAtMost(dp(340)))
+                val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, minH)
+                card.addView(hostView, lp)
+            } catch (_: Exception) {
+                val err = TextView(this).apply {
+                    text = "Unable to render this widget."
+                    setTextColor(Color.parseColor("#94A3B8"))
+                    setPadding(dp(8), dp(12), dp(8), dp(12))
+                }
+                card.addView(err)
+            }
+
+            widgetListLayout.addView(card)
+        }
+    }
+
+    private fun notifyWebWidgetCount() {
+        val count = savedWidgetIds.size
+        webView.post {
+            webView.evaluateJavascript("if(window.onOfficialWidgetCount){window.onOfficialWidgetCount($count);}", null)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)) {
+            widgetOverlay.visibility = View.GONE
             webView.evaluateJavascript("if(window.handleAndroidHome){window.handleAndroidHome();}", null)
         }
     }
 
     inner class LauncherBridge {
+
+        @JavascriptInterface
+        fun openOfficialWidgetPicker() {
+            runOnUiThread {
+                widgetOverlay.visibility = View.VISIBLE
+                launchOfficialWidgetPicker()
+            }
+        }
+
+        @JavascriptInterface
+        fun showOfficialWidgetsPanel() {
+            runOnUiThread {
+                renderWidgetViews()
+                widgetOverlay.visibility = View.VISIBLE
+            }
+        }
+
+        @JavascriptInterface
+        fun hideOfficialWidgetsPanel() {
+            runOnUiThread { widgetOverlay.visibility = View.GONE }
+        }
+
+        @JavascriptInterface
+        fun getOfficialWidgetCount(): Int = savedWidgetIds.size
 
         @JavascriptInterface
         fun getInstalledAppsJson(): String {
