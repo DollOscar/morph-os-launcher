@@ -1951,6 +1951,161 @@
       cursor: pointer;
     }
     .nia-mini-btn:active { transform: scale(0.94); background: var(--accent, #6366f1); }
+    .nia-pro-media {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.16);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 8px 22px rgba(0,0,0,0.28);
+    }
+    .nia-media-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding-left: 2px;
+      cursor: pointer;
+    }
+    .nia-media-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.11);
+      color: #fff;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .nia-media-btn:active { transform: scale(0.88); background: var(--accent, #6366f1); }
+    .nia-note-strip {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 11.5px;
+      color: rgba(226,232,240,0.92);
+    }
+    .nia-note-text {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .nia-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px 0 8px;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .nia-chips::-webkit-scrollbar { display: none; }
+    .nia-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.08);
+      color: rgba(241,245,249,0.88);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .nia-chip.active {
+      background: var(--accent, #6366f1);
+      border-color: rgba(255,255,255,0.42);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(99,102,241,0.42);
+    }
+    .nia-chip:active { transform: scale(0.93); }
+    .nia-search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border-radius: 14px;
+      background: rgba(15,23,42,0.58);
+      border: 1px solid rgba(255,255,255,0.16);
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+    .nia-search-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .nia-search-input::placeholder { color: rgba(203,213,225,0.62); }
+    .nia-calc-card {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(99,102,241,0.28), rgba(6,182,212,0.22));
+      border: 1px solid rgba(255,255,255,0.24);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .nia-row-badge {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.10);
+      color: rgba(226,232,240,0.85);
+    }
+    #niaZoomBubble {
+      position: fixed;
+      right: 54px;
+      top: 50%;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent, #6366f1), rgba(15,23,42,0.92));
+      border: 1px solid rgba(255,255,255,0.35);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transform: translateY(-50%);
+      pointer-events: none;
+      z-index: 56;
+    }
+    #niaZoomBubble.show { display: flex; }
     #niagaraOverlay.open ~ #dockBar,
     body.niagara-active #dockBar,
     body.niagara-active #pageDots,
@@ -2324,23 +2479,51 @@
     <div class="overlay-scroll"><div id="musicAppsGrid" class="app-grid drawer-4col"></div></div>
   </div>
 
-    <!-- True Niagara Launcher Mode -->
+    <!-- Niagara Pro+ Launcher Mode (Beyond Niagara) -->
   <div id="niagaraOverlay">
     <div class="nia-header">
-      <div class="nia-clock" id="niaClock">--:--</div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px;">
+        <div class="nia-clock" id="niaClock" title="Tap for spoken briefing">--:--</div>
+        <button type="button" class="nia-mini-btn" id="niaBriefBtn" style="padding:5px 10px;font-size:10.5px;">🔊 Brief</button>
+      </div>
       <div class="nia-meta">
         <span id="niaDate">---</span>
-        <span class="nia-weather-pill" id="niaWeatherPill">⛅ 29°C</span>
+        <span class="nia-weather-pill" id="niaWeatherPill" style="cursor:pointer;">⛅ 29°C</span>
       </div>
       <div class="nia-quote" id="niaQuote">Tap to listen to today's inspiration</div>
+      <div class="nia-pro-media">
+        <span class="nia-media-title" id="niaMediaTitle">🎵 Tap for Music Apps</span>
+        <button type="button" class="nia-media-btn" id="niaPrevBtn" aria-label="Previous">⏮</button>
+        <button type="button" class="nia-media-btn" id="niaPlayBtn" aria-label="Play or Pause">⏯</button>
+        <button type="button" class="nia-media-btn" id="niaNextBtn" aria-label="Next">⏭</button>
+      </div>
+      <div class="nia-note-strip">
+        <span class="nia-note-text" id="niaNoteText">📝 Tap to add a quick note...</span>
+        <button type="button" class="nia-media-btn" id="niaNoteSpeakBtn" aria-label="Read note" style="width:24px;height:24px;font-size:10px;">🔊</button>
+      </div>
+    </div>
+    <div class="nia-search-wrap">
+      <span style="font-size:12px;opacity:0.78;">🔍</span>
+      <input id="niaSearchInput" class="nia-search-input" type="text" placeholder="Instant search or calc (e.g. 250*18)..." autocomplete="off" />
+      <button type="button" id="niaSearchClear" style="display:none;background:none;border:none;color:#cbd5e1;font-size:12px;cursor:pointer;">✕</button>
+    </div>
+    <div class="nia-chips" id="niaChips">
+      <button type="button" class="nia-chip active" data-ncat="fav">★ Favs</button>
+      <button type="button" class="nia-chip" data-ncat="top">🔥 Top</button>
+      <button type="button" class="nia-chip" data-ncat="social">💬 Social</button>
+      <button type="button" class="nia-chip" data-ncat="media">🎬 Media</button>
+      <button type="button" class="nia-chip" data-ncat="work">💼 Work</button>
+      <button type="button" class="nia-chip" data-ncat="tools">🛠 Tools</button>
     </div>
     <div class="nia-list" id="niaList"></div>
     <div class="nia-fab-row">
-      <button type="button" class="nia-mini-btn" id="niaSearchBtn">🔍 Search</button>
+      <button type="button" class="nia-mini-btn" id="niaBikeBtn">🏍 Bike</button>
+      <button type="button" class="nia-mini-btn" id="niaCarBtn">🚗 Car</button>
       <button type="button" class="nia-mini-btn" id="niaMusicBtn">🎵 Music</button>
-      <button type="button" class="nia-mini-btn" id="niaSettingsBtn">⚙ Customize</button>
+      <button type="button" class="nia-mini-btn" id="niaSettingsBtn">⚙ Studio</button>
     </div>
   </div>
+  <div id="niaZoomBubble">★</div>
   <div id="niaWaveBar"></div>
 
   <div id="toast"></div>
@@ -5278,7 +5461,27 @@
      NIAGARA LAUNCHER MODE ENGINE (Wave A-Z + Clean Favorites)
      ========================================================= */
   let niaActiveLetter = '★';
+  let niaCategory = 'fav';
+  let niaSearchQuery = '';
   const NIA_ALPHA = ['★', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), '#'];
+
+  function niaGuessCategory(app) {
+    const s = ((app.label || '') + ' ' + (app.packageName || '')).toLowerCase();
+    if (/whatsapp|telegram|instagram|facebook|messenger|snap|signal|twitter|x\.com|discord|reddit|phone|dialer|call|contact|message|sms/.test(s)) return 'social';
+    if (/youtube|spotify|netflix|prime|hotstar|jio|saavn|wynk|music|vlc|mx|gallery|photo|camera|video|radio|podcast/.test(s)) return 'media';
+    if (/gmail|mail|docs|sheets|drive|pdf|office|word|excel|zoom|meet|teams|slack|notion|keep|note|calendar|bank|pay|gpay|phonepe|paytm/.test(s)) return 'work';
+    return 'tools';
+  }
+
+  function niaSafeCalc(expr) {
+    const clean = expr.replace(/\s+/g, '').replace(/×/g, '*').replace(/÷/g, '/');
+    if (!/^[0-9+\-*/().%]{2,}$/.test(clean) || !/[+\-*/%]/.test(clean)) return null;
+    try {
+      const val = Function('"use strict";return (' + clean + ')')();
+      if (typeof val === 'number' && Number.isFinite(val)) return Number.isInteger(val) ? String(val) : String(Number(val.toFixed(4)));
+    } catch (_) {}
+    return null;
+  }
 
   function renderNiagaraMode() {
     const isNia = state.mode === 'niagara';
@@ -5294,40 +5497,74 @@
     const dEl = document.getElementById('niaDate');
     const wEl = document.getElementById('niaWeatherPill');
     const qEl = document.getElementById('niaQuote');
+    const nEl = document.getElementById('niaNoteText');
     if (cEl) cEl.textContent = t;
     if (dEl) dEl.textContent = d;
     if (wEl) wEl.textContent = `${w.isDay ? '⛅' : '🌙'} ${Math.round(w.temp)}°C • ${w.city}`;
     if (qEl) qEl.textContent = getCurrentQuote();
+    if (nEl) {
+      const rawNote = (state.note || '').trim();
+      nEl.textContent = rawNote ? `📝 ${rawNote}` : '📝 Tap to add a quick note...';
+    }
+
+    document.querySelectorAll('#niaChips .nia-chip').forEach(ch => {
+      ch.classList.toggle('active', !niaSearchQuery && niaActiveLetter === '★' && ch.dataset.ncat === niaCategory);
+    });
+
+    const clrBtn = document.getElementById('niaSearchClear');
+    if (clrBtn) clrBtn.style.display = niaSearchQuery ? 'inline-block' : 'none';
 
     const listEl = document.getElementById('niaList');
     if (!listEl) return;
 
     const visibleAll = state.apps.filter(a => !state.hiddenApps.includes(a.packageName));
+    const counts = state.launchCounts || {};
     let items = [];
     let hdr = '';
-    if (niaActiveLetter === '★') {
-      hdr = 'Favorites';
-      const byPkg = Object.fromEntries(visibleAll.map(a => [a.packageName, a]));
-      items = (state.screen1 || []).map(p => byPkg[p]).filter(Boolean);
-      if (!items.length) items = visibleAll.slice(0, 8);
-    } else {
+    let calcHtml = '';
+
+    if (niaSearchQuery) {
+      const ans = niaSafeCalc(niaSearchQuery);
+      if (ans !== null) {
+        calcHtml = `<div class="nia-calc-card"><span>= ${escapeHtml(ans)}</span><span style="font-size:11px;opacity:0.85;">Instant Calc</span></div>`;
+      }
+      const q = niaSearchQuery.toLowerCase();
+      hdr = `Search • "${escapeHtml(niaSearchQuery)}"`;
+      items = visibleAll.filter(a => (a.label || '').toLowerCase().includes(q) || (a.packageName || '').toLowerCase().includes(q))
+        .sort((a, b) => (counts[b.packageName] || 0) - (counts[a.packageName] || 0) || a.label.localeCompare(b.label));
+    } else if (niaActiveLetter !== '★') {
       hdr = niaActiveLetter;
       items = visibleAll.filter(a => {
         const ch = (a.label || '#').trim().charAt(0).toUpperCase();
         return niaActiveLetter === '#' ? !/[A-Z]/.test(ch) : ch === niaActiveLetter;
       }).sort((a, b) => a.label.localeCompare(b.label));
+    } else if (niaCategory === 'top') {
+      hdr = 'Most Used';
+      items = [...visibleAll].sort((a, b) => (counts[b.packageName] || 0) - (counts[a.packageName] || 0) || a.label.localeCompare(b.label)).slice(0, 12);
+    } else if (niaCategory === 'fav') {
+      hdr = 'Favorites';
+      const byPkg = Object.fromEntries(visibleAll.map(a => [a.packageName, a]));
+      items = (state.screen1 || []).map(p => byPkg[p]).filter(Boolean);
+      if (!items.length) items = visibleAll.slice(0, 8);
+    } else {
+      const catNames = { social: 'Social & Calls', media: 'Media & Music', work: 'Work & Pay', tools: 'Tools & System' };
+      hdr = catNames[niaCategory] || 'Apps';
+      items = visibleAll.filter(a => niaGuessCategory(a) === niaCategory)
+        .sort((a, b) => (counts[b.packageName] || 0) - (counts[a.packageName] || 0) || a.label.localeCompare(b.label));
     }
 
-    listEl.innerHTML = `<div class="nia-section-lbl">${hdr}</div>` +
+    listEl.innerHTML = calcHtml + `<div class="nia-section-lbl">${hdr}</div>` +
       (items.length
         ? items.map(a => {
             const letter = escapeHtml((a.label || 'A').trim().charAt(0).toUpperCase());
             const iconHtml = (state.iconPack === 'letters' || state.iconPack === 'outline' || !a.icon)
               ? `<div class="nia-row-icon">${letter}</div>`
               : `<img class="nia-row-icon" src="${a.icon}" alt="" />`;
-            return `<button type="button" class="nia-row" data-nia-pkg="${escapeHtml(a.packageName)}">${iconHtml}<span class="nia-row-name">${escapeHtml(a.label)}</span></button>`;
+            const useCnt = counts[a.packageName] || 0;
+            const badge = (niaCategory === 'top' && useCnt > 0) ? `<span class="nia-row-badge">${useCnt}×</span>` : '';
+            return `<button type="button" class="nia-row" data-nia-pkg="${escapeHtml(a.packageName)}">${iconHtml}<span class="nia-row-name">${escapeHtml(a.label)}</span>${badge}</button>`;
           }).join('')
-        : `<div style="padding:18px 10px;color:rgba(226,232,240,0.65);font-size:13px;">No apps under "${hdr}"</div>`);
+        : `<div style="padding:18px 10px;color:rgba(226,232,240,0.65);font-size:13px;">No matching apps</div>`);
 
     listEl.querySelectorAll('[data-nia-pkg]').forEach(row => {
       let lp = null;
@@ -5338,8 +5575,9 @@
       row.addEventListener('pointercancel', () => { if (lp) { clearTimeout(lp); lp = null; } });
     });
 
-    // Build signature right-edge wave A-Z bar
+    // Build signature right-edge wave A-Z bar + floating magnification bubble
     const bar = document.getElementById('niaWaveBar');
+    const bubble = document.getElementById('niaZoomBubble');
     if (bar && !bar.dataset.ready) {
       bar.dataset.ready = '1';
       bar.innerHTML = NIA_ALPHA.map(l => `<span data-nl="${l}">${l}</span>`).join('');
@@ -5351,17 +5589,27 @@
         spans.forEach((sp, i) => {
           const dist = Math.abs(i - idx);
           const pull = dist < 4 ? Math.cos((dist / 4) * (Math.PI / 2)) * 28 : 0;
-          sp.style.transform = `translateX(${-pull.toFixed(1)}px) scale(${dist === 0 ? 1.38 : 1 + pull / 110})`;
+          sp.style.transform = `translateX(${-pull.toFixed(1)}px) scale(${dist === 0 ? 1.42 : 1 + pull / 108})`;
           sp.classList.toggle('active', i === idx);
         });
         const nextL = NIA_ALPHA[idx];
+        if (bubble) {
+          bubble.textContent = nextL;
+          bubble.style.top = `${Math.max(82, Math.min(window.innerHeight - 90, clientY))}px`;
+          bubble.classList.add('show');
+        }
         if (nextL !== niaActiveLetter) {
           niaActiveLetter = nextL;
+          niaSearchQuery = '';
+          const si = document.getElementById('niaSearchInput');
+          if (si) si.value = '';
+          try { if (navigator.vibrate) navigator.vibrate(8); } catch (_) {}
           renderNiagaraMode();
         }
       };
       const resetWave = () => {
         bar.querySelectorAll('span').forEach(sp => { sp.style.transform = ''; sp.classList.remove('active'); });
+        if (bubble) bubble.classList.remove('show');
       };
       bar.addEventListener('pointerdown', e => { try { bar.setPointerCapture(e.pointerId); } catch (_) {} applyWave(e.clientY); });
       bar.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') applyWave(e.clientY); });
@@ -5370,15 +5618,81 @@
     }
   }
 
-  document.getElementById('niaSearchBtn')?.addEventListener('click', () => { openDrawer(); setTimeout(() => document.getElementById('drawerSearch')?.focus(), 100); });
+  // Niagara Pro+ event wiring
+  const niaSendMedia = action => {
+    if (window.AndroidLauncher && typeof window.AndroidLauncher.sendMediaKey === 'function') {
+      window.AndroidLauncher.sendMediaKey(action);
+      showToast(action === 'next' ? 'Next track ⏭' : action === 'prev' ? 'Previous track ⏮' : 'Play / Pause ⏯');
+    } else {
+      showToast('Connects to Spotify / YT Music on phone');
+    }
+  };
+  document.getElementById('niaPrevBtn')?.addEventListener('click', () => niaSendMedia('prev'));
+  document.getElementById('niaPlayBtn')?.addEventListener('click', () => niaSendMedia('toggle'));
+  document.getElementById('niaNextBtn')?.addEventListener('click', () => niaSendMedia('next'));
+  document.getElementById('niaMediaTitle')?.addEventListener('click', openMusicAppsSheet);
   document.getElementById('niaMusicBtn')?.addEventListener('click', openMusicAppsSheet);
+  document.getElementById('niaBikeBtn')?.addEventListener('click', () => openDriveHud('bike'));
+  document.getElementById('niaCarBtn')?.addEventListener('click', () => openDriveHud('car'));
   document.getElementById('niaSettingsBtn')?.addEventListener('click', openSidebar);
+
+  const speakDailyBrief = () => {
+    const { t } = formatClock();
+    const w = getWeatherData();
+    speakAvatar(`${getSlangGreeting()} It is ${t}. ${w.city} is ${Math.round(w.temp)} degrees. ${getCurrentQuote()}`);
+  };
+  document.getElementById('niaBriefBtn')?.addEventListener('click', speakDailyBrief);
+  document.getElementById('niaClock')?.addEventListener('click', speakDailyBrief);
+  document.getElementById('niaWeatherPill')?.addEventListener('click', () => {
+    const w = getWeatherData();
+    speakAvatar(`${w.city} weather is ${Math.round(w.temp)} degrees celsius.`);
+  });
   document.getElementById('niaQuote')?.addEventListener('click', () => speakAvatar(`${getSlangGreeting()} ${getCurrentQuote()}`));
+
+  document.getElementById('niaNoteSpeakBtn')?.addEventListener('click', () => {
+    const raw = (state.note || '').trim();
+    speakAvatar(raw || 'No quick note saved yet.');
+  });
+  document.getElementById('niaNoteText')?.addEventListener('click', () => {
+    const next = prompt('Quick Note:', state.note || '');
+    if (next !== null) {
+      state.note = next.trim();
+      save();
+      renderNiagaraMode();
+      showToast('Note saved');
+    }
+  });
+
+  document.querySelectorAll('#niaChips .nia-chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      niaCategory = ch.dataset.ncat || 'fav';
+      niaActiveLetter = '★';
+      niaSearchQuery = '';
+      const si = document.getElementById('niaSearchInput');
+      if (si) si.value = '';
+      renderNiagaraMode();
+    });
+  });
+
+  const niaInput = document.getElementById('niaSearchInput');
+  niaInput?.addEventListener('input', e => {
+    niaSearchQuery = (e.target.value || '').trim();
+    if (niaSearchQuery) niaActiveLetter = '★';
+    renderNiagaraMode();
+  });
+  document.getElementById('niaSearchClear')?.addEventListener('click', () => {
+    niaSearchQuery = '';
+    if (niaInput) niaInput.value = '';
+    renderNiagaraMode();
+  });
+
   document.getElementById('sbNiagaraBtn')?.addEventListener('click', () => {
     state.mode = state.mode === 'niagara' ? 'ios' : 'niagara';
     niaActiveLetter = '★';
+    niaCategory = 'fav';
+    niaSearchQuery = '';
     save(); renderAll(); closeSidebar();
-    showToast(state.mode === 'niagara' ? 'Niagara Mode ON 〰' : 'Switched to Grid Mode');
+    showToast(state.mode === 'niagara' ? 'Niagara Pro+ ON 〰' : 'Switched to Grid Mode');
   });
 
   loadInstalledApps();
