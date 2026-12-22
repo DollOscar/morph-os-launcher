@@ -1592,6 +1592,373 @@
     }
     .hud-media-row button:active { transform: scale(0.92); background: var(--accent, #6366f1); }
 
+  
+    /* =========================================================
+       FLAGSHIP REAL-OS INTERFACE OVERHAUL (iOS / One UI / Pixel)
+       ========================================================= */
+    :root {
+      --os-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --os-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+      --os-glass: rgba(14, 18, 30, 0.56);
+      --os-glass-strong: rgba(10, 14, 24, 0.78);
+      --os-rim: rgba(255, 255, 255, 0.22);
+      --os-highlight: rgba(255, 255, 255, 0.32);
+    }
+
+    body, #stage {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Roboto', 'Segoe UI', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      letter-spacing: -0.008em;
+    }
+
+    /* Smooth Native Momentum Paging & Hidden Scrollbars */
+    #pager {
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+    #pager::-webkit-scrollbar,
+    .overlay-scroll::-webkit-scrollbar,
+    #sidebar::-webkit-scrollbar { display: none; }
+
+    .home-page {
+      scroll-snap-align: start;
+      gap: 11px !important;
+      padding: 52px 14px 104px !important;
+    }
+
+    /* True Optical Frosted Glass Cards with Top Specular Hairline */
+    .card-8d {
+      border-radius: 26px !important;
+      background: linear-gradient(165deg, rgba(22, 28, 46, 0.62) 0%, rgba(10, 14, 24, 0.72) 100%) !important;
+      backdrop-filter: blur(26px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.20) !important;
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.24) !important;
+      transition: transform 0.22s var(--os-ease), box-shadow 0.28s var(--os-ease), border-color 0.28s ease !important;
+    }
+    .card-8d:active {
+      transform: scale(0.985);
+    }
+
+    /* Flagship Clock & Weather Split Hero */
+    .cw-split-card {
+      border-radius: 28px !important;
+      padding: 11px !important;
+      backdrop-filter: blur(28px) saturate(190%) !important;
+      -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+    }
+    .cw-clock-half, .cw-weather-half {
+      border-radius: 20px !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px rgba(0,0,0,0.22) !important;
+    }
+    #heroClock, .hero-clock {
+      letter-spacing: -0.035em !important;
+      font-variant-numeric: tabular-nums;
+      line-height: 0.96 !important;
+    }
+
+    /* Floating Native Pill Dock */
+    #dockBar, .dock-bar {
+      border-radius: 30px !important;
+      background: linear-gradient(180deg, rgba(28, 34, 52, 0.62) 0%, rgba(12, 16, 26, 0.78) 100%) !important;
+      backdrop-filter: blur(30px) saturate(190%) !important;
+      -webkit-backdrop-filter: blur(30px) saturate(190%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.24) !important;
+      box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.50),
+        inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
+      padding: 9px 12px !important;
+      bottom: 12px !important;
+    }
+    .dock-drawer-btn {
+      border-radius: 18px !important;
+      background: rgba(255, 255, 255, 0.14) !important;
+      border: 1px solid rgba(255, 255, 255, 0.26) !important;
+      transition: transform 0.16s var(--os-spring), background 0.18s ease !important;
+    }
+    .dock-drawer-btn:active { transform: scale(0.88) !important; background: var(--accent, #6366f1) !important; }
+
+    /* Native App Icons: Optical Elevation, Inner Gloss & Spring Press */
+    .app-tile {
+      transition: transform 0.18s var(--os-spring) !important;
+    }
+    .app-icon-wrap {
+      box-shadow:
+        0 10px 22px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+      transition: transform 0.2s var(--os-spring), box-shadow 0.2s var(--os-ease) !important;
+    }
+    .app-tile:active .app-icon-wrap {
+      transform: scale(0.89);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.42) !important;
+    }
+    .app-name {
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      letter-spacing: -0.005em;
+      margin-top: 5px !important;
+    }
+
+    /* Expanding Pill Page Dots (iOS / One UI style) */
+    #pageDots {
+      gap: 6px !important;
+    }
+    .page-dot {
+      width: 6px !important;
+      height: 6px !important;
+      border-radius: 999px !important;
+      background: rgba(255, 255, 255, 0.42) !important;
+      transition: width 0.28s var(--os-ease), background 0.25s ease !important;
+    }
+    .page-dot.active {
+      width: 20px !important;
+      background: #ffffff !important;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.65) !important;
+    }
+
+    /* Flagship Dynamic Island Capsule */
+    #dynIsland {
+      background: rgba(8, 10, 16, 0.92) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    }
+
+    /* Sleek iOS-style Sidebar & Frosted Overlays */
+    #sidebar {
+      background: linear-gradient(180deg, rgba(15, 20, 34, 0.94) 0%, rgba(8, 11, 20, 0.97) 100%) !important;
+      backdrop-filter: blur(32px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(32px) saturate(180%) !important;
+      border-left: 1px solid rgba(255, 255, 255, 0.16) !important;
+      box-shadow: -16px 0 48px rgba(0, 0, 0, 0.58) !important;
+    }
+    .sb-section {
+      border-radius: 20px !important;
+      background: rgba(255, 255, 255, 0.05) !important;
+      border: 1px solid rgba(255, 255, 255, 0.10) !important;
+      padding: 12px !important;
+      margin-bottom: 10px !important;
+    }
+    .sb-btn {
+      border-radius: 13px !important;
+      font-weight: 700 !important;
+      letter-spacing: -0.005em;
+      transition: transform 0.12s var(--os-spring), background 0.18s ease, border-color 0.18s ease !important;
+    }
+    .sb-btn.active {
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.36), inset 0 1px 0 rgba(255,255,255,0.28) !important;
+    }
+    .overlay {
+      background: rgba(6, 9, 18, 0.84) !important;
+      backdrop-filter: blur(28px) saturate(180%) !important;
+      -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+    }
+    .search-field {
+      border-radius: 18px !important;
+      background: rgba(255, 255, 255, 0.10) !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    }
+
+    /* Keep Classic / Nokia Mode sharp and retro-crisp */
+    .mode-nokia .card-8d,
+    .mode-nokia .cw-split-card,
+    .mode-nokia .dock-bar {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border-radius: 14px !important;
+      box-shadow: none !important;
+    }
+
+  
+    /* =========================================================
+       NIAGARA LAUNCHER MODE (One-Handed Minimal + Wave A-Z)
+       ========================================================= */
+    #niagaraOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 48;
+      display: none;
+      flex-direction: column;
+      padding: 58px 46px 26px 22px;
+      background: radial-gradient(circle at 18% 12%, rgba(99,102,241,0.22), transparent 46%),
+                  linear-gradient(170deg, rgba(8,12,22,0.58) 0%, rgba(4,7,14,0.78) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #f8fafc;
+      overflow: hidden;
+    }
+    #niagaraOverlay.open { display: flex; }
+    .nia-header {
+      margin-bottom: 18px;
+      padding-left: 4px;
+    }
+    .nia-clock {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 0.96;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      text-shadow: 0 2px 14px rgba(0,0,0,0.45);
+    }
+    .nia-meta {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(241,245,249,0.92);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nia-weather-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .nia-quote {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(226,232,240,0.82);
+      line-height: 1.35;
+      max-width: 290px;
+      cursor: pointer;
+    }
+    .nia-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-bottom: 40px;
+      scrollbar-width: none;
+    }
+    .nia-list::-webkit-scrollbar { display: none; }
+    .nia-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 9px 10px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.34,1.45,0.64,1), background 0.16s ease;
+      background: transparent;
+      border: none;
+      color: #f8fafc;
+      text-align: left;
+      width: 100%;
+    }
+    .nia-row:active {
+      transform: scale(0.96) translateX(4px);
+      background: rgba(255,255,255,0.11);
+    }
+    .nia-row-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      object-fit: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent, #6366f1), rgba(255,255,255,0.18));
+      box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+    }
+    .nia-row-name {
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.55);
+    }
+    .nia-section-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent, #a5b4fc);
+      margin: 6px 10px 2px;
+    }
+    /* Signature Niagara Right-Edge Wave Alphabet Bar */
+    #niaWaveBar {
+      position: fixed;
+      right: 6px;
+      top: 96px;
+      bottom: 36px;
+      width: 34px;
+      z-index: 55;
+      display: none;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      padding: 4px 2px;
+    }
+    #niagaraOverlay.open ~ #niaWaveBar { display: flex; }
+    #niaWaveBar span {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: rgba(255,255,255,0.78);
+      line-height: 1;
+      padding: 1px 5px;
+      transition: transform 0.10s ease, color 0.10s ease;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+      pointer-events: none;
+    }
+    #niaWaveBar span.active {
+      color: #fde047;
+      font-size: 14px;
+    }
+    .nia-fab-row {
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+    }
+    .nia-mini-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.20);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nia-mini-btn:active { transform: scale(0.94); background: var(--accent, #6366f1); }
+    #niagaraOverlay.open ~ #dockBar,
+    body.niagara-active #dockBar,
+    body.niagara-active #pageDots,
+    body.niagara-active #floatDrawerFab {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
   </style>
 </head>
 <body>
@@ -1683,6 +2050,7 @@
       <div class="sb-title">Phone Interface</div>
       <div class="sb-grid-3" id="sbModes"></div>
       <div class="sb-grid-3" style="margin-top:6px;">
+        <button class="sb-btn active" id="sbNiagaraBtn" type="button">〰 Niagara Mode</button>
         <button class="sb-btn" id="sbBikeModeBtn" type="button">🏍 Bike Mode</button>
         <button class="sb-btn" id="sbCarModeBtn" type="button">🚗 Car Mode</button>
         <button class="sb-btn" id="sbTilesModeBtn" type="button">⊞ Screen Tiles</button>
@@ -1956,6 +2324,25 @@
     <div class="overlay-scroll"><div id="musicAppsGrid" class="app-grid drawer-4col"></div></div>
   </div>
 
+    <!-- True Niagara Launcher Mode -->
+  <div id="niagaraOverlay">
+    <div class="nia-header">
+      <div class="nia-clock" id="niaClock">--:--</div>
+      <div class="nia-meta">
+        <span id="niaDate">---</span>
+        <span class="nia-weather-pill" id="niaWeatherPill">⛅ 29°C</span>
+      </div>
+      <div class="nia-quote" id="niaQuote">Tap to listen to today's inspiration</div>
+    </div>
+    <div class="nia-list" id="niaList"></div>
+    <div class="nia-fab-row">
+      <button type="button" class="nia-mini-btn" id="niaSearchBtn">🔍 Search</button>
+      <button type="button" class="nia-mini-btn" id="niaMusicBtn">🎵 Music</button>
+      <button type="button" class="nia-mini-btn" id="niaSettingsBtn">⚙ Customize</button>
+    </div>
+  </div>
+  <div id="niaWaveBar"></div>
+
   <div id="toast"></div>
 
 <script>
@@ -2021,7 +2408,7 @@
   ];
 
   let state = {
-    mode: 'ios',
+    mode: 'niagara',
     lang: 'en',
     wp: 0,
     accent: '#6366f1',
@@ -2277,6 +2664,8 @@
     if (ah) ah.setAttribute('transform', `rotate(${(n.getHours()%12)*30 + n.getMinutes()*0.5} 28 28)`);
     if (am) am.setAttribute('transform', `rotate(${n.getMinutes()*6 + n.getSeconds()*0.1} 28 28)`);
     if (as) as.setAttribute('transform', `rotate(${n.getSeconds()*6} 28 28)`);
+    const nc = document.getElementById('niaClock'); if (nc) nc.textContent = t;
+    const nd = document.getElementById('niaDate'); if (nd) nd.textContent = d;
     const todNow = getTimeOfDayGreeting();
     const mb = document.getElementById('morningBadge');
     const mq = document.getElementById('morningQuoteText');
@@ -2660,6 +3049,7 @@
       renderHomeScreens();
     });
     bindWidgetEditControls();
+    renderNiagaraMode();
     bindGalleryControls();
     bindHomeLongPress();
     document.getElementById('avatarLineInput')?.addEventListener('input', e => { state.avatarLine = e.target.value; save(); });
@@ -2789,6 +3179,7 @@
     document.getElementById('tglDense').classList.toggle('on', state.dense);
     document.getElementById('tglFx').classList.toggle('on', state.fxEnabled);
     document.getElementById('tglSkyFx')?.classList.toggle('on', state.skyFxEnabled !== false);
+    document.getElementById('sbNiagaraBtn')?.classList.toggle('active', state.mode === 'niagara');
     document.getElementById('tglSearchWidget')?.classList.toggle('on', state.showSearchWidget !== false);
     document.getElementById('tglMusicWidget')?.classList.toggle('on', state.showMusicWidget !== false);
     document.getElementById('tglShowTouches')?.classList.toggle('on', Boolean(state.showTouches));
@@ -4881,6 +5272,114 @@
   };
   document.getElementById('sbTilesModeBtn')?.addEventListener('click', () => { toggleTiles(); closeSidebar(); });
   document.getElementById('diTilesBtn')?.addEventListener('click', () => { dyn?.classList.remove('expanded'); toggleTiles(); });
+
+
+  /* =========================================================
+     NIAGARA LAUNCHER MODE ENGINE (Wave A-Z + Clean Favorites)
+     ========================================================= */
+  let niaActiveLetter = '★';
+  const NIA_ALPHA = ['★', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), '#'];
+
+  function renderNiagaraMode() {
+    const isNia = state.mode === 'niagara';
+    const ov = document.getElementById('niagaraOverlay');
+    document.body.classList.toggle('niagara-active', isNia);
+    if (!ov) return;
+    ov.classList.toggle('open', isNia);
+    if (!isNia) return;
+
+    const { t, d } = formatClock();
+    const w = getWeatherData();
+    const cEl = document.getElementById('niaClock');
+    const dEl = document.getElementById('niaDate');
+    const wEl = document.getElementById('niaWeatherPill');
+    const qEl = document.getElementById('niaQuote');
+    if (cEl) cEl.textContent = t;
+    if (dEl) dEl.textContent = d;
+    if (wEl) wEl.textContent = `${w.isDay ? '⛅' : '🌙'} ${Math.round(w.temp)}°C • ${w.city}`;
+    if (qEl) qEl.textContent = getCurrentQuote();
+
+    const listEl = document.getElementById('niaList');
+    if (!listEl) return;
+
+    const visibleAll = state.apps.filter(a => !state.hiddenApps.includes(a.packageName));
+    let items = [];
+    let hdr = '';
+    if (niaActiveLetter === '★') {
+      hdr = 'Favorites';
+      const byPkg = Object.fromEntries(visibleAll.map(a => [a.packageName, a]));
+      items = (state.screen1 || []).map(p => byPkg[p]).filter(Boolean);
+      if (!items.length) items = visibleAll.slice(0, 8);
+    } else {
+      hdr = niaActiveLetter;
+      items = visibleAll.filter(a => {
+        const ch = (a.label || '#').trim().charAt(0).toUpperCase();
+        return niaActiveLetter === '#' ? !/[A-Z]/.test(ch) : ch === niaActiveLetter;
+      }).sort((a, b) => a.label.localeCompare(b.label));
+    }
+
+    listEl.innerHTML = `<div class="nia-section-lbl">${hdr}</div>` +
+      (items.length
+        ? items.map(a => {
+            const letter = escapeHtml((a.label || 'A').trim().charAt(0).toUpperCase());
+            const iconHtml = (state.iconPack === 'letters' || state.iconPack === 'outline' || !a.icon)
+              ? `<div class="nia-row-icon">${letter}</div>`
+              : `<img class="nia-row-icon" src="${a.icon}" alt="" />`;
+            return `<button type="button" class="nia-row" data-nia-pkg="${escapeHtml(a.packageName)}">${iconHtml}<span class="nia-row-name">${escapeHtml(a.label)}</span></button>`;
+          }).join('')
+        : `<div style="padding:18px 10px;color:rgba(226,232,240,0.65);font-size:13px;">No apps under "${hdr}"</div>`);
+
+    listEl.querySelectorAll('[data-nia-pkg]').forEach(row => {
+      let lp = null;
+      row.addEventListener('pointerdown', () => {
+        lp = setTimeout(() => { openAppMenu(row.dataset.niaPkg); lp = null; }, 520);
+      });
+      row.addEventListener('pointerup', () => { if (lp) { clearTimeout(lp); lp = null; launchApp(row.dataset.niaPkg); } });
+      row.addEventListener('pointercancel', () => { if (lp) { clearTimeout(lp); lp = null; } });
+    });
+
+    // Build signature right-edge wave A-Z bar
+    const bar = document.getElementById('niaWaveBar');
+    if (bar && !bar.dataset.ready) {
+      bar.dataset.ready = '1';
+      bar.innerHTML = NIA_ALPHA.map(l => `<span data-nl="${l}">${l}</span>`).join('');
+      const applyWave = clientY => {
+        const rect = bar.getBoundingClientRect();
+        const pct = Math.max(0, Math.min(0.999, (clientY - rect.top) / rect.height));
+        const idx = Math.floor(pct * NIA_ALPHA.length);
+        const spans = bar.querySelectorAll('span');
+        spans.forEach((sp, i) => {
+          const dist = Math.abs(i - idx);
+          const pull = dist < 4 ? Math.cos((dist / 4) * (Math.PI / 2)) * 28 : 0;
+          sp.style.transform = `translateX(${-pull.toFixed(1)}px) scale(${dist === 0 ? 1.38 : 1 + pull / 110})`;
+          sp.classList.toggle('active', i === idx);
+        });
+        const nextL = NIA_ALPHA[idx];
+        if (nextL !== niaActiveLetter) {
+          niaActiveLetter = nextL;
+          renderNiagaraMode();
+        }
+      };
+      const resetWave = () => {
+        bar.querySelectorAll('span').forEach(sp => { sp.style.transform = ''; sp.classList.remove('active'); });
+      };
+      bar.addEventListener('pointerdown', e => { try { bar.setPointerCapture(e.pointerId); } catch (_) {} applyWave(e.clientY); });
+      bar.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') applyWave(e.clientY); });
+      bar.addEventListener('pointerup', resetWave);
+      bar.addEventListener('pointercancel', resetWave);
+    }
+  }
+
+  document.getElementById('niaSearchBtn')?.addEventListener('click', () => { openDrawer(); setTimeout(() => document.getElementById('drawerSearch')?.focus(), 100); });
+  document.getElementById('niaMusicBtn')?.addEventListener('click', openMusicAppsSheet);
+  document.getElementById('niaSettingsBtn')?.addEventListener('click', openSidebar);
+  document.getElementById('niaQuote')?.addEventListener('click', () => speakAvatar(`${getSlangGreeting()} ${getCurrentQuote()}`));
+  document.getElementById('sbNiagaraBtn')?.addEventListener('click', () => {
+    state.mode = state.mode === 'niagara' ? 'ios' : 'niagara';
+    niaActiveLetter = '★';
+    save(); renderAll(); closeSidebar();
+    showToast(state.mode === 'niagara' ? 'Niagara Mode ON 〰' : 'Switched to Grid Mode');
+  });
 
   loadInstalledApps();
   hydrateMediaFromDb();
