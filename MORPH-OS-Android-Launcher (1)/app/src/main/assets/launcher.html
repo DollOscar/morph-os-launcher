@@ -2273,6 +2273,8 @@
       <div class="sb-grid-2" style="margin-bottom:6px;">
         <button class="sb-btn active" id="sbAddScreenBtn" type="button">+ Add Screen</button>
         <button class="sb-btn" id="sbDelScreenBtn" type="button">− Remove Last</button>
+        <button class="sb-btn active" id="sbAddOfficialWidgetBtn" type="button">+ Official Widget</button>
+        <button class="sb-btn" id="sbOpenOfficialWidgetsBtn" type="button">🧩 My Widgets</button>
       </div>
       <div class="sb-grid-2">
         <button class="sb-btn active" id="sbAllAppsBtn">⊞ All Apps Drawer</button>
@@ -2607,6 +2609,7 @@
     </div>
     <div class="nia-list" id="niaList"></div>
     <div class="nia-fab-row">
+      <button type="button" class="nia-mini-btn" id="niaWidgetsBtn">🧩 Widgets</button>
       <button type="button" class="nia-mini-btn" id="niaBikeBtn">🏍 Bike</button>
       <button type="button" class="nia-mini-btn" id="niaCarBtn">🚗 Car</button>
       <button type="button" class="nia-mini-btn" id="niaMusicBtn">🎵 Music</button>
@@ -5968,6 +5971,45 @@
   });
 
   renderLocalNewsTicker();
+
+  /* =========================================================
+     NATIVE OFFICIAL ANDROID WIDGETS BRIDGE (AppWidgetHost)
+     ========================================================= */
+  function updateOfficialWidgetBadges(cnt) {
+    const n = Number(cnt || 0);
+    const nBtn = document.getElementById('niaWidgetsBtn');
+    const sBtn = document.getElementById('sbOpenOfficialWidgetsBtn');
+    if (nBtn) nBtn.textContent = n > 0 ? `🧩 (${n})` : '🧩 Widgets';
+    if (sBtn) sBtn.textContent = n > 0 ? `🧩 My Widgets (${n})` : '🧩 My Widgets';
+  }
+  window.onOfficialWidgetCount = updateOfficialWidgetBadges;
+
+  function openOfficialWidgetsPanelOrToast() {
+    if (window.AndroidLauncher && typeof window.AndroidLauncher.showOfficialWidgetsPanel === 'function') {
+      closeSidebar();
+      window.AndroidLauncher.showOfficialWidgetsPanel();
+    } else {
+      showToast('Official Android widgets work inside the phone APK');
+    }
+  }
+  function addOfficialWidgetOrToast() {
+    if (window.AndroidLauncher && typeof window.AndroidLauncher.openOfficialWidgetPicker === 'function') {
+      closeSidebar();
+      window.AndroidLauncher.openOfficialWidgetPicker();
+    } else {
+      showToast('Install the updated APK on your phone to add official widgets');
+    }
+  }
+
+  document.getElementById('niaWidgetsBtn')?.addEventListener('click', openOfficialWidgetsPanelOrToast);
+  document.getElementById('sbOpenOfficialWidgetsBtn')?.addEventListener('click', openOfficialWidgetsPanelOrToast);
+  document.getElementById('sbAddOfficialWidgetBtn')?.addEventListener('click', addOfficialWidgetOrToast);
+
+  try {
+    if (window.AndroidLauncher && typeof window.AndroidLauncher.getOfficialWidgetCount === 'function') {
+      updateOfficialWidgetBadges(window.AndroidLauncher.getOfficialWidgetCount());
+    }
+  } catch (_) {}
 
   loadInstalledApps();
   hydrateMediaFromDb();
