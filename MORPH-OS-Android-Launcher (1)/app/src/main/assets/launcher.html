@@ -1791,7 +1791,7 @@
       z-index: 48;
       display: none;
       flex-direction: column;
-      padding: 58px 46px 26px 22px;
+      padding: 28px 46px 26px 22px;
       background: radial-gradient(circle at 18% 12%, rgba(99,102,241,0.22), transparent 46%),
                   linear-gradient(170deg, rgba(8,12,22,0.58) 0%, rgba(4,7,14,0.78) 100%);
       backdrop-filter: blur(18px);
@@ -2106,6 +2106,121 @@
       z-index: 56;
     }
     #niaZoomBubble.show { display: flex; }
+    .nia-news-card {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 9px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(239,68,68,0.16), rgba(15,23,42,0.52));
+      border: 1px solid rgba(252,165,165,0.28);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .nia-news-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(239,68,68,0.28);
+      border: 1px solid rgba(252,165,165,0.35);
+      color: #fecaca;
+      font-size: 9.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .nia-news-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #f87171;
+      box-shadow: 0 0 8px #f87171;
+      animation: niaPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes niaPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .nia-news-headline {
+      flex: 1;
+      min-width: 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .nia-news-mini {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.09);
+      color: #f8fafc;
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .nia-news-mini:active { transform: scale(0.88); background: var(--accent, #6366f1); }
+    #niaNewsSheet {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(2,6,23,0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    #niaNewsSheet.open { display: flex; }
+    .nia-news-panel {
+      width: 100%;
+      max-width: 480px;
+      max-height: 78vh;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 24px 24px 0 0;
+      padding: 16px 16px 26px;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .nia-news-scroll {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 10px;
+    }
+    .news-item-row {
+      display: block;
+      text-decoration: none;
+      color: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      font-size: 12.5px;
+      line-height: 1.38;
+      font-weight: 600;
+    }
+    .news-item-row:active { background: rgba(99,102,241,0.28); }
+    .news-item-meta {
+      margin-top: 4px;
+      font-size: 10px;
+      color: rgba(148,163,184,0.95);
+      font-weight: 500;
+    }
     #niagaraOverlay.open ~ #dockBar,
     body.niagara-active #dockBar,
     body.niagara-active #pageDots,
@@ -2119,38 +2234,6 @@
 <body>
   <div id="touchPointerDot"></div>
   <div id="nightDimOverlay"></div>
-  <div id="dynIsland" title="Tap for Smart Controls & Focus Timer">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;">
-      <div style="display:flex;align-items:center;gap:7px;">
-        <span class="di-dot" id="diDot"></span>
-        <span id="diLabel">MORPH OS • Focus & Quick Hub</span>
-      </div>
-      <span id="diTimerBadge" style="font-size:10px;color:#fde047;font-variant-numeric:tabular-nums;"></span>
-    </div>
-    <div class="di-body" id="diBody">
-      <div class="di-actions">
-        <button type="button" id="diBriefBtn">🔊 Brief</button>
-        <button type="button" id="diBikeBtn">🏍 Bike</button>
-        <button type="button" id="diCarBtn">🚗 Car</button>
-        <button type="button" id="diTilesBtn">⊞ Tiles</button>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(255,255,255,0.06);padding:7px 9px;border-radius:12px;">
-        <span style="font-size:10px;color:#cbd5e1;">Focus Timer</span>
-        <div style="display:flex;gap:4px;">
-          <button type="button" class="sb-btn" data-ft="5" style="padding:3px 7px;font-size:9.5px;">5m</button>
-          <button type="button" class="sb-btn" data-ft="15" style="padding:3px 7px;font-size:9.5px;">15m</button>
-          <button type="button" class="sb-btn active" data-ft="25" style="padding:3px 7px;font-size:9.5px;">25m</button>
-          <button type="button" class="sb-btn" id="diStopTimerBtn" style="padding:3px 7px;font-size:9.5px;color:#fca5a5;">■</button>
-        </div>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;font-size:10px;color:#cbd5e1;">
-        <span style="white-space:nowrap;">Night Dim</span>
-        <input id="diDimSlider" type="range" min="0" max="65" value="0" style="flex:1;accent-color:var(--accent);" />
-        <span id="diDimVal" style="width:28px;text-align:right;">0%</span>
-      </div>
-    </div>
-  </div>
-
   <div id="stage" class="mode-ios theme-8d pack-original font-system">
     <div id="fullAvatarLayer"><img id="fullAvatarImg" alt="" /><div id="fullAvatarDim"></div></div>
     <div id="speakEdgeGlow"></div>
@@ -2501,6 +2584,13 @@
         <span class="nia-note-text" id="niaNoteText">📝 Tap to add a quick note...</span>
         <button type="button" class="nia-media-btn" id="niaNoteSpeakBtn" aria-label="Read note" style="width:24px;height:24px;font-size:10px;">🔊</button>
       </div>
+      <div class="nia-news-card" id="niaNewsCard">
+        <span class="nia-news-badge" id="niaNewsBadge"><span class="nia-news-live-dot"></span><span id="niaNewsLoc">LIVE</span></span>
+        <span class="nia-news-headline" id="niaNewsHeadline">Connecting to local news...</span>
+        <button type="button" class="nia-news-mini" id="niaNewsSpeakBtn" aria-label="Read news">🔊</button>
+        <button type="button" class="nia-news-mini" id="niaNewsRefreshBtn" aria-label="Refresh local news">↻</button>
+        <button type="button" class="nia-news-mini" id="niaNewsAllBtn" aria-label="All local news" style="width:auto;padding:0 6px;border-radius:999px;font-weight:800;">All</button>
+      </div>
     </div>
     <div class="nia-search-wrap">
       <span style="font-size:12px;opacity:0.78;">🔍</span>
@@ -2526,6 +2616,21 @@
   <div id="niaZoomBubble">★</div>
   <div id="niaWaveBar"></div>
 
+  <div id="niaNewsSheet">
+    <div class="nia-news-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div>
+          <div style="font-size:15px;font-weight:800;" id="niaNewsSheetTitle">Live Local News</div>
+          <div style="font-size:10.5px;color:#94a3b8;" id="niaNewsSheetSub">Location-linked headlines</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="sb-btn" id="niaNewsSheetLocateBtn" style="padding:5px 10px;font-size:11px;">📍 Update Location</button>
+          <button type="button" class="sb-btn" id="niaNewsSheetCloseBtn" style="padding:5px 10px;font-size:11px;">✕</button>
+        </div>
+      </div>
+      <div class="nia-news-scroll" id="niaNewsScroll"></div>
+    </div>
+  </div>
   <div id="toast"></div>
 
 <script>
@@ -5695,10 +5800,180 @@
     showToast(state.mode === 'niagara' ? 'Niagara Pro+ ON 〰' : 'Switched to Grid Mode');
   });
 
+  /* =========================================================
+     LIVE LOCATION-CONNECTED LOCAL NEWS (Google News RSS)
+     ========================================================= */
+  let niaNewsIdx = 0;
+  let niaNewsTimer = null;
+
+  function getNewsLocale() {
+    const map = {
+      en: { hl: 'en-IN', ceid: 'IN:en' },
+      te: { hl: 'te', ceid: 'IN:te' },
+      hi: { hl: 'hi', ceid: 'IN:hi' },
+      ta: { hl: 'ta', ceid: 'IN:ta' },
+      kn: { hl: 'kn', ceid: 'IN:kn' },
+      ml: { hl: 'ml', ceid: 'IN:ml' },
+      bn: { hl: 'bn', ceid: 'IN:bn' },
+      mr: { hl: 'mr', ceid: 'IN:mr' },
+      gu: { hl: 'gu', ceid: 'IN:gu' }
+    };
+    return map[state.lang] || map.en;
+  }
+
+  function renderLocalNewsTicker() {
+    const cache = state.localNewsCache || {};
+    const items = Array.isArray(cache.items) ? cache.items : [];
+    const loc = cache.city || (getWeatherData().city || 'Bapatla');
+    const locEl = document.getElementById('niaNewsLoc');
+    const hlEl = document.getElementById('niaNewsHeadline');
+    if (locEl) locEl.textContent = loc.split(',')[0].slice(0, 12);
+    if (!hlEl) return;
+    if (!items.length) {
+      hlEl.textContent = `Tap ↻ to load live ${loc} headlines`;
+      return;
+    }
+    const cur = items[niaNewsIdx % items.length];
+    hlEl.textContent = cur.title;
+  }
+
+  function renderLocalNewsSheet() {
+    const cache = state.localNewsCache || {};
+    const items = Array.isArray(cache.items) ? cache.items : [];
+    const titleEl = document.getElementById('niaNewsSheetTitle');
+    const subEl = document.getElementById('niaNewsSheetSub');
+    const box = document.getElementById('niaNewsScroll');
+    if (!box) return;
+    const locLabel = cache.city || getWeatherData().city || 'Bapatla';
+    if (titleEl) titleEl.textContent = `📍 ${locLabel} — Live News`;
+    if (subEl) subEl.textContent = cache.updatedAt ? `Updated ${cache.updatedAt}` : 'Pulling live local headlines';
+    if (!items.length) {
+      box.innerHTML = `<div style="padding:18px;text-align:center;color:#94a3b8;font-size:12.5px;">No live headlines cached yet. Tap <strong>Update Location</strong> on your phone to fetch fresh local news.</div>`;
+      return;
+    }
+    box.innerHTML = items.map(it => {
+      const safeUrl = (it.link && /^https?:/i.test(it.link)) ? escapeHtml(it.link) : '#';
+      const meta = [it.source || 'Local News', it.pubDate ? new Date(it.pubDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''].filter(Boolean).join(' • ');
+      return `<a class="news-item-row" href="${safeUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.title)}<div class="news-item-meta">${escapeHtml(meta)}</div></a>`;
+    }).join('');
+  }
+
+  function fetchNewsForPlace(city, region, notify) {
+    const loc = getNewsLocale();
+    const qParts = [city || 'Bapatla', region || 'Andhra Pradesh', 'news'].filter(Boolean).join(' ');
+    const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(qParts)}&hl=${loc.hl}&gl=IN&ceid=${loc.ceid}`;
+    const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+    const hlEl = document.getElementById('niaNewsHeadline');
+    if (hlEl && notify) hlEl.textContent = `Loading ${city} news...`;
+    fetch(apiUrl).then(r => r.json()).then(data => {
+      if (data && data.status === 'ok' && Array.isArray(data.items) && data.items.length) {
+        state.localNewsCache = {
+          city,
+          region,
+          updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          items: data.items.slice(0, 8).map(it => ({
+            title: (it.title || '').replace(/\s+-\s+[^-]+$/, '').trim() || it.title || '',
+            source: (it.title && it.title.includes(' - ')) ? it.title.split(' - ').pop().trim() : (it.author || 'Google News'),
+            link: it.link || '',
+            pubDate: it.pubDate || ''
+          }))
+        };
+        niaNewsIdx = 0;
+        save();
+        renderLocalNewsTicker();
+        renderLocalNewsSheet();
+        if (notify) showToast(`Updated ${city} live news`);
+      } else if (notify) {
+        showToast('Could not fetch RSS right now');
+        renderLocalNewsTicker();
+      }
+    }).catch(() => {
+      if (!state.localNewsCache || !state.localNewsCache.items?.length) {
+        state.localNewsCache = {
+          city,
+          region,
+          updatedAt: 'Offline preview',
+          items: [
+            { title: `${city} live news connects automatically on your phone APK`, source: 'MORPH OS', link: '', pubDate: '' },
+            { title: 'Tap 📍 Update Location to refresh headlines from your GPS city', source: 'MORPH OS', link: '', pubDate: '' }
+          ]
+        };
+      }
+      renderLocalNewsTicker();
+      renderLocalNewsSheet();
+      if (notify) showToast('Offline / blocked in preview — works on phone');
+    });
+  }
+
+  function fetchLiveLocalNews(forceLocate) {
+    const fallbackCity = (getWeatherData().city || 'Bapatla').split(',')[0].trim();
+    const fallbackRegion = state.localNewsCache?.region || 'Andhra Pradesh';
+    if (!forceLocate || !navigator.geolocation) {
+      fetchNewsForPlace(fallbackCity, fallbackRegion, !!forceLocate);
+      return;
+    }
+    showToast('Detecting live GPS location...');
+    navigator.geolocation.getCurrentPosition(pos => {
+      const { latitude, longitude } = pos.coords;
+      fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`)
+        .then(r => r.json())
+        .then(geo => {
+          const addr = geo?.address || {};
+          const city = addr.city || addr.town || addr.village || addr.county || fallbackCity;
+          const region = addr.state || fallbackRegion;
+          fetchNewsForPlace(city, region, true);
+        })
+        .catch(() => fetchNewsForPlace(fallbackCity, fallbackRegion, true));
+    }, () => {
+      fetchNewsForPlace(fallbackCity, fallbackRegion, true);
+    }, { enableHighAccuracy: false, timeout: 7000, maximumAge: 300000 });
+  }
+
+  // Rotate headline smoothly every 6 seconds
+  if (niaNewsTimer) clearInterval(niaNewsTimer);
+  niaNewsTimer = setInterval(() => {
+    const items = state.localNewsCache?.items || [];
+    if (items.length > 1 && state.mode === 'niagara') {
+      niaNewsIdx = (niaNewsIdx + 1) % items.length;
+      renderLocalNewsTicker();
+    }
+  }, 6000);
+
+  document.getElementById('niaNewsRefreshBtn')?.addEventListener('click', () => fetchLiveLocalNews(true));
+  document.getElementById('niaNewsSheetLocateBtn')?.addEventListener('click', () => fetchLiveLocalNews(true));
+  document.getElementById('niaNewsSpeakBtn')?.addEventListener('click', () => {
+    const items = state.localNewsCache?.items || [];
+    const cur = items[niaNewsIdx % Math.max(1, items.length)];
+    speakAvatar(cur ? cur.title : 'No local news loaded yet.');
+  });
+  document.getElementById('niaNewsHeadline')?.addEventListener('click', () => {
+    const items = state.localNewsCache?.items || [];
+    const cur = items[niaNewsIdx % Math.max(1, items.length)];
+    if (cur && cur.link && /^https?:/i.test(cur.link)) {
+      window.open(cur.link, '_blank', 'noopener,noreferrer');
+    } else {
+      document.getElementById('niaNewsSheet')?.classList.add('open');
+      renderLocalNewsSheet();
+    }
+  });
+  document.getElementById('niaNewsAllBtn')?.addEventListener('click', () => {
+    document.getElementById('niaNewsSheet')?.classList.add('open');
+    renderLocalNewsSheet();
+  });
+  document.getElementById('niaNewsSheetCloseBtn')?.addEventListener('click', () => {
+    document.getElementById('niaNewsSheet')?.classList.remove('open');
+  });
+  document.getElementById('niaNewsSheet')?.addEventListener('click', e => {
+    if (e.target.id === 'niaNewsSheet') e.currentTarget.classList.remove('open');
+  });
+
+  renderLocalNewsTicker();
+
   loadInstalledApps();
   hydrateMediaFromDb();
   renderAll();
   fetchLiveWeather(false);
+  fetchLiveLocalNews(false);
   fetchFreshOnlineQuote();
   setInterval(updateClocks, 1000);
 })();
